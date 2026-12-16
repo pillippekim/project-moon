@@ -7,6 +7,9 @@
 <title>포장 작업일지 - HKHT</title>
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
+<link rel="stylesheet" href="topnav.css?v=20261216"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<script src="menu.js?v=20261216"></script>
+<script src="topnav.js?v=20261216"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -344,6 +347,7 @@
 </style>
 </head>
 <body>
+<header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 
 <!-- 권한 체크 로딩 -->
 <div id="authCheckOverlay" style="position:fixed;inset:0;background:#f5f7fb;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">

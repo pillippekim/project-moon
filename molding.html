@@ -8,6 +8,9 @@
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <script src="auth_guard.js"></script>
+<link rel="stylesheet" href="topnav.css?v=20261216"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<script src="menu.js?v=20261216"></script>
+<script src="topnav.js?v=20261216"></script>
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
 <style>
@@ -549,6 +552,7 @@
 </style>
 </head>
 <body>
+<header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 
 <div class="container">
   <!-- 상단 바 -->

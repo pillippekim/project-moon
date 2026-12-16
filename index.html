@@ -7,6 +7,9 @@
 <title>HKHT - 작업일보 시스템</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="vendor/supabase-2.119.0.js"></script>
+<link rel="stylesheet" href="topnav.css?v=20261216"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<script src="menu.js?v=20261216"></script>
+<script src="topnav.js?v=20261216"></script>
 <script src="feedback_widget.js?v=20261109" defer></script><!-- 2026-11-04 개선 요청 위젯 -->
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -107,6 +110,7 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 </style>
 </head>
 <body>
+<header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 
 <div class="top-bar hidden" id="topBar">
   <div class="brand-area">
@@ -756,7 +760,7 @@ async function loadStats() {
   document.getElementById('todayWorkers').innerHTML = allWorkers.size + ' <span class="stat-unit">명</span>';
 
   const { data: docs } = await db.from('documents').select('id').eq('is_current', true);
-  document.getElementById('totalDocs').innerHTML = (docs ? docs.length : 0) + ' <span class="stat-unit">건</span>';
+  var _td = document.getElementById('totalDocs'); if (_td) _td.innerHTML = (docs ? docs.length : 0) + ' <span class="stat-unit">건</span>';   // 2026-12-16 요소가 없어 콘솔 오류 나던 것 수정
 }
 
 async function logout() {
