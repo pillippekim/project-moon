@@ -13,50 +13,54 @@
 <script src="vendor/xlsx-0.18.5.full.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; padding: 1rem; }
-.app { max-width: 1600px; margin: 0 auto; }
-.top-nav { display: flex; align-items: center; justify-content: space-between; background: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(36,59,178,0.08); margin-bottom: 20px; }
-.back-btn { background: #f0f3f9; color: #243bb2; border: none; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; font-family: inherit; }
-.back-btn:hover { background: #e3e8f5; text-decoration: none; }
-.nav-heading { font-size: 20px; font-weight: 700; color: #243bb2; }
+body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e293b; padding: 0; font-size: 14px; }
+.app { max-width: 1600px; margin: 0 auto; padding: 12px 16px 24px; }
+/* 2026-12-16 리디자인 2차(현장 조회): 페이지 머리 한 줄 · 필터 카드 · 표 머리 — REDESIGN_PHASE2_FIELD.md 1절 */
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+.page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+.page-head .hint { font-size: 12px; color: #64748b; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
 .nav-sep { display: none; }
 .nav-cur { display: none; }
-.card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.card { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 12px 16px; margin-bottom: 12px; }
 
-/* 공정 탭 */
-.process-tabs { display: flex; gap: 0; margin-bottom: 1rem; background: white; border-radius: 12px; border: 1px solid #e5e5e5; overflow: hidden; }
-.process-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 500; color: #888; border: none; background: transparent; font-family: inherit; transition: all 0.15s; border-bottom: 2.5px solid transparent; }
-.process-tab:hover { color: #243bb2; background: #f9f9f9; }
-.process-tab.active { color: #243bb2; border-bottom-color: #243bb2; background: #eff6ff; }
+/* 공정 탭 (알약) */
+.process-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.process-tab { height: 40px; padding: 0 16px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 600; color: #334155; border: 1px solid #cbd5e1; background: #fff; font-family: inherit; border-radius: 999px; white-space: nowrap; }
+.process-tab:hover { color: #243bb2; border-color: #c7d2fe; }
+.process-tab.active { color: #fff; border-color: #243bb2; background: #243bb2; }
 
 /* 필터 바 */
-.filter-bar { display: flex; gap: 10px; margin-bottom: 1rem; align-items: end; flex-wrap: wrap; }
+.filter-bar { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .filter-group { display: flex; flex-direction: column; gap: 4px; }
-.filter-label { font-size: 11px; color: #888; }
-.filter-input { font-size: 13px; border: 1px solid #e5e5e5; border-radius: 8px; padding: 8px 12px; outline: none; font-family: inherit; color: #111; min-width: 140px; }
+.filter-label { font-size: 12px; color: #64748b; font-weight: 600; }
+.filter-input { height: 44px; font-size: 14px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; outline: none; font-family: inherit; color: #1e293b; min-width: 140px; background: #fff; }
 .filter-input:focus { border-color: #243bb2; }
-.btn-search { font-size: 13px; padding: 9px 18px; border-radius: 8px; background: #243bb2; color: white; border: none; cursor: pointer; font-family: inherit; font-weight: 500; }
-.btn-excel { font-size: 13px; padding: 9px 16px; border-radius: 8px; background: #16a34a; color: white; border: none; cursor: pointer; font-family: inherit; font-weight: 500; }
-.btn-toggle-view { font-size: 12px; padding: 7px 14px; border-radius: 8px; background: white; color: #555; border: 1px solid #ddd; cursor: pointer; font-family: inherit; }
-.btn-toggle-view.active { background: #eff6ff; color: #243bb2; border-color: #243bb2; }
+.btn-period { height: 44px; padding: 0 14px; border: 1px solid #cbd5e1 !important; background: #fff !important; color: #334155 !important; border-radius: 10px !important; font: inherit !important; font-size: 13px !important; font-weight: 600 !important; cursor: pointer; white-space: nowrap; }
+.btn-period.active { background: #243bb2 !important; color: #fff !important; border-color: #243bb2 !important; }
+.btn-search { height: 44px; font-size: 14px; padding: 0 20px; border-radius: 10px; background: #243bb2; color: #fff; border: 1px solid #243bb2; cursor: pointer; font-family: inherit; font-weight: 700; }
+.btn-excel { height: 44px; font-size: 14px; padding: 0 16px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-family: inherit; font-weight: 700; }
+.btn-toggle-view { height: 44px; font-size: 13px; padding: 0 14px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-family: inherit; font-weight: 600; }
+.btn-toggle-view.active { background: #eef2ff; color: #243bb2; border-color: #c7d2fe; }
 
 /* 통계 */
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1rem; }
-.stat-card { background: white; border-radius: 10px; border: 1px solid #e5e5e5; padding: 0.85rem 1rem; }
-.stat-icon { font-size: 20px; margin-bottom: 6px; }
-.stat-label { font-size: 11px; color: #888; margin-bottom: 4px; }
-.stat-num { font-size: 22px; font-weight: 600; color: #111; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat-card { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 10px 14px; }
+.stat-icon { display: none; }
+.stat-label { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+.stat-num { font-size: 22px; font-weight: 800; color: #1e293b; }
 .stat-num.blue { color: #243bb2; }
-.stat-num.green { color: #16a34a; }
-.stat-num.orange { color: #ea580c; }
-.stat-num.red { color: #e53e3e; }
-.stat-unit { font-size: 12px; color: #aaa; font-weight: 400; }
+.stat-num.green { color: #22c55e; }
+.stat-num.orange { color: #f59e0b; }
+.stat-num.red { color: #ef4444; }
+.stat-unit { font-size: 12px; color: #94a3b8; font-weight: 400; }
 
 /* 테이블 */
 .table-wrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1200px; }
-th { font-size: 12px; font-weight: 500; color: #888; padding: 9px 10px; background: #f9f9f9; border-bottom: 1px solid #eee; text-align: left; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
-td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; color: #111; vertical-align: middle; }
+th { font-size: 11px; font-weight: 600; color: #64748b; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
+td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; vertical-align: middle; }
 tr:last-child td { border-bottom: none; }
 tr:hover td { background: #fafafa; }
 .empty-row td { text-align: center; color: #aaa; padding: 2rem; font-size: 14px; }
@@ -122,8 +126,8 @@ tr:hover td { background: #fafafa; }
 /* 삭제됨 표시 */
 .deleted-row { opacity: 0.5; background: #fef2f2 !important; }
 .deleted-badge { display: inline-block; font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #fef2f2; color: #dc2626; font-weight: 500; margin-left: 4px; }
-.show-deleted-toggle { font-size: 12px; padding: 6px 12px; border-radius: 6px; background: white; color: #555; border: 1px solid #ddd; cursor: pointer; font-family: inherit; }
-.show-deleted-toggle.active { background: #fef2f2; color: #dc2626; border-color: #fca5a5; }
+.show-deleted-toggle { height: 44px; font-size: 13px; padding: 0 12px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-family: inherit; font-weight: 600; }
+.show-deleted-toggle.active { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
 /* 정렬 가능 헤더 */
 th.sortable { cursor:pointer; user-select:none; position:relative; white-space:nowrap; }
 th.sortable:hover { background:#eef0ff; }
@@ -135,24 +139,24 @@ th.sortable.desc::after { content:'▼'; color:#243bb2; }
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 <div class="app">
-  <div class="top-nav">
-    <a href="index.html" class="back-btn">← 메인으로</a>
-    <span class="nav-heading">📊 데이터 조회 및 추출</span>
-    <span style="width:100px"></span>
+  <div class="page-head">
+    <h1>데이터 조회 및 추출</h1>
+    <span class="hint">기간·사번·작업자로 작업일지 조회 · 엑셀 다운로드</span>
+    <div class="head-right"><span class="user-info" id="dvUserInfo"></span></div>
   </div>
 
-  <!-- 공정 탭 -->
+  <!-- 공정 탭 (알약) -->
   <div class="process-tabs">
-    <button class="process-tab active" data-process="all" onclick="switchProcess('all')">📊 전체</button>
-    <button class="process-tab" data-process="포장" onclick="switchProcess('포장')">📦 포장</button>
-    <button class="process-tab" data-process="검사" onclick="switchProcess('검사')">🔬 검사</button>
-    <button class="process-tab" data-process="혼련(CMB)" onclick="switchProcess('혼련(CMB)')">🧪 혼련(CMB)</button>
-    <button class="process-tab" data-process="재단" onclick="switchProcess('재단')">✂️ 재단</button>
-    <button class="process-tab" data-process="도포" onclick="switchProcess('도포')">🎨 도포</button>
-    <button class="process-tab" data-process="2차가류" onclick="switchProcess('2차가류')">🔥 2차가류</button>
-    <button class="process-tab" data-process="쇼트" onclick="switchProcess('쇼트')">💥 쇼트</button>
-    <button class="process-tab" data-process="성형" onclick="switchProcess('성형')">🏭 성형</button>
-    <button class="process-tab" data-process="조립" onclick="switchProcess('조립')">🔩 조립</button>
+    <button class="process-tab active" data-process="all" onclick="switchProcess('all')">전체</button>
+    <button class="process-tab" data-process="포장" onclick="switchProcess('포장')">포장</button>
+    <button class="process-tab" data-process="검사" onclick="switchProcess('검사')">검사</button>
+    <button class="process-tab" data-process="혼련(CMB)" onclick="switchProcess('혼련(CMB)')">혼련(CMB)</button>
+    <button class="process-tab" data-process="재단" onclick="switchProcess('재단')">재단</button>
+    <button class="process-tab" data-process="도포" onclick="switchProcess('도포')">도포</button>
+    <button class="process-tab" data-process="2차가류" onclick="switchProcess('2차가류')">2차가류</button>
+    <button class="process-tab" data-process="쇼트" onclick="switchProcess('쇼트')">쇼트</button>
+    <button class="process-tab" data-process="성형" onclick="switchProcess('성형')">성형</button>
+    <button class="process-tab" data-process="조립" onclick="switchProcess('조립')">조립</button>
   </div>
 
   <!-- 필터 -->
@@ -166,11 +170,11 @@ th.sortable.desc::after { content:'▼'; color:#243bb2; }
         <label class="filter-label">종료일</label>
         <input class="filter-input" type="date" id="endDate" />
       </div>
-      <div class="filter-group" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;align-self:end">
-        <button class="btn-period" onclick="setPeriod('today')" style="padding:8px 14px;border:1px solid #243bb2;background:#243bb2;color:white;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">당일</button>
-        <button class="btn-period" onclick="setPeriod('thisMonth')" style="padding:8px 14px;border:1px solid #e0e4ed;background:white;color:#555;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">당월</button>
-        <button class="btn-period" onclick="setPeriod('yesterday')" style="padding:8px 14px;border:1px solid #e0e4ed;background:white;color:#555;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">전일</button>
-        <button class="btn-period" onclick="setPeriod('lastMonth')" style="padding:8px 14px;border:1px solid #e0e4ed;background:white;color:#555;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">전월</button>
+      <div class="filter-group" style="display:flex;flex-direction:row;gap:4px;align-self:end">
+        <button class="btn-period active" onclick="setPeriod('today')">당일</button>
+        <button class="btn-period" onclick="setPeriod('thisMonth')">당월</button>
+        <button class="btn-period" onclick="setPeriod('yesterday')">전일</button>
+        <button class="btn-period" onclick="setPeriod('lastMonth')">전월</button>
       </div>
       <div class="filter-group">
         <label class="filter-label">사번</label>
@@ -180,17 +184,17 @@ th.sortable.desc::after { content:'▼'; color:#243bb2; }
         <label class="filter-label">작업자</label>
         <input class="filter-input" type="text" id="filterWorker" placeholder="작업자 이름" />
       </div>
-      <button class="btn-search" onclick="loadData()">🔍 조회</button>
-      <button class="btn-excel" onclick="downloadExcel()">📥 엑셀 다운로드</button>
+      <button class="btn-search" onclick="loadData()">조회</button>
+      <button class="btn-excel" onclick="downloadExcel()">엑셀 다운로드</button>
 
       <!-- 전체 탭에서만 보이는 토글 -->
       <button class="btn-toggle-view hidden" id="toggleViewBtn" onclick="toggleUnifiedView()">
-        👁️ 통합 보기
+        통합 보기
       </button>
 
       <!-- 슈퍼관리자만 보이는 삭제 포함 토글 -->
       <button class="show-deleted-toggle hidden" id="showDeletedBtn" onclick="toggleShowDeleted()">
-        🗑️ 삭제 포함
+        삭제 포함
       </button>
     </div>
   </div>
@@ -741,6 +745,7 @@ async function loadMyInfo() {
   if (!session) return;
   const { data } = await db.from('users').select('*').eq('auth_user_id', session.user.id).single();
   myInfo = data;
+  var _ui = document.getElementById('dvUserInfo'); if (_ui && myInfo) _ui.textContent = (myInfo.name || '') + (myInfo.emp_code ? ' (입사코드: ' + myInfo.emp_code + ')' : '');   // 2026-12-16 2차 머리
   // 슈퍼관리자만 "삭제 포함" 토글 표시
   if (myInfo && myInfo.user_type === 'super') {
     document.getElementById('showDeletedBtn').classList.remove('hidden');
@@ -989,8 +994,8 @@ function setPeriod(type) {
   document.getElementById('startDate').value = start;
   document.getElementById('endDate').value = end;
   // 버튼 스타일
-  document.querySelectorAll('.btn-period').forEach(b => { b.style.background = 'white'; b.style.color = '#555'; b.style.borderColor = '#e0e4ed'; });
-  event.target.style.background = '#eef0ff'; event.target.style.color = '#243bb2'; event.target.style.borderColor = '#243bb2';
+  document.querySelectorAll('.btn-period').forEach(b => { b.classList.remove('active'); });   // 2026-12-16 2차: 클래스로 표시
+  if (typeof event !== 'undefined' && event && event.target && event.target.classList) event.target.classList.add('active');
   loadData();
 }
 

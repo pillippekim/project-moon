@@ -13,45 +13,50 @@
 <script src="topnav.js?v=20261216b"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans KR',-apple-system,sans-serif;background:#f5f7fb;color:#1a1a2e;min-height:100vh;padding:20px}
-.container{max-width:1400px;margin:0 auto}
-.top-bar{display:flex;justify-content:space-between;align-items:center;background:white;padding:16px 24px;border-radius:12px;box-shadow:0 2px 8px rgba(36,59,178,0.08);margin-bottom:20px;position:sticky;top:0;z-index:50}
-.top-bar a{background:#f0f3f9;color:#243bb2;border:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none}
-.top-bar h1{font-size:20px;font-weight:700;color:#243bb2}
-.card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(36,59,178,0.08);padding:20px 24px;margin-bottom:20px}
-.filter-bar{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
-.filter-group label{display:block;font-size:12px;color:#888;margin-bottom:4px;font-weight:500}
-.filter-group input,.filter-group select{padding:8px 12px;border:1px solid #e0e4ed;border-radius:8px;font-size:14px;background:#fafbfd}
-.btn-search{background:#243bb2;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
-.btn-excel{background:#059669;color:white;border:none;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
-.period-btns{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.period-btn{padding:8px 14px;border:1px solid #e0e4ed;background:white;color:#555;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.period-btn.active{background:#243bb2;color:white;border-color:#243bb2}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
-.stat-card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(36,59,178,0.08)}
-.stat-label{font-size:12px;color:#888}
-.stat-num{font-size:24px;font-weight:700;color:#243bb2}
+body{font-family:'Noto Sans KR',-apple-system,sans-serif;background:#f4f6fb;color:#1e293b;min-height:100vh;padding:0;font-size:14px}
+.container{max-width:1400px;margin:0 auto;padding:12px 16px 24px}
+/* 2026-12-16 리디자인 2차(현장 조회): 페이지 머리 한 줄 · 필터 카드 · 표 머리 — REDESIGN_PHASE2_FIELD.md 1절 */
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+.page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+.page-head .hint { font-size: 12px; color: #64748b; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.filter-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.filter-group label{display:block;font-size:12px;color:#64748b;margin-bottom:4px;font-weight:600}
+.filter-group input,.filter-group select{height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#1e293b}
+.filter-group input:focus,.filter-group select:focus{outline:none;border-color:#243bb2}
+.btn-search{background:#243bb2;color:#fff;border:1px solid #243bb2;height:44px;padding:0 20px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn-excel{background:#fff;color:#334155;border:1px solid #cbd5e1;height:44px;padding:0 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.period-btns{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+.period-btn{height:44px;padding:0 14px;border:none;background:#fff;color:#334155;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.period-btn+.period-btn{border-left:1px solid #cbd5e1}
+.period-btn.active{background:#243bb2;color:#fff}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px}
+.stat-label{font-size:11px;color:#64748b}
+.stat-num{font-size:22px;font-weight:800;color:#243bb2}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{background:#f0f3f9;color:#243bb2;font-weight:700;padding:10px 8px;border:1px solid #e0e4ed;font-size:12px;white-space:nowrap}
-td{padding:8px;border:1px solid #e0e4ed;vertical-align:middle}
-.badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;font-size:14px;font-weight:700;color:white}
-.badge-normal{background:#10b981}
+th{background:#f8fafc;color:#64748b;font-weight:600;padding:8px;border-bottom:1px solid #e2e8f0;font-size:11px;white-space:nowrap;text-align:left}
+td{padding:8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#1e293b}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;font-size:14px;font-weight:700;color:#fff}
+.badge-normal{background:#22c55e}
 .badge-repair{background:#f59e0b}
 .badge-unusable{background:#ef4444}
-.badge-notuse{background:#6b7280}
+.badge-notuse{background:#94a3b8}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#243bb2;color:white;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transition:all 0.3s;z-index:999}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-@media(max-width:768px){.stats-row{grid-template-columns:1fr 1fr}.filter-bar{flex-direction:column}}
+@media(max-width:768px){.stats-row{grid-template-columns:1fr 1fr}.filter-bar{flex-direction:column;align-items:stretch}.filter-group input,.filter-group select{width:100%}.page-head h1{width:100%}.head-right{margin-left:0}}
 </style>
 </head>
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 <div class="container">
-  <div class="top-bar">
-    <a href="index.html">← 메인</a>
-    <h1>🔧 설비 점검 조회</h1>
-    <span id="userInfo" style="font-size:13px;color:#666"></span>
+  <div class="page-head">
+    <h1>설비 점검 조회</h1>
+    <span class="hint">공정·설비별 일일 점검 기록 · 엑셀 추출</span>
+    <div class="head-right"><span class="user-info" id="userInfo"></span></div>
   </div>
 
   <div class="card">
@@ -80,20 +85,20 @@ td{padding:8px;border:1px solid #e0e4ed;vertical-align:middle}
         </select>
       </div>
       <div class="filter-group"><label>설비명</label><input type="text" id="filterEquip" placeholder="설비 검색" /></div>
-      <button class="btn-search" onclick="loadData()">🔍 조회</button>
-      <button class="btn-excel" onclick="downloadExcel()">📥 엑셀</button>
+      <button class="btn-search" onclick="loadData()">조회</button>
+      <button class="btn-excel" onclick="downloadExcel()">엑셀</button>
     </div>
   </div>
 
   <div class="stats-row" id="statsArea">
     <div class="stat-card"><div class="stat-label">총 점검 건수</div><div class="stat-num" id="statTotal">0 <span style="font-size:14px;font-weight:400">건</span></div></div>
-    <div class="stat-card"><div class="stat-label">정상 (○)</div><div class="stat-num" style="color:#10b981" id="statNormal">0</div></div>
+    <div class="stat-card"><div class="stat-label">정상 (○)</div><div class="stat-num" style="color:#22c55e" id="statNormal">0</div></div>
     <div class="stat-card"><div class="stat-label">수리요망 (△)</div><div class="stat-num" style="color:#f59e0b" id="statRepair">0</div></div>
     <div class="stat-card"><div class="stat-label">사용불가 (×)</div><div class="stat-num" style="color:#ef4444" id="statUnusable">0</div></div>
   </div>
 
   <div class="card" id="resultArea">
-    <div style="text-align:center;color:#aaa;padding:40px;font-size:14px">조회 버튼을 눌러주세요</div>
+    <div style="text-align:center;color:#94a3b8;padding:40px;font-size:14px">조회 버튼을 눌러주세요</div>
   </div>
 </div>
 

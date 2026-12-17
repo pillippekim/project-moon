@@ -13,39 +13,46 @@
 <script src="vendor/pdf-3.11.174.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; min-height: 100vh; }
-.top-bar { background: white; border-bottom: 1px solid #e5e5e5; padding: 0 1.25rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e293b; min-height: 100vh; font-size: 14px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 12px 16px 0; }
+/* 2026-12-16 리디자인 2차(현장 조회): 페이지 머리 한 줄 · 필터 카드 · 표 머리 — REDESIGN_PHASE2_FIELD.md 1절 */
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+.page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+.page-head .hint { font-size: 12px; color: #64748b; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
+
 .logo { font-size: 15px; font-weight: 700; color: #111; }
 .logo span { color: #2563eb; }
 .back-btn { font-size: 13px; color: #2563eb; background: none; border: none; cursor: pointer; font-family: inherit; }
 
 /* 검색 화면 */
-.search-screen { max-width: 480px; margin: 3rem auto 1rem; padding: 1rem; }
-.search-card { background: white; border-radius: 16px; border: 1px solid #e5e5e5; padding: 2rem; text-align: center; }
-.search-icon { font-size: 48px; margin-bottom: 1rem; }
-.search-title { font-size: 20px; font-weight: 600; color: #111; margin-bottom: 6px; }
-.search-sub { font-size: 14px; color: #888; margin-bottom: 1.5rem; }
+.search-screen { max-width: 520px; margin: 2rem auto 1rem; padding: 0 1rem; }
+.search-card { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 1.5rem; text-align: center; }
+.search-icon { display: none; }
+.search-title { font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 6px; }
+.search-sub { font-size: 13px; color: #64748b; margin-bottom: 1.25rem; }
 .search-input-wrap { display: flex; gap: 8px; margin-bottom: 10px; }
-.search-input { flex: 1; font-size: 18px; font-weight: 500; border: 2px solid #e5e5e5; border-radius: 10px; padding: 12px 16px; outline: none; font-family: inherit; color: #111; text-align: center; letter-spacing: 2px; }
-.search-input:focus { border-color: #2563eb; }
-.search-btn { font-size: 14px; padding: 12px 20px; border-radius: 10px; background: #2563eb; color: white; border: none; cursor: pointer; font-family: inherit; font-weight: 500; white-space: nowrap; }
-.search-hint { font-size: 12px; color: #aaa; }
+.search-input { flex: 1; height: 56px; font-size: 22px; font-weight: 700; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 16px; outline: none; font-family: inherit; color: #1e293b; text-align: center; letter-spacing: 2px; }
+.search-input:focus { border-color: #243bb2; }
+.search-btn { height: 56px; font-size: 15px; padding: 0 22px; border-radius: 10px; background: #243bb2; color: #fff; border: 1px solid #243bb2; cursor: pointer; font-family: inherit; font-weight: 800; white-space: nowrap; }
+.search-hint { font-size: 12px; color: #94a3b8; }
 
 /* 결과 화면 */
-.result-screen { display: none; max-width: 700px; margin: 0 auto; padding: 1rem; }
-.product-info { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
-.product-sabun { font-size: 22px; font-weight: 700; color: #111; }
-.product-sub { font-size: 13px; color: #888; margin-top: 2px; }
-.doc-count { font-size: 13px; color: #2563eb; background: #eff6ff; padding: 4px 12px; border-radius: 8px; }
+.result-screen { display: none; max-width: 760px; margin: 0 auto; padding: 0 1rem 1rem; }
+.product-info { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 12px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.product-sabun { font-size: 22px; font-weight: 800; color: #1e293b; }
+.product-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+.doc-count { display: inline-flex; align-items: center; height: 36px; font-size: 13px; font-weight: 700; color: #243bb2; background: #eef2ff; border: 1px solid #c7d2fe; padding: 0 12px; border-radius: 999px; }
 
 .doc-section { margin-bottom: 1rem; }
-.section-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-.doc-card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1rem 1.25rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: border-color 0.15s; }
-.doc-card:hover { border-color: #2563eb; }
-.doc-card-left { display: flex; align-items: center; gap: 12px; }
-.doc-icon { font-size: 28px; }
-.doc-name { font-size: 15px; font-weight: 500; color: #111; margin-bottom: 3px; }
-.doc-meta { font-size: 12px; color: #888; }
+.section-title { font-size: 12px; font-weight: 700; color: #64748b; margin-bottom: 6px; }
+.doc-card { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 12px 16px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: border-color 0.15s; min-height: 64px; }
+.doc-card:hover { border-color: #243bb2; }
+.doc-card-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.doc-icon { display: none; }
+.doc-name { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 3px; }
+.doc-meta { font-size: 12px; color: #64748b; }
 .doc-type-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; margin-right: 6px; }
 .type-검사기준서 { background: #eff6ff; color: #2563eb; }
 .type-작업표준서 { background: #f0fdf4; color: #16a34a; }
@@ -53,10 +60,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 .type-관리계획서 { background: #fdf4ff; color: #9333ea; }
 .type-외관검사기준서 { background: #fef9c3; color: #ca8a04; }
 .version-tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #f3f4f6; color: #555; }
-.btn-open { font-size: 13px; padding: 8px 18px; border-radius: 8px; background: #2563eb; color: white; border: none; cursor: pointer; font-family: inherit; font-weight: 500; white-space: nowrap; }
+.btn-open { height: 44px; font-size: 14px; padding: 0 18px; border-radius: 10px; background: #243bb2; color: #fff; border: 1px solid #243bb2; cursor: pointer; font-family: inherit; font-weight: 700; white-space: nowrap; }
 
-.empty-docs { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 2rem; text-align: center; color: #aaa; font-size: 14px; }
-.btn-back-search { font-size: 13px; padding: 8px 18px; border-radius: 8px; background: transparent; color: #2563eb; border: 1px solid #ddd; cursor: pointer; font-family: inherit; }
+.empty-docs { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 2rem; text-align: center; color: #94a3b8; font-size: 14px; }
+.btn-back-search { height: 36px; font-size: 13px; padding: 0 14px; border-radius: 8px; background: #fff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-family: inherit; font-weight: 600; }
 
 /* PDF 뷰어 - PDF.js */
 .viewer-screen { display: none; position: fixed; inset: 0; background: #1a1a1a; z-index: 200; flex-direction: column; }
@@ -99,17 +106,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 </script>
 
 
-<div style="background:white;padding:16px 24px;border-radius:0 0 12px 12px;box-shadow:0 2px 8px rgba(36,59,178,0.08);display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-  <a href="index.html" style="background:#f0f3f9;color:#243bb2;border:none;padding:10px 18px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px">← 메인으로</a>
-  <span style="font-size:20px;font-weight:700;color:#243bb2">🔍 문서 조회</span>
-  <span style="font-size:13px;color:#666" id="userInfo">　</span>
+<div class="container">
+  <div class="page-head">
+    <h1>문서 조회</h1>
+    <span class="hint">사번으로 검사기준서 · 작업표준서 PDF 찾기</span>
+    <div class="head-right"><span class="user-info" id="userInfo">　</span></div>
+  </div>
 </div>
 
 <!-- 검색 화면 -->
 <div class="search-screen" id="searchScreen">
   <div class="search-card">
-    <div class="search-icon">🔍</div>
-    <div class="search-title">문서 조회</div>
+    <div class="search-title">사번으로 찾기</div>
     <div class="search-sub">사번을 입력하면 해당 제품의<br>검사기준서 및 작업표준서를 확인할 수 있어요</div>
     <div class="search-input-wrap">
       <input class="search-input" id="searchInput" type="text" placeholder="사번 입력"
