@@ -16,7 +16,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e293b; min-height: 100vh; font-size: 14px; }
 @font-face{font-family:'ONE Mobile Title';src:url('ONE_MOBILE_TITLE.TTF') format('truetype');font-weight:normal;font-style:normal;}
-.container { max-width: 1100px; margin: 0 auto; padding: 12px 16px 40px; }
+.container { max-width: 1400px; margin: 0 auto; padding: 12px 16px 40px; }
 /* 페이지 머리 한 줄 */
 .page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
 .page-head h1 { font-size: 22px; font-weight: 800; color: #1e293b; margin-right: 4px; }
@@ -39,12 +39,13 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 /* 오늘 내 일지 목록 */
 .today-table { width: 100%; border-collapse: collapse; }
 .today-table th { background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
-.today-table td { padding: 4px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; height: 52px; }
+.today-table td { padding: 4px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; height: 56px; }
 .today-table tr:last-child td { border-bottom: none; }
-.today-table .pname { font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+.today-table .pname { font-size: 16px; font-weight: 700; color: #1e293b; white-space: nowrap; }
 .today-table .pname .tag { font-size: 11px; font-weight: 600; color: #243bb2; background: #eef2ff; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
-.today-table .cnt { font-size: 20px; font-weight: 800; color: #243bb2; white-space: nowrap; }
-.today-table .cnt.zero { color: #94a3b8; font-weight: 600; font-size: 14px; }
+.today-table .cnt { font-size: 22px; font-weight: 800; color: #243bb2; white-space: nowrap; }
+.today-table .cnt.zero { color: #ef4444; font-weight: 800; font-size: 22px; }
+.today-table .cnt.zero.na { color: #94a3b8; font-weight: 600; font-size: 14px; }
 .today-table .cnt .u { font-size: 11px; color: #94a3b8; font-weight: 400; margin-left: 2px; }
 .today-table .last { font-size: 13px; color: #64748b; white-space: nowrap; }
 .today-table .r { text-align: right; }
@@ -54,12 +55,15 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 .today-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px; }
 /* 공지사항 */
 .moon-notice-body { display: flex; flex-direction: column; }
-.mn-item { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
+.mn-item { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+.mn-text { flex: 1; min-width: 0; }
+.mn-snip { font-size: 12px; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mn-pin.ghost { visibility: hidden; }
 .mn-item:last-child { border-bottom: none; }
 .mn-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .mn-dot.red { background: #ef4444; } .mn-dot.blue { background: #243bb2; } .mn-dot.gray { background: #cbd5e1; }
 .mn-pin { font-size: 11px; font-weight: 700; color: #b45309; background: #fff7ed; border-radius: 999px; padding: 2px 7px; flex-shrink: 0; }
-.mn-title { font-size: 14px; color: #1e293b; font-weight: 500; cursor: pointer; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-title { font-size: 15px; color: #1e293b; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-title:hover { color: #243bb2; }
 .mn-new { font-size: 10px; font-weight: 700; background: #fef2f2; color: #ef4444; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
 .mn-target { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; background: #dcfce7; color: #15803d; }
@@ -86,6 +90,23 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 .link-group .g { font-size: 12px; font-weight: 700; color: #64748b; margin-right: 2px; }
 .link-group a { height: 36px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: #334155; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
 .link-group a:hover { border-color: #243bb2; color: #243bb2; }
+/* 2026-12-17 시안 E: 공지 위 전체 폭, 아래 왼쪽 오늘 내 일지 / 오른쪽 내 업무 + 조회 */
+.home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.home-grid > div > .card:last-child { margin-bottom: 0; }
+.erp-badge { font-size: 11px; font-weight: 700; background: #f1f5f9; color: #64748b; border-radius: 999px; padding: 3px 8px; }
+.erp-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px 0; }
+.erp-kpi > div { background: #f8fafc; border-radius: 10px; padding: 4px 10px; }
+.erp-kpi .k { font-size: 11px; color: #64748b; font-weight: 600; }
+.erp-kpi .v { font-size: 18px; font-weight: 800; color: #94a3b8; margin-top: 2px; }
+.erp-links, .q-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 14px 10px; }
+.erp-links a, .q-links a { min-height: 52px; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: 700; color: #334155; text-decoration: none; background: #fff; text-align: center; padding: 4px 6px; }
+.erp-links a small, .q-links a small { font-size: 11px; color: #94a3b8; font-weight: 400; }
+.erp-links a.soon { opacity: .55; pointer-events: none; }
+.erp-links a.pri { background: #eef2ff; border-color: #c7d2fe; color: #243bb2; }
+.q-links a { min-height: 44px; }
+.q-links a.off { opacity: .4; pointer-events: none; }
+.q-links a:hover { border-color: #243bb2; color: #243bb2; }
+@media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
 /* 로딩 */
 .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 12px; }
 .loading-spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #243bb2; border-radius: 50%; animation: spin 0.8s linear infinite; }
@@ -126,6 +147,21 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
     <div class="head-right"><span class="user-info" id="userRole">-</span></div>
   </div>
 
+  <!-- 공지사항 (현장직) -->
+  <div class="card" id="noticeCard">
+    <div class="card-head">
+      <h2>공지사항</h2>
+      <span class="hint">고정 공지 먼저 · 최근 3건</span>
+      <span class="spacer"></span>
+      <a href="#" class="btn-ghost" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none">전체 보기 →</a>
+    </div>
+    <div class="card-body moon-notice-body" id="moonNoticeList" style="padding-top:4px;padding-bottom:4px">
+      <div class="today-empty">불러오는 중...</div>
+    </div>
+  </div>
+
+  <div class="home-grid"><!-- 2026-12-17 시안 E -->
+  <div class="home-left">
   <!-- 오늘 내 일지 (작업자: 내 공정 / 관리자: 전 공정 현황) -->
   <div class="card" id="todayCard">
     <div class="card-head">
@@ -193,18 +229,32 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
       </div>
     </div>
   </div>
+  </div><!-- /home-left -->
 
-  <!-- 공지사항 (현장직) -->
-  <div class="card" id="noticeCard">
-    <div class="card-head">
-      <h2>공지사항</h2>
-      <span class="spacer"></span>
-      <a href="#" class="mn-more" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none">전체 보기 →</a>
+  <div class="home-right">
+    <!-- 내 업무 (셀프서비스) — 기준 문서 확정 전까지 틀만 (SELFSERVICE.md, B-8) -->
+    <div class="card" id="myWorkCard">
+      <div class="card-head"><h2>내 업무</h2><span class="hint">휴가 · 지출 · 구매 · 증명서</span><span class="spacer"></span><span class="erp-badge">준비 중</span></div>
+      <div class="erp-kpi"><div><div class="k">잔여 연차</div><div class="v">—</div></div><div><div class="k">이번 달 사용</div><div class="v">—</div></div><div><div class="k">다음 휴무</div><div class="v">—</div></div></div>
+      <div class="erp-links">
+        <a class="pri soon" href="#" onclick="return false">연차·휴가 신청<small>준비 중 — 반차 · 연차 · 경조</small></a>
+        <a class="soon" href="#" onclick="return false">내 신청 현황<small>준비 중</small></a>
+        <a class="soon" href="#" onclick="return false">지출결의 · 구매신청<small>준비 중 — 영수증 사진 · 품목</small></a>
+        <a class="soon" href="#" onclick="return false">증명서 · 급여명세<small>준비 중</small></a>
+      </div>
     </div>
-    <div class="card-body moon-notice-body" id="moonNoticeList" style="padding-top:4px;padding-bottom:4px">
-      <div class="today-empty">불러오는 중...</div>
+    <!-- 조회 (보기 전용) — 권한 없는 것은 흐리게 -->
+    <div class="card" id="quickCard">
+      <div class="card-head"><h2>조회</h2><span class="hint">보기 전용</span></div>
+      <div class="q-links" id="quickLinks">
+        <a href="docs_viewer.html" data-need="all">문서 조회</a>
+        <a href="safety_viewer.html" data-need="admin">설비점검 조회</a>
+        <a href="data_viewer.html" data-need="admin">데이터 조회</a>
+        <a href="inspection_round_viewer.html" data-need="공정순회">공정검사 조회</a>
+      </div>
     </div>
-  </div>
+  </div><!-- /home-right -->
+  </div><!-- /home-grid -->
 
 </div>
 
@@ -298,6 +348,15 @@ async function init() {
   var td = new Date(); var DAYS = ['일','월','화','수','목','금','토'];
   document.getElementById('chipToday').textContent = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0') + ' (' + DAYS[td.getDay()] + ')';
   loadTodayList();   // 2026-12-16 2차: 오늘 내 일지 목록
+  renderQuickLinks();   // 2026-12-17 시안 E: 조회 카드 권한
+}
+
+function renderQuickLinks() {
+  var isAdmin = userInfo && (userInfo.user_type === 'admin' || userInfo.user_type === 'super');
+  document.querySelectorAll('#quickLinks a').forEach(function (a) {
+    var need = a.dataset.need, ok = isAdmin || need === 'all' || (need !== 'admin' && MY_PROCESSES.indexOf(need) !== -1);
+    a.classList.toggle('off', !ok); if (!ok) a.title = '권한이 있는 사용자만';
+  });
 }
 
 function renderHeader() {
@@ -385,7 +444,7 @@ async function loadTodayList() {
   tbody.innerHTML = rows.map(function (r, i) {
     if (r.count != null) total += r.count;
     const last = r.last ? new Date(r.last).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '-';
-    const cnt = r.count == null ? '<span class="cnt zero">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">건</span></span>' : '<span class="cnt zero">없음</span>');
+    const cnt = r.count == null ? '<span class="cnt zero na">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">건</span></span>' : '<span class="cnt zero">0<span class="u">건</span></span>');
     const w = (!isWorker && r.workers) ? ' <span style="font-size:12px;color:#64748b">· 작업자 ' + r.workers + '명</span>' : '';
     const disabled = (r.p === '혼련(CMB)' || r.p === '재단');
     const go = r.page ? '<a class="go' + (isWorker && i === 0 ? ' primary' : '') + (disabled ? ' off' : '') + '" href="' + r.page + '">' + (disabled ? 'MES 연동' : (r.p === '공정순회' ? '작성' : '입력')) + '</a>' : '';
@@ -456,13 +515,14 @@ function noticeItemHtml(n) {
   var created = new Date(n.created_at);
   var diffDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));
   var newBadge = diffDays <= 3 ? '<span class="mn-new">NEW</span>' : '';
-  var pinBadge = n.is_pinned ? '<span class="mn-pin">고정</span>' : '';
+  var pinBadge = n.is_pinned ? '<span class="mn-pin">고정</span>' : '<span class="mn-pin ghost">고정</span>';
+  var snip = String(n.content || '').replace(/\s+/g, ' ').trim(); if (snip.length > 120) snip = snip.slice(0, 120) + '…';
   var targetBadge = (n.target === 'field') ? '<span class="mn-target">현장</span>' : '';
   var dateStr = String(created.getMonth() + 1).padStart(2, '0') + '.' + String(created.getDate()).padStart(2, '0');
   return '<div class="mn-item">'
     + '<div class="mn-dot ' + dotClass + '"></div>'
     + pinBadge
-    + '<div class="mn-title" onclick="viewNotice(\'' + n.id + '\')">' + (n.title || '') + '</div>'
+    + '<div class="mn-text" onclick="viewNotice(\'' + n.id + '\')"><div class="mn-title">' + (n.title || '') + '</div>' + (snip ? '<div class="mn-snip">' + snip.replace(/</g, '&lt;') + '</div>' : '') + '</div>'
     + targetBadge + newBadge
     + '<div class="mn-date">' + dateStr + '</div>'
     + '<button class="mn-detail" onclick="viewNotice(\'' + n.id + '\')">자세히</button>'
@@ -488,12 +548,12 @@ async function loadNotices() {
       return;
     }
     _allNotices = notices;
-    var shown = notices.slice(0, 5);
+    var shown = notices.slice(0, 3);   // 2026-12-17 시안 E: 넓은 줄 3건
     var html = '';
     for (var i = 0; i < shown.length; i++) { html += noticeItemHtml(shown[i]); }
     listEl.innerHTML = html;
     var moreBtn = document.getElementById('moonNoticeMore');
-    if (moreBtn) moreBtn.style.display = notices.length > 5 ? '' : 'none';
+    if (moreBtn) moreBtn.style.display = notices.length > 3 ? '' : 'none';
   } catch(e) {
     document.getElementById('moonNoticeList').innerHTML = '<div class="today-empty">공지사항을 불러올 수 없습니다</div>';
   }
