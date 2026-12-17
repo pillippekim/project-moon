@@ -12,17 +12,16 @@
 <script src="vendor/xlsx-0.18.5.full.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; padding: 1rem; }
-.app { max-width: 1100px; margin: 0 auto; }
-.top-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
-.back-btn { font-size: 13px; color: #243bb2; background: none; border: none; cursor: pointer; font-family: inherit; }
-.back-btn:hover { text-decoration: underline; }
-.nav-sep { color: #ddd; }
-.nav-title { font-size: 13px; color: #888; }
-.card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e293b; padding: 0; font-size: 14px; }
+.app { max-width: 1100px; margin: 0 auto; padding: 12px 16px 24px; }
+/* 2026-12-16 리디자인 2차(현장): 페이지 머리 한 줄 — REDESIGN_PHASE2_FIELD.md 0절 9 */
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+.page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+.page-head .hint { font-size: 12px; color: #64748b; }
+.card { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 12px 16px; margin-bottom: 12px; }
 
 /* 메인 탭 */
-.main-tabs { display: flex; gap: 0; margin-bottom: 1rem; background: white; border-radius: 12px; border: 1px solid #e5e5e5; overflow: hidden; }
+.main-tabs { display: flex; gap: 0; margin-bottom: 12px; background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; overflow: hidden; }
 .main-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 500; color: #888; border: none; background: transparent; font-family: inherit; transition: all 0.15s; border-bottom: 2.5px solid transparent; }
 .main-tab:hover { color: #243bb2; background: #f9f9f9; }
 .main-tab.active { color: #243bb2; border-bottom-color: #243bb2; background: #eff6ff; }
@@ -143,10 +142,9 @@ tr:hover td { background: #fafafa; }
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 <div class="app">
-  <div class="top-nav">
-    <button class="back-btn" onclick="location.href='index.html'">← 메인으로</button>
-    <span class="nav-sep">/</span>
-    <span class="nav-title">사용자 관리 (슈퍼관리자 전용)</span>
+  <div class="page-head">
+    <h1>사용자 관리</h1>
+    <span class="hint">슈퍼관리자 전용 · 계정 생성 · 권한 · 비밀번호 초기화</span>
   </div>
 
   <!-- 권한 없음 화면 -->
