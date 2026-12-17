@@ -12,357 +12,187 @@
 <script src="topnav.js?v=20261216b"></script>
 <script src="feedback_widget.js?v=20261109" defer></script><!-- 2026-11-04 개선 요청 위젯 -->
 <style>
+/* 2026-12-16 리디자인 2차(현장 홈): 카드 격자 → '오늘 내 일지' 목록 + 공지 (상단 탭이 공정 이동 담당) — REDESIGN_PHASE2_FIELD.md 0절 7 · 1절 */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; min-height: 100vh; }
-
+body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e293b; min-height: 100vh; font-size: 14px; }
 @font-face{font-family:'ONE Mobile Title';src:url('ONE_MOBILE_TITLE.TTF') format('truetype');font-weight:normal;font-style:normal;}
-
-/* 상단 헤더 (포탈과 디자인 통일) */
-.top-bar { background: white; border-bottom: 3px solid transparent; border-image: linear-gradient(90deg,#1e2a4a 0%,#243bb2 40%,#3b82f6 100%) 1; padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 300; }
-.top-bar-logo { height: 30px; width: auto; cursor: pointer; transition: opacity 0.15s; }
-.top-bar-logo:hover { opacity: 0.8; }
-.brand-area { display: flex; align-items: center; gap: 14px; }
-.brand-divider { width: 1px; height: 24px; background: #d1d5db; }
-.brand-text { font-family: 'ONE Mobile Title', 'Noto Sans KR', sans-serif; font-size: 15px; color: #1e293b; letter-spacing: 0.5px; }
-.user-info { display: flex; align-items: center; gap: 12px; }
-.portal-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; border-radius: 8px; background: #f0f4ff; color: #243bb2; font-size: 12px; font-weight: 600; border: 1px solid #c7ceff; text-decoration: none; transition: all 0.15s; margin-right: 12px; }
-.portal-btn:hover { background: #243bb2; color: #fff; }
-.user-name { font-size: 13px; color: #334155; font-weight: 600; }
-.user-role { font-size: 10px; color: #94a3b8; }
-.user-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, #243bb2 0%, #1a2a85 100%); border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px; }
-.btn-logout { font-size: 12px; padding: 6px 12px; border-radius: 6px; background: transparent; color: #94a3b8; border: 1px solid #e2e8f0; cursor: pointer; font-family: inherit; margin-left: 8px; transition: all 0.12s; }
-.btn-logout:hover { background: #fef2f2; color: #ef4444; border-color: #fca5a5; }
-
-.container { max-width: 1100px; margin: 0 auto; padding: 2rem 1rem; }
-
-/* 환영 배너 */
-.welcome { background: white; border-radius: 16px; border: 1px solid #e5e5e5; padding: 1.75rem 2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.welcome-text h2 { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 6px; }
-.welcome-text p { font-size: 14px; color: #888; line-height: 1.6; }
-.welcome-icon { font-size: 56px; }
-
-/* 공지사항 (현장직) */
-.moon-notice-section { background:#fff; border-radius:16px; border:1px solid #e5e5e5; padding:1.25rem 1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
-.moon-notice-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
-.moon-notice-title { font-size:16px; font-weight:700; color:#111; }
-.moon-notice-body { display:flex; flex-direction:column; gap:2px; }
-.mn-item { display:flex; align-items:center; gap:8px; padding:10px 4px; border-bottom:1px solid #f1f5f9; }
-.mn-item:last-child { border-bottom:none; }
-.mn-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
-.mn-dot.red { background:#ef4444; } .mn-dot.blue { background:#3b82f6; } .mn-dot.gray { background:#cbd5e1; }
-.mn-pin { font-size:12px; flex-shrink:0; }
-.mn-title { font-size:14px; color:#334155; font-weight:500; cursor:pointer; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.mn-title:hover { color:#243bb2; }
-.mn-new { font-size:10px; font-weight:700; background:#fee2e2; color:#dc2626; padding:1px 6px; border-radius:8px; flex-shrink:0; }
-.mn-target { font-size:10px; font-weight:700; padding:1px 7px; border-radius:8px; flex-shrink:0; background:#dcfce7; color:#166534; }
-.mn-date { font-size:12px; color:#94a3b8; flex-shrink:0; min-width:40px; text-align:right; }
-.mn-detail { font-size:11px; padding:3px 10px; border-radius:5px; border:none; background:#e0e7ff; color:#3730a3; cursor:pointer; font-weight:600; flex-shrink:0; }
-.mn-detail:hover { background:#c7d2fe; }
-/* 공지 상세 모달 */
-.mn-modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:flex-start; padding-top:80px; }
-.mn-modal-overlay.show { display:flex; }
-.mn-modal { background:#fff; border-radius:16px; padding:24px; width:90%; max-width:560px; max-height:70vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.25); }
-.mn-modal h3 { display:flex; justify-content:space-between; align-items:center; font-size:17px; font-weight:700; margin-bottom:8px; }
-.mn-modal-close { background:none; border:none; font-size:20px; cursor:pointer; color:#94a3b8; }
-
-/* 작업자용 - 큰 액션 카드 */
-.worker-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.worker-card { background: white; border-radius: 16px; border: 1px solid #e5e5e5; padding: 2rem; cursor: pointer; transition: all 0.2s; text-decoration: none; color: inherit; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.worker-card:hover { border-color: #243bb2; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(36,59,178,0.1); }
-.worker-card.primary { background: linear-gradient(135deg, #243bb2 0%, #1a2a85 100%); color: white; border: none; }
-.worker-card.primary .wc-name { color: white; }
-.worker-card.primary .wc-desc { color: rgba(255,255,255,0.85); }
-.wc-icon { font-size: 48px; margin-bottom: 16px; }
-.wc-name { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 6px; }
-.wc-desc { font-size: 13px; color: #888; line-height: 1.5; }
-
-/* 관리자용 통계 카드 */
-.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
-.stat-card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.stat-icon { font-size: 22px; margin-bottom: 8px; }
-.stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
-.stat-num { font-size: 22px; font-weight: 600; color: #111; }
-.stat-num.blue { color: #243bb2; }
-.stat-num.green { color: #16a34a; }
-.stat-num.orange { color: #ea580c; }
-.stat-unit { font-size: 12px; color: #aaa; font-weight: 400; }
-
-/* 섹션 */
-.section-title { font-size: 13px; font-weight: 500; color: #888; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-.section-title-icon { font-size: 14px; }
-.menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
-.menu-card { background: white; border-radius: 12px; border: 1px solid #e5e5e5; padding: 1.25rem; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; text-decoration: none; display: block; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.menu-card:hover { border-color: #243bb2; box-shadow: 0 2px 8px rgba(36,59,178,0.08); }
-.menu-card.disabled { opacity: 0.5; filter: grayscale(1); pointer-events: none; cursor: not-allowed; }
-.menu-card.disabled:hover { border-color: #e5e5e5; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-.menu-card .disabled-badge { display: inline-block; margin-top: 6px; font-size: 10px; font-weight: 700; background: #e5e7eb; color: #6b7280; padding: 2px 8px; border-radius: 8px; }
-.menu-icon { font-size: 24px; margin-bottom: 10px; }
-.menu-name { font-size: 15px; font-weight: 600; color: #111; margin-bottom: 4px; }
-.menu-desc { font-size: 12px; color: #888; line-height: 1.4; }
-
+.container { max-width: 1100px; margin: 0 auto; padding: 12px 16px 40px; }
+/* 페이지 머리 한 줄 */
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+.page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; }
+.page-head .sub { font-size: 13px; color: #64748b; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; background: #f1f5f9; border: 1px solid transparent; font: inherit; font-size: 14px; color: #1e293b; white-space: nowrap; }
+.chip .k { color: #64748b; font-size: 12px; font-weight: 600; }
+.chip b { font-weight: 700; }
+.chip.navy { background: #eef2ff; border-color: #c7d2fe; color: #243bb2; } .chip.navy b { color: #243bb2; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
+/* 카드 */
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #f1f5f9; min-height: 52px; flex-wrap: wrap; }
+.card-head h2 { font-size: 15px; font-weight: 700; color: #1e293b; }
+.card-head .hint { font-size: 12px; color: #64748b; }
+.spacer { flex: 1 1 auto; }
+.card-body { padding: 12px 16px; }
+.btn-ghost { height: 36px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.btn-ghost:hover { border-color: #94a3b8; }
+/* 오늘 내 일지 목록 */
+.today-table { width: 100%; border-collapse: collapse; }
+.today-table th { background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+.today-table td { padding: 4px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; height: 52px; }
+.today-table tr:last-child td { border-bottom: none; }
+.today-table .pname { font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+.today-table .pname .tag { font-size: 11px; font-weight: 600; color: #243bb2; background: #eef2ff; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+.today-table .cnt { font-size: 20px; font-weight: 800; color: #243bb2; white-space: nowrap; }
+.today-table .cnt.zero { color: #94a3b8; font-weight: 600; font-size: 14px; }
+.today-table .cnt .u { font-size: 11px; color: #94a3b8; font-weight: 400; margin-left: 2px; }
+.today-table .last { font-size: 13px; color: #64748b; white-space: nowrap; }
+.today-table .r { text-align: right; }
+.today-table .go { height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #243bb2; background: #fff; color: #243bb2; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.today-table .go.primary { background: #243bb2; color: #fff; }
+.today-table .go.off { border-color: #e2e8f0; color: #94a3b8; pointer-events: none; }
+.today-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px; }
+/* 공지사항 */
+.moon-notice-body { display: flex; flex-direction: column; }
+.mn-item { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
+.mn-item:last-child { border-bottom: none; }
+.mn-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.mn-dot.red { background: #ef4444; } .mn-dot.blue { background: #243bb2; } .mn-dot.gray { background: #cbd5e1; }
+.mn-pin { font-size: 11px; font-weight: 700; color: #b45309; background: #fff7ed; border-radius: 999px; padding: 2px 7px; flex-shrink: 0; }
+.mn-title { font-size: 14px; color: #1e293b; font-weight: 500; cursor: pointer; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-title:hover { color: #243bb2; }
+.mn-new { font-size: 10px; font-weight: 700; background: #fef2f2; color: #ef4444; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+.mn-target { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; background: #dcfce7; color: #15803d; }
+.mn-date { font-size: 12px; color: #94a3b8; flex-shrink: 0; min-width: 40px; text-align: right; }
+.mn-detail { height: 36px; font-size: 12px; padding: 0 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: #334155; cursor: pointer; font: inherit; font-weight: 600; flex-shrink: 0; }
+.mn-detail:hover { border-color: #94a3b8; }
+.mn-more { font-size: 13px; color: #243bb2; font-weight: 600; text-decoration: none; }
+/* 공지 모달 */
+.mn-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 1000; justify-content: center; align-items: flex-start; padding-top: 80px; }
+.mn-modal-overlay.show { display: flex; }
+.mn-modal { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 20px 24px; width: 90%; max-width: 560px; max-height: 70vh; overflow-y: auto; }
+.mn-modal h3 { display: flex; justify-content: space-between; align-items: center; font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+.mn-modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: #94a3b8; width: 44px; height: 44px; }
+/* 관리자: 오늘 통계 작은 타일 */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
+.stat-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; }
+.stat-label { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+.stat-num { font-size: 18px; font-weight: 800; color: #1e293b; }
+.stat-num.blue { color: #243bb2; } .stat-num.green { color: #22c55e; } .stat-num.orange { color: #f59e0b; }
+.stat-unit { font-size: 11px; color: #94a3b8; font-weight: 400; }
+/* 관리자: 바로가기 (카드 격자 축소 → 링크 묶음) */
+.link-groups { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.link-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.link-group .g { font-size: 12px; font-weight: 700; color: #64748b; margin-right: 2px; }
+.link-group a { height: 36px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: #334155; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap; }
+.link-group a:hover { border-color: #243bb2; color: #243bb2; }
 /* 로딩 */
 .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 12px; }
-.loading-spinner { width: 40px; height: 40px; border: 3px solid #e5e5e5; border-top-color: #243bb2; border-radius: 50%; animation: spin 0.8s linear infinite; }
-.loading-text { font-size: 13px; color: #888; }
+.loading-spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #243bb2; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.loading-text { font-size: 13px; color: #64748b; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 .hidden { display: none !important; }
+@media (max-width: 768px) {
+  .container { padding: 10px 12px 40px; }
+  .page-head h1 { width: 100%; }
+  .head-right { margin-left: 0; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .today-table .last { display: none; }
+  .today-table th:nth-child(3) { display: none; }
+  .mn-date, .mn-detail { display: none; }
+}
 </style>
 </head>
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 
-<div class="top-bar hidden" id="topBar">
-  <div class="brand-area">
-    <a href="https://pillippekim.github.io/work-manager/"><img class="top-bar-logo" src="hkht_logo.png" alt="HKHT"></a>
-    <div class="brand-divider"></div>
-    <span class="brand-text">㈜한국하이테크</span>
-  </div>
-  <div class="user-info">
-    <a class="portal-btn" href="https://pillippekim.github.io/work-manager/">🏠 업무관리 포탈</a>
-    <div class="user-avatar" id="userAvatar">?</div>
-    <div>
-      <div class="user-name" id="userName">-</div>
-      <div class="user-role" id="userRole">-</div>
-    </div>
-    <button class="btn-logout" onclick="logout()">로그아웃</button>
-  </div>
-</div>
-
 <div class="container hidden" id="mainContainer">
 
-  <!-- 환영 배너 -->
-  <div class="welcome">
-    <div class="welcome-text">
-      <h2 id="welcomeTitle">안녕하세요!</h2>
-      <p id="welcomeMsg">작업일보 시스템에 오신 것을 환영합니다.</p>
+  <!-- 페이지 머리 한 줄: 인사 + 일자 칩 + 오늘 제출 칩 + 오른쪽 사용자 (2026-12-16 2차) -->
+  <div class="page-head">
+    <h1 id="welcomeTitle">안녕하세요!</h1>
+    <span class="chip"><span class="k">오늘</span><b id="chipToday">-</b></span>
+    <span class="chip navy"><span class="k" id="chipCountLabel">오늘 제출</span><b id="chipCount">-</b></span>
+    <div class="head-right"><span class="user-info" id="userRole">-</span></div>
+  </div>
+
+  <!-- 오늘 내 일지 (작업자: 내 공정 / 관리자: 전 공정 현황) -->
+  <div class="card" id="todayCard">
+    <div class="card-head">
+      <h2 id="todayTitle">오늘 내 일지</h2>
+      <span class="hint" id="welcomeMsg">공정별 제출 건수와 마지막 제출 시각 · 공정 이동은 위 탭</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn-ghost" onclick="loadTodayList()">새로고침</button>
     </div>
-    <div class="welcome-icon" id="welcomeIcon">🏭</div>
+    <div class="card-body" style="padding:0 16px 4px">
+      <table class="today-table">
+        <thead><tr><th>공정</th><th>오늘 제출</th><th>마지막 제출</th><th class="r"></th></tr></thead>
+        <tbody id="todayList"><tr><td colspan="4" class="today-empty">불러오는 중...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 관리자: 오늘 통계 (작은 타일) + 바로가기 -->
+  <div id="adminView" class="hidden">
+    <div class="card">
+      <div class="card-head"><h2>오늘 생산 현황</h2><span class="hint">전 공정 합계</span></div>
+      <div class="card-body">
+        <div class="stats-row" id="statsRow">
+          <div class="stat-card"><div class="stat-label">오늘 전체 작업일지</div><div class="stat-num blue" id="todayCount">- <span class="stat-unit">건</span></div></div>
+          <div class="stat-card"><div class="stat-label">오늘 포장수량</div><div class="stat-num green" id="todayQty">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label">오늘 검사수량</div><div class="stat-num" id="todayInspect">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label">오늘 합격수량</div><div class="stat-num green" id="todayPass">- <span class="stat-unit">EA</span></div></div>
+        </div>
+        <div class="stats-row" id="statsRow2" style="margin-bottom:0">
+          <div class="stat-card"><div class="stat-label">혼련 사용량</div><div class="stat-num blue" id="todayCmb">- <span class="stat-unit">Kg</span></div></div>
+          <div class="stat-card"><div class="stat-label">재단 박스</div><div class="stat-num orange" id="todayCutting">- <span class="stat-unit">개</span></div></div>
+          <div class="stat-card"><div class="stat-label">성형 생산</div><div class="stat-num" style="color:#7c3aed" id="todayMolding">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label">오늘 작업자</div><div class="stat-num" id="todayWorkers">- <span class="stat-unit">명</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>바로가기</h2><span class="hint">작업일지는 위 공정 탭에서 · 아래는 조회·관리 화면</span></div>
+      <div class="card-body">
+        <div class="link-groups">
+          <div class="link-group" id="dailyMenu"><span class="g">일상</span>
+            <a href="docs_viewer.html">문서 조회</a>
+            <a href="unified.html">통합 작업일지</a>
+          </div>
+          <div class="link-group" id="qualityMenu"><span class="g">품질</span>
+            <a href="inspection_round.html">공정검사 작성</a>
+            <a href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html">공정검사 조회</a>
+          </div>
+          <div class="link-group hidden" id="dataMenu"><span class="g">데이터</span>
+            <a href="https://pillippekim.github.io/work-manager/data_viewer.html">데이터 조회 및 추출</a>
+            <a href="https://pillippekim.github.io/work-manager/safety_viewer.html">설비 점검 조회</a>
+          </div>
+          <div class="link-group hidden" id="docMgmtMenu"><span class="g">문서</span>
+            <a href="https://pillippekim.github.io/work-manager/docs_manager.html">문서 관리</a>
+          </div>
+          <div class="link-group hidden" id="masterMenu"><span class="g">기준정보</span>
+            <a href="https://pillippekim.github.io/work-manager/master_data.html">기준정보 관리</a>
+          </div>
+          <div class="link-group hidden" id="systemMenu"><span class="g">시스템</span>
+            <a href="https://pillippekim.github.io/work-manager/users.html">사용자 관리</a>
+            <a href="audit.html">변경 이력</a>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:10px">혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)</div>
+      </div>
+    </div>
   </div>
 
   <!-- 공지사항 (현장직) -->
-  <div class="moon-notice-section">
-    <div class="moon-notice-head">
-      <div class="moon-notice-title">📢 공지사항</div>
-      <a href="#" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none;font-size:12px;color:#243bb2;font-weight:600;text-decoration:none;">전체 보기 →</a>
+  <div class="card" id="noticeCard">
+    <div class="card-head">
+      <h2>공지사항</h2>
+      <span class="spacer"></span>
+      <a href="#" class="mn-more" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none">전체 보기 →</a>
     </div>
-    <div class="moon-notice-body" id="moonNoticeList">
-      <div style="text-align:center;padding:16px;color:#94a3b8;font-size:13px;">불러오는 중...</div>
-    </div>
-  </div>
-
-  <!-- 작업자 화면 -->
-  <div id="workerView" class="hidden">
-    <div class="worker-actions">
-      <a href="#" class="worker-card primary" id="workerInputCard">
-        <div class="wc-icon">📝</div>
-        <div class="wc-name" id="workerInputName">작업일지 입력</div>
-        <div class="wc-desc">오늘의 작업 내용을 기록하세요</div>
-      </a>
-      <a href="docs_viewer.html" class="worker-card">
-        <div class="wc-icon">🔍</div>
-        <div class="wc-name">문서 조회</div>
-        <div class="wc-desc">검사기준서 및 작업표준서 확인</div>
-      </a>
-    </div>
-  </div>
-
-  <!-- 관리자 화면 -->
-  <div id="adminView" class="hidden">
-    <!-- 오늘 통계 (관리자만) - 상단 4개 -->
-    <div class="stats-row" id="statsRow">
-      <div class="stat-card">
-        <div class="stat-icon">📋</div>
-        <div class="stat-label">오늘 전체 작업일지</div>
-        <div class="stat-num blue" id="todayCount">- <span class="stat-unit">건</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">📦</div>
-        <div class="stat-label">오늘 포장수량</div>
-        <div class="stat-num green" id="todayQty">- <span class="stat-unit">EA</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">🔬</div>
-        <div class="stat-label">오늘 검사수량</div>
-        <div class="stat-num" id="todayInspect">- <span class="stat-unit">EA</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">✅</div>
-        <div class="stat-label">오늘 합격수량</div>
-        <div class="stat-num green" id="todayPass">- <span class="stat-unit">EA</span></div>
-      </div>
-    </div>
-    <!-- 하단 4개 -->
-    <div class="stats-row" id="statsRow2">
-      <div class="stat-card">
-        <div class="stat-icon">🧪</div>
-        <div class="stat-label">혼련 사용량</div>
-        <div class="stat-num blue" id="todayCmb">- <span class="stat-unit">Kg</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">✂️</div>
-        <div class="stat-label">재단 박스</div>
-        <div class="stat-num orange" id="todayCutting">- <span class="stat-unit">개</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">🏭</div>
-        <div class="stat-label">성형 생산</div>
-        <div class="stat-num" style="color:#7c3aed" id="todayMolding">- <span class="stat-unit">EA</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">👥</div>
-        <div class="stat-label">오늘 작업자</div>
-        <div class="stat-num" id="todayWorkers">- <span class="stat-unit">명</span></div>
-      </div>
-    </div>
-
-    <!-- 일상 업무 (모든 관리자에게 공통) -->
-    <div id="dailyMenu" class="hidden">
-      <div class="section-title"><span class="section-title-icon">⚡</span> 일상 업무</div>
-      <div class="menu-grid">
-        <!-- 1열: 문서 -->
-        <a href="docs_viewer.html" class="menu-card">
-          <div class="menu-icon">🔍</div>
-          <div class="menu-name">문서 조회</div>
-          <div class="menu-desc">검사기준서, 작업표준서 등 PDF 조회</div>
-        </a>
-        <div></div><div></div>
-        <!-- 2열: 혼련 → 재단 → 도포 -->
-        <a href="cmb.html" class="menu-card disabled" title="MES 연동으로 전환 — 직접 입력 비활성화 (work-manager의 'MES 자료'에서 조회)">
-          <div class="menu-icon">🧪</div>
-          <div class="menu-name">혼련(CMB) 작업일지</div>
-          <div class="menu-desc">MES 연동 전환 · 직접 입력 비활성화</div>
-          <span class="disabled-badge">⛔ 비활성화 · MES 자료에서 조회</span>
-        </a>
-        <a href="cutting.html" class="menu-card disabled" title="MES 연동으로 전환 — 직접 입력 비활성화 (work-manager의 'MES 자료'에서 조회)">
-          <div class="menu-icon">✂️</div>
-          <div class="menu-name">재단 작업일지</div>
-          <div class="menu-desc">MES 연동 전환 · 직접 입력 비활성화</div>
-          <span class="disabled-badge">⛔ 비활성화 · MES 자료에서 조회</span>
-        </a>
-        <a href="coating.html" class="menu-card">
-          <div class="menu-icon">🔫</div>
-          <div class="menu-name">도포 작업일지</div>
-          <div class="menu-desc">도포(약칠) 작업일지 입력 및 수정</div>
-        </a>
-        <!-- 3열: 성형 → 2차가류 → 쇼트 -->
-        <a href="molding.html" class="menu-card">
-          <div class="menu-icon">🏭</div>
-          <div class="menu-name">성형 작업일지</div>
-          <div class="menu-desc">성형 작업일지 입력 및 수정</div>
-        </a>
-        <a href="postcure.html" class="menu-card">
-          <div class="menu-icon">🫕</div>
-          <div class="menu-name">2차가류 작업일지</div>
-          <div class="menu-desc">2차가류 작업일지 입력 및 수정</div>
-        </a>
-        <a href="shot.html" class="menu-card">
-          <div class="menu-icon">🪨</div>
-          <div class="menu-name">쇼트 작업일지</div>
-          <div class="menu-desc">냉동쇼트/자동사상 작업일지 입력</div>
-        </a>
-        <a href="sasang.html" class="menu-card">
-          <div class="menu-icon">🪚</div>
-          <div class="menu-name">사상 작업일지</div>
-          <div class="menu-desc">수사상/자동사상 작업일지 입력</div>
-        </a>
-        <!-- 4열: 조립(예정) → 검사 → 포장 -->
-        <a href="assembly.html" class="menu-card">
-          <div class="menu-icon">🔩</div>
-          <div class="menu-name">조립 작업일지</div>
-          <div class="menu-desc">조립 작업일지 입력 및 수정</div>
-        </a>
-        <a href="inspection.html" class="menu-card">
-          <div class="menu-icon">🔬</div>
-          <div class="menu-name">검사 작업일지</div>
-          <div class="menu-desc">검사 작업일지 입력 및 수정</div>
-        </a>
-        <a href="packaging.html" class="menu-card">
-          <div class="menu-icon">📦</div>
-          <div class="menu-name">포장 작업일지</div>
-          <div class="menu-desc">포장 작업일지 입력 및 수정</div>
-        </a>
-        <a href="unified.html" class="menu-card" style="border-color:#243bb2;background:#f7f8ff">
-          <div class="menu-icon">🧩</div>
-          <div class="menu-name">통합 작업일지 <span style="font-size:11px;background:#243bb2;color:white;padding:1px 7px;border-radius:4px;vertical-align:middle">병행</span></div>
-          <div class="menu-desc">사상·조립·검사·포장을 한 번에 입력 (각 일지에 자동 분리 저장)</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- 품질관리 -->
-    <div id="qualityMenu">
-      <div class="section-title"><span class="section-title-icon">✅</span> 품질관리</div>
-      <div class="menu-grid">
-        <a href="inspection_round.html" class="menu-card">
-          <div class="menu-icon">📋</div>
-          <div class="menu-name">공정 공정검사 작성</div>
-          <div class="menu-desc">성형 공정 공정검사 CHECK SHEET 작성</div>
-        </a>
-        <a href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html" class="menu-card">
-          <div class="menu-icon">📂</div>
-          <div class="menu-name">공정검사 조회</div>
-          <div class="menu-desc">공정검사 이력 조회 및 엑셀 추출</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- 데이터 관리 -->
-    <div id="dataMenu" class="hidden">
-      <div class="section-title"><span class="section-title-icon">📊</span> 데이터 관리</div>
-      <div class="menu-grid">
-        <a href="https://pillippekim.github.io/work-manager/data_viewer.html" class="menu-card">
-          <div class="menu-icon">📊</div>
-          <div class="menu-name">데이터 조회 및 추출</div>
-          <div class="menu-desc">기간별 작업일지 조회, 엑셀 다운로드</div>
-        </a>
-        <a href="https://pillippekim.github.io/work-manager/safety_viewer.html" class="menu-card">
-          <div class="menu-icon">🔧</div>
-          <div class="menu-name">설비 점검 조회</div>
-          <div class="menu-desc">전체 공정 설비 점검 이력 조회 및 추출</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- 문서 관리 (권한 있는 부서만) -->
-    <div id="docMgmtMenu" class="hidden">
-      <div class="section-title"><span class="section-title-icon">📄</span> 문서 관리</div>
-      <div class="menu-grid">
-        <a href="https://pillippekim.github.io/work-manager/docs_manager.html" class="menu-card">
-          <div class="menu-icon">📄</div>
-          <div class="menu-name">문서 관리</div>
-          <div class="menu-desc">검사기준서, 작업표준서 PDF 업로드 및 이력 관리</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- 기준정보 관리 -->
-    <div id="masterMenu" class="hidden">
-      <div class="section-title"><span class="section-title-icon">🗂️</span> 기준정보 관리</div>
-      <div class="menu-grid">
-        <a href="https://pillippekim.github.io/work-manager/master_data.html" class="menu-card">
-          <div class="menu-icon">🗂️</div>
-          <div class="menu-name">기준정보 관리</div>
-          <div class="menu-desc">제품 사번, 작업자 명단 관리</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- 시스템 관리 (슈퍼관리자만) -->
-    <div id="systemMenu" class="hidden">
-      <div class="section-title"><span class="section-title-icon">⚙️</span> 시스템 관리</div>
-      <div class="menu-grid">
-        <a href="https://pillippekim.github.io/work-manager/users.html" class="menu-card">
-          <div class="menu-icon">👥</div>
-          <div class="menu-name">사용자 관리</div>
-          <div class="menu-desc">계정 생성, 권한 부여, 비밀번호 초기화</div>
-        </a>
-        <a href="audit.html" class="menu-card">
-          <div class="menu-icon">📋</div>
-          <div class="menu-name">변경 이력</div>
-          <div class="menu-desc">작업일지 수정/삭제 이력 조회</div>
-        </a>
-      </div>
+    <div class="card-body moon-notice-body" id="moonNoticeList" style="padding-top:4px;padding-bottom:4px">
+      <div class="today-empty">불러오는 중...</div>
     </div>
   </div>
 
@@ -385,7 +215,7 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 <!-- 전체 공지 모달 -->
 <div class="mn-modal-overlay" id="mnAllModal">
   <div class="mn-modal" style="max-width:620px;">
-    <h3><span>📢 전체 공지사항</span><button class="mn-modal-close" onclick="closeAllNotices()">&#10005;</button></h3>
+    <h3><span>전체 공지사항</span><button class="mn-modal-close" onclick="closeAllNotices()">&#10005;</button></h3>
     <div class="moon-notice-body" id="mnAllList" style="max-height:55vh;overflow-y:auto;"></div>
   </div>
 </div>
@@ -448,20 +278,19 @@ async function init() {
   renderHeader();
 
   if (userInfo.user_type === 'worker') {
-    renderWorkerView();
+    await renderWorkerView();   // 2026-12-16 2차: 내 공정 목록을 받은 뒤 오늘 내 일지를 그림
   } else {
     renderAdminView();
   }
 
   document.getElementById('loadingScreen').classList.add('hidden');
-  document.getElementById('topBar').classList.remove('hidden');
   document.getElementById('mainContainer').classList.remove('hidden');
+  var td = new Date(); var DAYS = ['일','월','화','수','목','금','토'];
+  document.getElementById('chipToday').textContent = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0') + ' (' + DAYS[td.getDay()] + ')';
+  loadTodayList();   // 2026-12-16 2차: 오늘 내 일지 목록
 }
 
 function renderHeader() {
-  document.getElementById('userAvatar').textContent = userInfo.name.charAt(0);
-  document.getElementById('userName').textContent = userInfo.name;
-
   let roleText = '';
   if (userInfo.user_type === 'super') {
     roleText = userInfo.position || '슈퍼관리자';
@@ -470,7 +299,7 @@ function renderHeader() {
   } else {
     roleText = userInfo.process + ' 작업자';
   }
-  document.getElementById('userRole').textContent = roleText;
+  document.getElementById('userRole').textContent = userInfo.name + ' · ' + roleText;
 }
 
 // 공정별 아이콘 매핑
@@ -479,12 +308,12 @@ const PROCESS_ICONS = {
   '도포': '🔫', '성형': '🏭', '조립': '🔩', '쇼트': '🪨', '2차가류': '🫕'
 };
 
-// ── 작업자 화면 ──────────────────────────────
+// ── 작업자 화면 (2026-12-16 2차: 큰 카드 격자 → '오늘 내 일지' 목록, 공정 이동은 상단 탭) ──
+let MY_PROCESSES = [];
 async function renderWorkerView() {
-  document.getElementById('workerView').classList.remove('hidden');
-
   document.getElementById('welcomeTitle').textContent = `안녕하세요, ${userInfo.name}님!`;
-  document.getElementById('welcomeIcon').textContent = '👷';
+  document.getElementById('todayTitle').textContent = '오늘 내 일지';
+  document.getElementById('chipCountLabel').textContent = '오늘 내 제출';
 
   // workers 테이블에서 이 작업자가 등록된 모든 공정 조회
   const { data: workerEntries } = await db.from('workers')
@@ -496,80 +325,78 @@ async function renderWorkerView() {
   const myProcesses = new Set();
   if (userInfo.process) myProcesses.add(userInfo.process);
   if (workerEntries) workerEntries.forEach(w => myProcesses.add(w.process));
+  MY_PROCESSES = [...myProcesses];
+  document.getElementById('welcomeMsg').textContent = '오늘도 ' + (MY_PROCESSES.join(' · ') || '현장') + ' 공정 작업 잘 부탁드려요 · 공정 이동은 위 탭';
+  loadNotices();
+}
 
-  const processList = [...myProcesses];
-
-  if (processList.length === 1) {
-    document.getElementById('welcomeMsg').textContent = `오늘도 ${processList[0]} 공정 작업 잘 부탁드려요.`;
-  } else {
-    document.getElementById('welcomeMsg').textContent = `오늘도 ${processList.join(' · ')} 공정 작업 잘 부탁드려요.`;
-  }
-
-  // 작업일지 카드 동적 생성
-  const actionsDiv = document.querySelector('.worker-actions');
-  actionsDiv.innerHTML = '';
-
-  processList.forEach((proc, idx) => {
-    const page = PROCESS_PAGES[proc];
-    const icon = PROCESS_ICONS[proc] || '📝';
-    const isPrimary = idx === 0;
-    
-    const card = document.createElement('a');
-    card.href = page || '#';
-    card.className = 'worker-card' + (isPrimary ? ' primary' : '');
-    card.innerHTML = `
-      <div class="wc-icon">${icon}</div>
-      <div class="wc-name">${proc} 작업일지 입력</div>
-      <div class="wc-desc">오늘의 ${proc} 작업 내용을 기록하세요</div>
-    `;
-    if (!page) {
-      card.onclick = (e) => {
-        e.preventDefault();
-        alert(proc + ' 공정 작업일지는 아직 준비중이에요.');
-      };
-    }
-    actionsDiv.appendChild(card);
-  });
-
-  // 통합작업일지 카드 (권한 부여된 작업자만)
-  if (userInfo.use_unified) {
-    const uCard = document.createElement('a');
-    uCard.href = 'unified.html';
-    uCard.className = 'worker-card';
-    uCard.innerHTML = `
-      <div class="wc-icon">🧩</div>
-      <div class="wc-name">통합 작업일지 입력</div>
-      <div class="wc-desc">병행 작업(사상·조립·검사·포장)을 한 번에 기록</div>
-    `;
-    actionsDiv.appendChild(uCard);
-  }
-
-  // 문서 조회 카드 추가
-  const docCard = document.createElement('a');
-  docCard.href = 'docs_viewer.html';
-  docCard.className = 'worker-card';
-  docCard.innerHTML = `
-    <div class="wc-icon">🔍</div>
-    <div class="wc-name">문서 조회</div>
-    <div class="wc-desc">검사기준서 및 작업표준서 확인</div>
-  `;
-  actionsDiv.appendChild(docCard);
+// ── 오늘 내 일지 목록: 공정별 제출 건수 · 마지막 제출 시각 · 입력 버튼 (작업자: 내 것만 / 관리자: 전체) ──
+const PROC_TABLE = { '성형': 'molding_reports', '도포': 'coating_reports', '2차가류': 'postcure_reports', '쇼트': 'shot_reports', '사상': 'sasang_reports', '조립': 'assembly_reports', '검사': 'inspection_reports', '포장': 'packaging_reports', '혼련(CMB)': 'cmb_reports', '재단': 'cutting_reports' };
+const PROC_ORDER = ['도포', '성형', '2차가류', '쇼트', '사상', '조립', '검사', '포장'];
+async function loadTodayList() {
+  const tbody = document.getElementById('todayList'); if (!tbody || !userInfo) return;
+  const isWorker = userInfo.user_type === 'worker';
+  const d = new Date(); const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  let procs = isWorker ? MY_PROCESSES.slice() : PROC_ORDER.slice();
+  if (isWorker && !procs.length) procs = PROC_ORDER.slice();
+  if (!isWorker) procs.push('공정순회');
+  if (isWorker && userInfo.use_unified) procs.push('통합');
+  tbody.innerHTML = '<tr><td colspan="4" class="today-empty">불러오는 중...</td></tr>';
+  const rows = await Promise.all(procs.map(async function (p) {
+    const page = p === '통합' ? 'unified.html' : (PROCESS_PAGES[p] || '');
+    const out = { p: p, page: page, count: null, last: null, workers: 0 };
+    try {
+      let res;
+      if (p === '통합') {
+        // 통합 일지: 검사·포장 표의 unified_group 묶음 수
+        let q = db.from('inspection_reports').select('unified_group, created_at').eq('work_date', today).is('deleted_at', null).not('unified_group', 'is', null);
+        if (isWorker) q = q.eq('created_by_emp_code', userInfo.emp_code);
+        res = await q;
+        if (!res.error) { const g = {}; (res.data || []).forEach(function (r) { g[r.unified_group] = r.created_at; }); res.data = Object.keys(g).map(function (k) { return { created_at: g[k] }; }); }
+      } else if (p === '공정순회') {
+        let q = db.from('inspection_rounds').select('created_at, inspector').eq('inspect_date', today);
+        if (isWorker) q = q.eq('created_by', userInfo.name);
+        res = await q;
+        if (!res.error) (res.data || []).forEach(function (r) { r.worker_name = r.inspector; });
+      } else if (PROC_TABLE[p]) {
+        let q = db.from(PROC_TABLE[p]).select('created_at, worker_name').eq('work_date', today).is('deleted_at', null);
+        if (isWorker) q = q.eq('created_by_emp_code', userInfo.emp_code);
+        res = await q;
+      } else { return out; }
+      if (res.error) { console.warn('오늘 일지 조회', p, res.error); return out; }
+      const list = res.data || [];
+      out.count = list.length;
+      const ws = new Set(); list.forEach(function (r) { if (r.worker_name) ws.add(r.worker_name); }); out.workers = ws.size;
+      list.forEach(function (r) { if (r.created_at && (!out.last || r.created_at > out.last)) out.last = r.created_at; });
+    } catch (e) { console.warn('오늘 일지 조회', p, e); }
+    return out;
+  }));
+  let total = 0;
+  tbody.innerHTML = rows.map(function (r, i) {
+    if (r.count != null) total += r.count;
+    const last = r.last ? new Date(r.last).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '-';
+    const cnt = r.count == null ? '<span class="cnt zero">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">건</span></span>' : '<span class="cnt zero">없음</span>');
+    const w = (!isWorker && r.workers) ? ' <span style="font-size:12px;color:#64748b">· 작업자 ' + r.workers + '명</span>' : '';
+    const disabled = (r.p === '혼련(CMB)' || r.p === '재단');
+    const go = r.page ? '<a class="go' + (isWorker && i === 0 ? ' primary' : '') + (disabled ? ' off' : '') + '" href="' + r.page + '">' + (disabled ? 'MES 연동' : (r.p === '공정순회' ? '작성' : '입력')) + '</a>' : '';
+    const label = r.p === '공정순회' ? '공정검사' : (r.p === '통합' ? '통합 일지' : r.p);
+    const tag = r.p === '통합' ? '<span class="tag">사상·조립·검사·포장</span>' : '';
+    return '<tr><td><span class="pname">' + label + tag + '</span></td><td>' + cnt + w + '</td><td class="last">' + last + '</td><td class="r">' + go + '</td></tr>';
+  }).join('') || '<tr><td colspan="4" class="today-empty">표시할 공정이 없어요</td></tr>';
+  document.getElementById('chipCount').textContent = total + '건';
 }
 
 // ── 관리자 화면 ──────────────────────────────
 async function renderAdminView() {
   document.getElementById('adminView').classList.remove('hidden');
 
-  // 환영 메시지
+  // 환영 메시지 (2026-12-16 2차: 머리 한 줄)
   let title = `안녕하세요, ${userInfo.name}님!`;
-  let icon = '💼';
-  if (userInfo.user_type === 'super') {
-    title = `${userInfo.position || '대표이사'} ${userInfo.name}님 환영합니다.`;
-    icon = '👔';
-  }
+  if (userInfo.user_type === 'super') title = `${userInfo.position || '대표이사'} ${userInfo.name}님 환영합니다.`;
   document.getElementById('welcomeTitle').textContent = title;
-  document.getElementById('welcomeMsg').textContent = '오늘의 생산 현황을 확인하고 시스템을 관리하세요.';
-  document.getElementById('welcomeIcon').textContent = icon;
+  document.getElementById('todayTitle').textContent = '오늘 일지 현황';
+  document.getElementById('chipCountLabel').textContent = '오늘 전체 제출';
+  document.getElementById('welcomeMsg').textContent = '전 공정 제출 건수 · 마지막 제출 시각 · 작업자 수 — 공정 이동은 위 탭';
 
   // 권한 결정
   const isSuper = userInfo.user_type === 'super';
@@ -619,7 +446,7 @@ function noticeItemHtml(n) {
   var created = new Date(n.created_at);
   var diffDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));
   var newBadge = diffDays <= 3 ? '<span class="mn-new">NEW</span>' : '';
-  var pinBadge = n.is_pinned ? '<span class="mn-pin">📌</span>' : '';
+  var pinBadge = n.is_pinned ? '<span class="mn-pin">고정</span>' : '';
   var targetBadge = (n.target === 'field') ? '<span class="mn-target">현장</span>' : '';
   var dateStr = String(created.getMonth() + 1).padStart(2, '0') + '.' + String(created.getDate()).padStart(2, '0');
   return '<div class="mn-item">'
@@ -641,13 +468,13 @@ async function loadNotices() {
       .limit(100);
     var listEl = document.getElementById('moonNoticeList');
     if (res.error) {
-      listEl.innerHTML = '<div style="text-align:center;padding:16px;color:#94a3b8;font-size:13px;">공지사항을 불러올 수 없습니다 (' + res.error.message + ')</div>';
+      listEl.innerHTML = '<div class="today-empty">공지사항을 불러올 수 없습니다 (' + res.error.message + ')</div>';
       return;
     }
     // 작업일지(현장) 대시보드: 전체 + 현장직 + 대상 미지정 공지를 표시 (관리직 전용만 제외)
     var notices = (res.data || []).filter(function(n){ return n.target !== 'office'; });
     if (notices.length === 0) {
-      listEl.innerHTML = '<div style="text-align:center;padding:16px;color:#94a3b8;font-size:13px;">등록된 공지사항이 없습니다</div>';
+      listEl.innerHTML = '<div class="today-empty">등록된 공지사항이 없습니다</div>';
       return;
     }
     _allNotices = notices;
@@ -658,7 +485,7 @@ async function loadNotices() {
     var moreBtn = document.getElementById('moonNoticeMore');
     if (moreBtn) moreBtn.style.display = notices.length > 5 ? '' : 'none';
   } catch(e) {
-    document.getElementById('moonNoticeList').innerHTML = '<div style="text-align:center;padding:16px;color:#94a3b8;font-size:13px;">공지사항을 불러올 수 없습니다</div>';
+    document.getElementById('moonNoticeList').innerHTML = '<div class="today-empty">공지사항을 불러올 수 없습니다</div>';
   }
 }
 
@@ -678,7 +505,7 @@ function openAllNotices(e) {
   if (e) e.preventDefault();
   var html = '';
   for (var i = 0; i < _allNotices.length; i++) { html += noticeItemHtml(_allNotices[i]); }
-  document.getElementById('mnAllList').innerHTML = html || '<div style="text-align:center;padding:20px;color:#94a3b8;">공지사항이 없습니다</div>';
+  document.getElementById('mnAllList').innerHTML = html || '<div class="today-empty">공지사항이 없습니다</div>';
   document.getElementById('mnAllModal').classList.add('show');
 }
 function closeAllNotices() { document.getElementById('mnAllModal').classList.remove('show'); }
