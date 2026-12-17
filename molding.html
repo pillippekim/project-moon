@@ -13,6 +13,75 @@
 <script src="topnav.js?v=20261216b"></script>
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
+<script>
+/* 2026-12-17 사장님: 2차 손질로 생긴 글자의 번역 — i18n.js(공통 파일)는 포털 세션 몫이라 페이지 사전으로 보강 (같은 키를 i18n.js 로 옮기면 이 블록은 지워도 됨) */
+I18N.fld = {
+  chipDate:    { ko: '일자', id: 'Tanggal', en: 'Date' },
+  chipShift:   { ko: '교대', id: 'Shift', en: 'Shift' },
+  chipEquip:   { ko: '설비', id: 'Mesin', en: 'Machine' },
+  chipSafety:  { ko: '점검', id: 'Periksa', en: 'Check' },
+  todaySubmit: { ko: '오늘 제출', id: 'Kirim hari ini', en: 'Submitted today' },
+  myHistoryBtn:{ ko: '내 제출 내역', id: 'Riwayat saya', en: 'My submissions' },
+  needSelect:  { ko: '선택 필요', id: 'Pilih dulu', en: 'Select' },
+  beforeEquip: { ko: '설비 선택 전', id: 'Pilih mesin dulu', en: 'Select machine first' },
+  beforeCheck: { ko: '점검 전', id: 'Belum periksa', en: 'Not checked' },
+  checkDone:   { ko: '완료', id: 'Selesai', en: 'Done' },
+  pickEquip:   { ko: '설비를 고르세요', id: 'Pilih mesin', en: 'Select a machine' },
+  lockHint:    { ko: '설비 점검 완료 후 제출 가능', id: 'Kirim setelah pemeriksaan mesin', en: 'Submit after machine check' },
+  applyAll:    { ko: '전체 적용:', id: 'Terapkan semua:', en: 'Apply to all:' },
+  okLbl:       { ko: '정상', id: 'OK', en: 'OK' },
+  repairLbl:   { ko: '수리요망', id: 'Perlu perbaikan', en: 'Need repair' },
+  unusableLbl: { ko: '사용불가', id: 'Tidak layak', en: 'Unusable' },
+  notuseLbl:   { ko: '미가동', id: 'Tidak beroperasi', en: 'Not running' },
+  ifAbnormal:  { ko: '이상 시 입력', id: 'Isi jika ada masalah', en: 'If abnormal' },
+  faceHint3:   { ko: '가·나·다 면마다 행을 넣어요', id: 'Isi baris untuk tiap sisi Ga·Na·Da', en: 'Add rows for each face (Ga·Na·Da)' },
+  faceHint1:   { ko: '행마다 사번·C/V·Shot — 생산수량은 자동', id: 'Tiap baris: kode produk·C/V·Shot — jumlah produksi otomatis', en: 'Per row: product code·C/V·Shot — production qty is automatic' },
+  material:    { ko: '재질명', id: 'Nama bahan', en: 'Material' },
+  faceGa:      { ko: '가면', id: 'Sisi Ga', en: 'Face Ga' },
+  faceNa:      { ko: '나면', id: 'Sisi Na', en: 'Face Na' },
+  faceDa:      { ko: '다면', id: 'Sisi Da', en: 'Face Da' },
+  faceAll:     { ko: '전체', id: 'Semua', en: 'All' },
+  addFaceRow:  { ko: '+ {face} 행 추가', id: '+ Tambah baris {face}', en: '+ Add {face} row' },
+  auto:        { ko: '자동', id: 'Otomatis', en: 'Auto' },
+  scan:        { ko: '스캔', id: 'Pindai', en: 'Scan' },
+  scanTitle:   { ko: '바코드 스캔', id: 'Pindai barcode', en: 'Scan barcode' },
+  condLbl:     { ko: '조건', id: 'Kondisi', en: 'Conditions' },
+  std:         { ko: '기준', id: 'Standar', en: 'Std' },
+  pressure:    { ko: '성형압력', id: 'Tekanan', en: 'Pressure' },
+  upperTemp:   { ko: '상판온도', id: 'Suhu atas', en: 'Upper temp' },
+  lowerTemp:   { ko: '하판온도', id: 'Suhu bawah', en: 'Lower temp' },
+  cureTime:    { ko: '가류시간', id: 'Waktu vulkanisasi', en: 'Cure time' },
+  sec:         { ko: '초', id: 'detik', en: 'sec' },
+  exPh:        { ko: '예: {v}', id: 'cth: {v}', en: 'e.g. {v}' },
+  prevPh:      { ko: '이전 {v}', id: 'Sblm {v}', en: 'Prev {v}' },
+  moldChange:  { ko: '금형 교체 있음', id: 'Ada ganti cetakan', en: 'Mold changed' },
+  afterChange: { ko: '{face}금형 교체 후', id: '{face}Setelah ganti cetakan', en: '{face}After mold change' },
+  prevBtn:     { ko: '이전 일지 조건 불러오기', id: 'Ambil kondisi laporan sebelumnya', en: 'Load previous conditions' },
+  prevNone:    { ko: '이전 일지 없음', id: 'Belum ada laporan sebelumnya', en: 'No previous report' },
+  prevNoCond:  { ko: '이전 일지 조건 없음', id: 'Laporan sebelumnya tanpa kondisi', en: 'No conditions in previous reports' },
+  prevBase:    { ko: '기준: {meta} 마지막 일지 값이 칸 안에 흐리게', id: 'Acuan: {meta} — nilai laporan terakhir tampak samar di kolom', en: 'Base: {meta} — last report values shown faintly' },
+  prevMore:    { ko: ' 외 {n}건', id: ' +{n} lagi', en: ' +{n} more' },
+  prevFilled:  { ko: '이전 일지({meta}) 조건 {n}칸을 채웠어요 — 다르면 고치세요', id: 'Kondisi laporan sebelumnya ({meta}) diisi ke {n} kolom — ubah jika beda', en: 'Filled {n} cells from previous report ({meta}) — edit if different' },
+  prevEmptyNone:{ ko: '비어 있는 칸이 없어요', id: 'Tidak ada kolom kosong', en: 'No empty cells' },
+  prevNothing: { ko: '불러올 이전 조건이 없어요.', id: 'Tidak ada kondisi sebelumnya.', en: 'No previous conditions to load.' },
+  dtHint:      { ko: '금형교체·세척·설비이상 등 — 사번과 시간을 함께', id: 'Ganti/bersihkan cetakan, kerusakan mesin dll. — isi kode produk & waktu', en: 'Mold change/clean, machine error etc. — with product code & time' },
+  face:        { ko: '면', id: 'Sisi', en: 'Face' },
+  pickSabun:   { ko: '사번 선택', id: 'Pilih kode produk', en: 'Select product code' },
+  start:       { ko: '시작', id: 'Mulai', en: 'Start' },
+  end:         { ko: '종료', id: 'Selesai', en: 'End' },
+  detail:      { ko: '상세', id: 'Detail', en: 'Detail' },
+  detailPh:    { ko: '상세 사유', id: 'Alasan detail', en: 'Detail reason' },
+  addDt:       { ko: '+ 비가동 추가', id: '+ Tambah berhenti', en: '+ Add downtime' },
+  histHint:    { ko: '설비를 고르면 그 호기 것만 보여요', id: 'Pilih mesin untuk melihat laporan mesin itu saja', en: 'Pick a machine to see only its reports' },
+  rows:        { ko: '입력', id: 'Baris', en: 'Rows' },
+  prod:        { ko: '생산', id: 'Produksi', en: 'Prod' },
+  defect:      { ko: '불량', id: 'Cacat', en: 'Defect' },
+  step1Hint:   { ko: '확인을 누르면 이 칸이 접혀 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐', id: 'Tekan Konfirmasi untuk melipat bagian ini ke chip atas · tekan chip untuk membuka lagi', en: 'Press Confirm to fold this into the chips above · press a chip to open it again' },
+  days:        { ko: '일,월,화,수,목,금,토', id: 'Min,Sen,Sel,Rab,Kam,Jum,Sab', en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat' }
+};
+function cntTxt(n) { return n + (getCurrentLang() === 'ko' ? '' : ' ') + t('common','totalCount'); }
+function tf(key, vars) { var s = t('fld', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+</script>
 <style>
   /* 2026-12-16 리디자인 2차(현장): 포털 common.css 토큰과 같은 체계 — REDESIGN_PHASE2_FIELD.md 1절 */
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -267,12 +336,12 @@
   .safety-table .item-cell { background: #fff; color: #1e293b; font-weight: 600; text-align: left; padding-left: 12px; font-size: 12px; white-space: nowrap; position: sticky; left: 0; z-index: 2; }
   .safety-table .item-cell .item-num { display: inline-block; background: #e2e8f0; color: #334155; border-radius: 50%; width: 20px; height: 20px; line-height: 20px; text-align: center; margin-right: 6px; font-size: 10px; font-weight: 700; }
   .safety-table .remarks-label-cell { background: #fff; color: #1e293b; font-weight: 600; text-align: left; padding-left: 12px; position: sticky; left: 0; z-index: 2; }
-  .cs, .check-select, .check-select-s { display: flex; gap: 4px; justify-content: center; }
-  .cs button, .check-select button, .check-select-s button { width: 44px; height: 44px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: 700; padding: 0; line-height: 1; color: #64748b; font-family: inherit; }
-  .cs button.active.normal, .check-select button.active.normal, .check-select-s button.active.normal { background: #22c55e; color: #fff; border-color: #22c55e; }
-  .cs button.active.repair, .check-select button.active.repair, .check-select-s button.active.repair { background: #f59e0b; color: #fff; border-color: #f59e0b; }
-  .cs button.active.unusable, .check-select button.active.unusable, .check-select-s button.active.unusable { background: #ef4444; color: #fff; border-color: #ef4444; }
-  .cs button.active.notuse, .check-select button.active.notuse, .check-select-s button.active.notuse { background: #94a3b8; color: #fff; border-color: #94a3b8; }
+  .cs, .check-select, .check-select-s, .check-select-safety { display: flex; gap: 4px; justify-content: center; }
+  .cs button, .check-select button, .check-select-s button, .check-select-safety button { width: 44px; height: 44px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: 700; padding: 0; line-height: 1; color: #64748b; font-family: inherit; }
+  .cs button.active.normal, .check-select button.active.normal, .check-select-s button.active.normal, .check-select-safety button.active.normal { background: #22c55e; color: #fff; border-color: #22c55e; }
+  .cs button.active.repair, .check-select button.active.repair, .check-select-s button.active.repair, .check-select-safety button.active.repair { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .cs button.active.unusable, .check-select button.active.unusable, .check-select-s button.active.unusable, .check-select-safety button.active.unusable { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .cs button.active.notuse, .check-select button.active.notuse, .check-select-s button.active.notuse, .check-select-safety button.active.notuse { background: #94a3b8; color: #fff; border-color: #94a3b8; }
   .eq-rem, .equipment-remarks, .eq-remarks { width: 100%; height: 44px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 13px; min-width: 120px; }
   .eq-rem:focus, .equipment-remarks:focus, .eq-remarks:focus { outline: none; border-color: #243bb2; }
   .overall-remarks-box { margin-top: 12px; }
@@ -317,8 +386,11 @@
   .selected-equipment-display { display: none; font-size: 13px; font-weight: 700; color: #243bb2; }
   .step1 .confirm-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   /* 2단계: 작업 내역(왼쪽) + 성형 조건(오른쪽) */
-  .step2-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px; align-items: start; }
-  @media (max-width: 1100px) { .step2-grid { grid-template-columns: 1fr; } }
+  .step2-grid { display: block; }   /* 2026-12-17 사장님: 2열 → 세로 배치(예전 레이아웃) */
+  .cond-table td.lbl { width: 120px; white-space: normal; line-height: 1.2; }
+  .cond-table th { padding: 8px 4px; }
+  .cond-table th.c-standard { background: #fff3cd; } .cond-table th.c-first { background: #d4edda; } .cond-table th.c-middle { background: #fce4ec; } .cond-table th.c-last { background: #e8f5e9; }
+  .cond-table input.cond-val { max-width: 240px; }
   #workArea { position: relative; }
   #workArea.work-area-locked > :not(#lockMessage) { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }
   #lockMessage { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 16px; font-weight: 700; color: #b91c1c; z-index: 10; background: #fff; border: 1px solid #fecaca; padding: 14px 24px; border-radius: 12px; pointer-events: none; white-space: nowrap; max-width: calc(100vw - 48px); overflow: hidden; text-overflow: ellipsis; }
@@ -382,6 +454,42 @@
   .scan-input-field { width: 100%; height: 48px; font: inherit; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; outline: none; color: #1e293b; }
   .scan-input-field:focus { border-color: #243bb2; }
   #langSelector select { height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 8px; background: #fff; }
+  /* 2026-12-17 사장님: 태블릿(1280)에서 나의 공정이 많으면 공정 탭이 오른쪽 묶음과 겹침 — 페이지에서 넘침을 재어 압축(tn-compact) → 그래도 넘치면 아래 줄(tn-tabs-wrap). topnav.css 는 포털 세션 몫(공통 파일 요청) */
+  body.tn-field.tn-compact .tn-tabs { gap: 0; }
+  body.tn-field.tn-compact .tn-tab { padding: 0 7px; font-size: 14px; min-width: 0; }
+  body.tn-field.tn-compact .tn-tabsep { margin: 0 2px; }
+  body.tn-field.tn-tabs-wrap .tn-bar { flex-wrap: wrap; height: auto; }
+  body.tn-field.tn-tabs-wrap #topnav { height: auto; }
+  body.tn-field.tn-tabs-wrap .tn-tabs { order: 9; flex: 1 0 100%; height: auto; min-height: 48px; flex-wrap: wrap; padding-bottom: 4px; }
+  body.tn-field.tn-tabs-wrap .tn-more > .tn-dd { left: 0; right: auto; }
+  /* 2026-12-17 사장님: 태블릿(1366 이하)에서 글자·칸이 커 보인다 — 터치 최소 44px 은 지키고 한 단계 촘촘하게 */
+  @media (max-width: 1366px) {
+    .container { padding: 8px 12px 0; }
+    .page-head { margin-bottom: 8px; min-height: 40px; }
+    .chip { height: 32px; font-size: 13px; padding: 0 10px; }
+    .chip .k { font-size: 11px; }
+    .head-right .user-info { display: none; }
+    .btn-ghost { height: 32px; font-size: 12px; }
+    .card { margin-bottom: 8px; }
+    .card-head { min-height: 44px; padding: 6px 12px; }
+    .card-body { padding: 8px 12px; }
+    .field label { margin-bottom: 3px; }
+    .field input, .field select, .field .day-display { height: 44px; font-size: 15px; }
+    .field textarea { min-height: 44px; padding: 10px 12px; }
+    .btn { height: 40px; font-size: 13px; }
+    .input-table th { padding: 6px 4px; }
+    .input-table td { padding: 4px 3px; }
+    .input-table input, .input-table select { height: 44px; font-size: 14px; }
+    .input-table input[type=number] { font-size: 18px; }
+    .work-table td { padding: 4px 3px; }
+    .work-table input, .work-table select { height: 44px; font-size: 14px; }
+    .work-table input[type=number] { font-size: 16px; }
+    .work-table input.prod-qty, .work-table input.defect-qty { height: 48px; font-size: 20px; }
+    .scan-btn, .lot-del, .btn-del-row { height: 40px; }
+    .action-bar { min-height: 64px; padding: 8px 12px; }
+    .btn-primary, .btn-secondary { height: 44px; padding: 0 22px; font-size: 14px; }
+    .stat-num { font-size: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -391,15 +499,15 @@
   <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계·점검 상태) + 오른쪽 작은 동작 (2026-12-16 2차, Tablet_Molding 보드) -->
   <div class="page-head">
     <h1 data-i18n="molding.title">성형 작업일지</h1>
-    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작업 일자·근무 바꾸기"><span class="k">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button type="button" class="chip act" id="chipShift" onclick="toggleStep1()" title="근무·작업자 바꾸기"><span class="k">교대</span><b id="chipShiftVal">주간</b></button>
-    <button type="button" class="chip act warn" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k">설비</span><b id="chipEquipVal">선택 필요</b></button>
-    <button type="button" class="chip act warn" id="chipSafety" onclick="goSafety()" title="설비 점검"><span class="k">점검</span><b id="chipSafetyVal">설비 선택 전</b></button>
-    <span class="chip"><span class="k">오늘 제출</span><b id="headCount">0건</b></span>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작업 일자·근무 바꾸기"><span class="k" data-i18n="fld.chipDate">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="chip act" id="chipShift" onclick="toggleStep1()" title="근무·작업자 바꾸기"><span class="k" data-i18n="fld.chipShift">교대</span><b id="chipShiftVal">주간</b></button>
+    <button type="button" class="chip act warn" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k" data-i18n="fld.chipEquip">설비</span><b id="chipEquipVal" data-i18n="fld.needSelect">선택 필요</b></button>
+    <button type="button" class="chip act warn" id="chipSafety" onclick="goSafety()" title="설비 점검"><span class="k" data-i18n="fld.chipSafety">점검</span><b id="chipSafetyVal" data-i18n="fld.beforeEquip">설비 선택 전</b></button>
+    <span class="chip"><span class="k" data-i18n="fld.todaySubmit">오늘 제출</span><b id="headCount">0건</b></span>
     <div class="head-right">
       <span class="user-info" id="userInfo"></span>
       <div id="langSelector"></div>
-      <a class="btn-ghost" href="#myHistorySection">내 제출 내역</a>
+      <a class="btn-ghost" href="#myHistorySection" data-i18n="fld.myHistoryBtn">내 제출 내역</a>
     </div>
   </div>
 
@@ -447,9 +555,9 @@
         <div class="equipment-grid" id="equipmentGrid" style="margin-top:8px"></div>
       </div>
       <div class="confirm-row">
-        <span class="hint">설비를 고르면 이 칸이 접히고 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐</span>
+        <span class="hint" data-i18n="fld.step1Hint">확인을 누르면 이 칸이 접혀 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐</span>
         <span class="spacer"></span>
-        <button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button>
+        <button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button>
       </div>
     </div>
   </div>
@@ -468,11 +576,11 @@
         </table>
       </div>
       <div class="all-row">
-        <span>전체 적용:</span>
-        <button type="button" class="btn-all" onclick="setAllSafety('○')"><span class="legend-mark normal">○</span> 정상</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('△')"><span class="legend-mark repair">△</span> 수리요망</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('×')"><span class="legend-mark unusable">×</span> 사용불가</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('│')"><span class="legend-mark notuse">│</span> 미가동</button>
+        <span data-i18n="fld.applyAll">전체 적용:</span>
+        <button type="button" class="btn-all" onclick="setAllSafety('○')"><span class="legend-mark normal">○</span> <span data-i18n="fld.okLbl">정상</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('△')"><span class="legend-mark repair">△</span> <span data-i18n="fld.repairLbl">수리요망</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('×')"><span class="legend-mark unusable">×</span> <span data-i18n="fld.unusableLbl">사용불가</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('│')"><span class="legend-mark notuse">│</span> <span data-i18n="fld.notuseLbl">미가동</span></button>
       </div>
       <div class="overall-remarks-box">
         <textarea id="safetyOverallRemarks" data-i18n="safety.remarksPlaceholder" placeholder="설비점검 시 발견한 전체 특이사항을 입력하세요"></textarea>
@@ -487,28 +595,28 @@
   <!-- 2단계: 작업 내역 + 성형 조건 (점검 완료 전 잠금) -->
   <div id="workArea" class="work-area-locked">
     <div id="lockMessage" data-i18n="safety.lockedMsg">설비 점검 완료 후 입력 가능</div>
-    <div class="step2-grid">
-      <!-- 작업 내역 (면별 분리, JS 가 그림) -->
-      <div id="workDetailArea"></div>
-
+    <div class="step2-grid"><!-- 2026-12-17 사장님: 나란히(2열) → 예전처럼 성형 조건 위 · 작업 내역 아래 (태블릿 시인성) -->
       <!-- 성형 조건 (원페이퍼 — 기준/초품/중품/종품) -->
       <div class="card condition-area">
         <div class="card-head">
           <h2 data-i18n="molding.conditionTitle">성형 조건</h2>
           <span class="prev-hint" id="prevCondHint"></span>
           <span class="spacer"></span>
-          <button type="button" class="btn sm" id="btnPrevCond" onclick="applyPrevConditions()" style="display:none">이전 일지 조건 불러오기</button>
+          <button type="button" class="btn sm" id="btnPrevCond" onclick="applyPrevConditions()" style="display:none" data-i18n="fld.prevBtn">이전 일지 조건 불러오기</button>
         </div>
         <div class="card-body" id="conditionInputArea"><!-- JS에서 동적 생성 --></div>
       </div>
+
+      <!-- 작업 내역 (면별 분리, JS 가 그림) -->
+      <div id="workDetailArea"></div>
     </div>
 
     <!-- 비가동 -->
     <div class="card downtime-area">
-      <div class="card-head"><h2 data-i18n="molding.downtimeTitle">비가동 사유</h2><span class="hint">금형교체·세척·설비이상 등 — 사번과 시간을 함께</span></div>
+      <div class="card-head"><h2 data-i18n="molding.downtimeTitle">비가동 사유</h2><span class="hint" data-i18n="fld.dtHint">금형교체·세척·설비이상 등 — 사번과 시간을 함께</span></div>
       <div class="card-body">
         <div id="downtimeRows"></div>
-        <button type="button" class="btn-add-row" onclick="addDowntimeRow()">+ 비가동 추가</button>
+        <button type="button" class="btn-add-row" onclick="addDowntimeRow()" data-i18n="fld.addDt">+ 비가동 추가</button>
       </div>
     </div>
 
@@ -526,9 +634,9 @@
   <!-- 오늘 내 제출 내역 -->
   <div id="myHistorySection" class="card">
     <div class="card-head">
-      <h2>오늘 내 제출 내역</h2>
+      <h2 data-i18n="common.myHistory">오늘 내 제출 내역</h2>
       <span class="chip" id="myHistoryCount">0건</span>
-      <span class="hint">설비를 고르면 그 호기 것만 보여요</span>
+      <span class="hint" data-i18n="fld.histHint">설비를 고르면 그 호기 것만 보여요</span>
     </div>
     <div id="myHistoryBody" class="card-body">
       <div class="hist-empty">로딩 중...</div>
@@ -539,9 +647,9 @@
 <!-- 하단 고정 띠: 합계 + 초기화 + 제출 (첫 화면 720 안) -->
 <div class="action-bar">
   <div class="stats">
-    <span>입력<b class="stat-num" id="totalRowCount">0건</b></span>
-    <span>생산<b class="stat-num blue" id="sumProd">0</b></span>
-    <span>불량<b class="stat-num red" id="sumDefect">0</b></span>
+    <span><span data-i18n="fld.rows">입력</span><b class="stat-num" id="totalRowCount">0건</b></span>
+    <span><span data-i18n="fld.prod">생산</span><b class="stat-num blue" id="sumProd">0</b></span>
+    <span><span data-i18n="fld.defect">불량</span><b class="stat-num red" id="sumDefect">0</b></span>
     <span id="lockHint" style="font-size:12px;color:#b91c1c"></span>
   </div>
   <span class="spacer"></span>
@@ -725,32 +833,32 @@ function renderConditionInputs() {
 function renderConditionArea() {
   const area = document.getElementById('conditionInputArea');
   const faces = currentFaces === 3
-    ? [{ key:'ga', label:'가면', color:'#fff3cd' }, { key:'na', label:'나면', color:'#dbeafe' }, { key:'da', label:'다면', color:'#d4edda' }]
+    ? [{ key:'ga', label:tf('faceGa'), color:'#fff3cd' }, { key:'na', label:tf('faceNa'), color:'#dbeafe' }, { key:'da', label:tf('faceDa'), color:'#d4edda' }]
     : [{ key:'single', label:'', color:'' }];
   
   const types = [
-    { key:'standard', label:'기준', bg:'#fff3cd', border:'#f59e0b' },
-    { key:'first', label:'초품', bg:'#d4edda', border:'#10b981' },
-    { key:'middle', label:'중품', bg:'#fce4ec', border:'#e91e63' },
-    { key:'last', label:'종품', bg:'#e8f5e9', border:'#4caf50' }
+    { key:'standard', label:tf('std'), bg:'#fff3cd', border:'#f59e0b' },
+    { key:'first', label:t('molding','typeFirst'), bg:'#d4edda', border:'#10b981' },
+    { key:'middle', label:t('molding','typeMiddle'), bg:'#fce4ec', border:'#e91e63' },
+    { key:'last', label:t('molding','typeLast'), bg:'#e8f5e9', border:'#4caf50' }
   ];
 
   const fieldInfo = [
-    { field:'pressure', label:'성형압력', unit:'kgf/cm²', placeholder:'예: 150' },
-    { field:'upper', label:'상판온도', unit:'℃', placeholder:'예: 170' },
-    { field:'lower', label:'하판온도', unit:'℃', placeholder:'예: 170' },
-    { field:'cure', label:'가류시간', unit:'초', placeholder:'예: 150' }   // 2026-11-27 사용자 요청
+    { field:'pressure', label:tf('pressure'), unit:'kgf/cm²', placeholder:tf('exPh', { v: 150 }) },
+    { field:'upper', label:tf('upperTemp'), unit:'℃', placeholder:tf('exPh', { v: 170 }) },
+    { field:'lower', label:tf('lowerTemp'), unit:'℃', placeholder:tf('exPh', { v: 170 }) },
+    { field:'cure', label:tf('cureTime'), unit:tf('sec'), placeholder:tf('exPh', { v: 150 }) }   // 2026-11-27 사용자 요청
   ];
   
   let html = '';
   
   faces.forEach(face => {
-    const faceLabel = face.label ? `<span class="face-label" style="background:${face.color}">${face.label}</span>` : '<span class="face-label" style="background:#f1f5f9">조건</span>';
+    const faceLabel = face.label ? `<span class="face-label" style="background:${face.color}">${face.label}</span>` : '<span class="face-label" style="background:#f1f5f9">' + tf('condLbl') + '</span>';
     html += `<div class="cond-block">
       <div class="cond-block-head">
         <div>${faceLabel}</div>
         <label class="mold-change-label">
-          <input type="checkbox" class="mold-change-face" data-face="${face.key}" onchange="toggleFaceMoldChange('${face.key}')"> 금형 교체 있음
+          <input type="checkbox" class="mold-change-face" data-face="${face.key}" onchange="toggleFaceMoldChange('${face.key}')"> ${tf('moldChange')}
         </label>
       </div>
       <table class="cond-table">
@@ -766,7 +874,7 @@ function renderConditionArea() {
         </tbody>
       </table>
       <div id="changeCond_${face.key}" class="change-cond">
-        <div class="change-cond-title">${face.label?face.label+' ':''}금형 교체 후</div>
+        <div class="change-cond-title">${tf('afterChange', { face: face.label ? face.label + ' ' : '' })}</div>
         <div id="changeCondInputs_${face.key}"></div>
       </div>
     </div>`;
@@ -778,7 +886,7 @@ function renderConditionArea() {
 // 2026-12-16 2차: 이전 일지(같은 설비 마지막 제출)의 조건을 기준값처럼 보여주고(placeholder), 버튼으로 불러오기 — 저장 payload 는 그대로
 let PREV_COND = null, PREV_COND_META = '';
 function prevCondPlaceholder(faceKey, typeKey, field, dflt) {
-  try { const v = PREV_COND && PREV_COND[typeKey] && PREV_COND[typeKey][faceKey] && PREV_COND[typeKey][faceKey][field]; return v ? ('이전 ' + v) : dflt; } catch (e) { return dflt; }
+  try { const v = PREV_COND && PREV_COND[typeKey] && PREV_COND[typeKey][faceKey] && PREV_COND[typeKey][faceKey][field]; return v ? tf('prevPh', { v: v }) : dflt; } catch (e) { return dflt; }
 }
 async function loadPrevConditions() {
   PREV_COND = null; PREV_COND_META = '';
@@ -786,26 +894,39 @@ async function loadPrevConditions() {
   if (hint) hint.textContent = ''; if (btn) btn.style.display = 'none';
   if (!selectedEquipment) return;
   try {
-    const { data } = await db.from('molding_reports').select('work_date, sabun, note, created_at').eq('equipment_no', selectedEquipment.no).is('deleted_at', null).order('created_at', { ascending: false }).limit(1);
-    const r = data && data[0]; if (!r) { if (hint) hint.textContent = '이전 일지 없음'; return; }
-    let conds = null; try { conds = JSON.parse(r.note).conditions || null; } catch (e) {}
-    if (!conds || !Object.keys(conds).length) { if (hint) hint.textContent = '이전 일지 조건 없음'; return; }
-    PREV_COND = conds; PREV_COND_META = (r.work_date || '') + (r.sabun ? ' · ' + r.sabun : '');
-    if (hint) hint.innerHTML = '기준: <b>' + PREV_COND_META + '</b> 마지막 일지 값이 칸 안에 흐리게';
+    // 2026-12-17 사장님: 마지막 1건에 가면 조건이 비어 있으면(그날 가면 작업 없음 등) 가면 칸이 비던 것 → 최근 30건에서 면·칸마다 가장 최근 값
+    const { data } = await db.from('molding_reports').select('work_date, sabun, note, created_at').eq('equipment_no', selectedEquipment.no).is('deleted_at', null).order('created_at', { ascending: false }).limit(30);
+    const list = data || []; if (!list.length) { if (hint) hint.textContent = tf('prevNone'); return; }
+    const merged = {}; let first = null, used = 0;
+    list.forEach(function (r) {
+      let conds = null; try { conds = JSON.parse(r.note).conditions || null; } catch (e) {}
+      if (!conds) return;
+      let took = false;
+      Object.keys(conds).forEach(function (type) { if (/_c$/.test(type)) return; Object.keys(conds[type] || {}).forEach(function (face) { Object.keys(conds[type][face] || {}).forEach(function (field) {
+        const v = conds[type][face][field]; if (v === undefined || v === null || v === '') return;
+        merged[type] = merged[type] || {}; merged[type][face] = merged[type][face] || {};
+        if (merged[type][face][field] === undefined) { merged[type][face][field] = v; took = true; }
+      }); }); });
+      if (took) { used++; if (!first) first = r; }
+    });
+    if (!first) { if (hint) hint.textContent = tf('prevNoCond'); return; }
+    PREV_COND = merged; PREV_COND_META = (first.work_date || '') + (first.sabun ? ' · ' + first.sabun : '') + (used > 1 ? tf('prevMore', { n: used - 1 }) : '');
+    if (hint) hint.innerHTML = tf('prevBase', { meta: '<b>' + PREV_COND_META + '</b>' });
     if (btn) btn.style.display = '';
     // 표가 이미 그려져 있으면 placeholder 갱신
-    document.querySelectorAll('#conditionInputArea input.cond-val').forEach(function (inp) { if (!inp.value) inp.placeholder = prevCondPlaceholder(inp.dataset.face, inp.dataset.type, inp.dataset.field, inp.placeholder.indexOf('이전') === 0 ? '' : inp.placeholder); });
+    var PP = tf('prevPh', { v: '' }).trim();
+    document.querySelectorAll('#conditionInputArea input.cond-val').forEach(function (inp) { if (!inp.value) inp.placeholder = prevCondPlaceholder(inp.dataset.face, inp.dataset.type, inp.dataset.field, inp.placeholder.indexOf(PP) === 0 ? '' : inp.placeholder); });
   } catch (e) { console.warn('이전 조건 조회', e); }
 }
 function applyPrevConditions() {
-  if (!PREV_COND) { showToast('불러올 이전 조건이 없어요.', 'error'); return; }
+  if (!PREV_COND) { showToast(tf('prevNothing'), 'error'); return; }
   let n = 0;
   document.querySelectorAll('#conditionInputArea input.cond-val').forEach(function (inp) {
     const t = inp.dataset.type; if (/_c$/.test(t)) return;   // 금형 교체 후 칸은 제외
     const v = PREV_COND[t] && PREV_COND[t][inp.dataset.face] && PREV_COND[t][inp.dataset.face][inp.dataset.field];
     if (v !== undefined && v !== '' && !inp.value) { inp.value = v; n++; }
   });
-  showToast(n ? ('이전 일지(' + PREV_COND_META + ') 조건 ' + n + '칸을 채웠어요 — 다르면 고치세요') : '비어 있는 칸이 없어요');
+  showToast(n ? tf('prevFilled', { meta: PREV_COND_META, n: n }) : tf('prevEmptyNone'));
 }
 
 function toggleFaceMoldChange(faceKey) {
@@ -822,16 +943,16 @@ function toggleFaceMoldChange(faceKey) {
 
 function buildChangeCondTable(faceKey) {
   const types = [
-    { key:'standard_c', label:'기준', bg:'#fff3cd' },
-    { key:'first_c', label:'초품', bg:'#d4edda' },
-    { key:'middle_c', label:'중품', bg:'#fce4ec' },
-    { key:'last_c', label:'종품', bg:'#e8f5e9' }
+    { key:'standard_c', label:tf('std'), bg:'#fff3cd' },
+    { key:'first_c', label:t('molding','typeFirst'), bg:'#d4edda' },
+    { key:'middle_c', label:t('molding','typeMiddle'), bg:'#fce4ec' },
+    { key:'last_c', label:t('molding','typeLast'), bg:'#e8f5e9' }
   ];
   const fieldInfo = [
-    { field:'pressure', label:'성형압력', unit:'kgf/cm²', placeholder:'예: 150' },
-    { field:'upper', label:'상판온도', unit:'℃', placeholder:'예: 170' },
-    { field:'lower', label:'하판온도', unit:'℃', placeholder:'예: 170' },
-    { field:'cure', label:'가류시간', unit:'초', placeholder:'예: 150' }   // 2026-11-27 사용자 요청
+    { field:'pressure', label:tf('pressure'), unit:'kgf/cm²', placeholder:tf('exPh', { v: 150 }) },
+    { field:'upper', label:tf('upperTemp'), unit:'℃', placeholder:tf('exPh', { v: 170 }) },
+    { field:'lower', label:tf('lowerTemp'), unit:'℃', placeholder:tf('exPh', { v: 170 }) },
+    { field:'cure', label:tf('cureTime'), unit:tf('sec'), placeholder:tf('exPh', { v: 150 }) }   // 2026-11-27 사용자 요청
   ];
   return `<table class="cond-table">
     <thead><tr>
@@ -864,7 +985,7 @@ function collectAllConditions() {
 function renderWorkDetailArea() {
   const area = document.getElementById('workDetailArea');
   const faces = currentFaces === 3
-    ? [{ key:'ga', label:'가면', color:'#f59e0b' }, { key:'na', label:'나면', color:'#3b82f6' }, { key:'da', label:'다면', color:'#10b981' }]
+    ? [{ key:'ga', label:tf('faceGa'), color:'#f59e0b' }, { key:'na', label:tf('faceNa'), color:'#3b82f6' }, { key:'da', label:tf('faceDa'), color:'#10b981' }]
     : [{ key:'single', label:'', color:'' }];
   
   rowCounters = {};
@@ -876,37 +997,37 @@ function renderWorkDetailArea() {
       tbodyHtml += `<tr class="face-divider" id="faceDivider_${face.key}">
         <td colspan="10" style="${idx>0?'border-top:2px solid '+face.color+';':''}">
           <span class="face-tag" style="background:${face.color}">${face.label}</span>
-          <span class="face-row-count" id="rowCount_${face.key}">0건</span>
+          <span class="face-row-count" id="rowCount_${face.key}">${cntTxt(0)}</span>
         </td>
       </tr>`;
     }
     tbodyHtml += `<tbody id="mainRows_${face.key}"></tbody>`;
     if (currentFaces === 3) {
-      tbodyHtml += `<tr><td colspan="10" style="border:none;padding:4px 0"><button type="button" class="btn-add-row" onclick="addRow('${face.key}')">+ ${face.label} 행 추가</button></td></tr>`;
+      tbodyHtml += `<tr><td colspan="10" style="border:none;padding:4px 0"><button type="button" class="btn-add-row" onclick="addRow('${face.key}')">${tf('addFaceRow', { face: face.label })}</button></td></tr>`;
     }
   });
   
   area.innerHTML = `
-    <div class="card" style="margin-bottom:0">
+    <div class="card">
       <div class="card-head">
-        <h2>작업 내역</h2>
-        <span class="hint">${currentFaces === 3 ? '가·나·다 면마다 행을 넣어요' : '행마다 사번·C/V·Shot — 생산수량은 자동'}</span>
+        <h2>${t('molding','workDetail')}</h2>
+        <span class="hint">${currentFaces === 3 ? tf('faceHint3') : tf('faceHint1')}</span>
         <span class="spacer"></span>
-        ${currentFaces === 1 ? '<button type="button" class="btn sm" onclick="addRow(\'single\')">+ 행 추가</button>' : ''}
+        ${currentFaces === 1 ? '<button type="button" class="btn sm" onclick="addRow(\'single\')">' + t('common','addRow') + '</button>' : ''}
       </div>
       <div class="card-body" style="padding:6px 10px 10px">
         <div class="work-table-wrap">
           <table class="work-table">
             <thead><tr>
               <th style="width:34px">NO</th>
-              <th style="width:88px">사번</th>
-              <th style="width:82px">재질명</th>
+              <th style="width:88px">${t('common','sabun')}</th>
+              <th style="width:82px">${tf('material')}</th>
               <th style="width:168px">Batch No.</th>
               <th style="width:62px">C/V</th>
               <th style="width:70px">Shot</th>
-              <th style="width:90px">생산수량</th>
-              <th style="width:82px">불량수량</th>
-              <th style="min-width:70px">비고</th>
+              <th style="width:90px">${t('common','productionQty')}</th>
+              <th style="width:82px">${t('common','defectQty')}</th>
+              <th style="min-width:70px">${t('common','note')}</th>
               <th style="width:44px"></th>
             </tr></thead>
             ${tbodyHtml}
@@ -936,7 +1057,7 @@ function updateTotalRowCount() {
     if (tbody) total += tbody.querySelectorAll('tr').length;
   });
   const el = document.getElementById('totalRowCount');
-  if (el) el.textContent = total + '건';
+  if (el) el.textContent = cntTxt(total);
   updateMoldingSums();
 }
 // 2026-12-16 2차: 하단 띠 합계(생산·불량)
@@ -961,7 +1082,7 @@ async function init() {
   createLangSelector('langSelector');
   
   document.getElementById('userInfo').textContent = 
-    myInfo ? `${myInfo.name} (${t('common','sabun')}: ${myInfo.emp_code})` : '';
+    myInfo ? `${myInfo.name} · ${myInfo.emp_code}` : '';
   
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('workDate').value = today;
@@ -1010,21 +1131,21 @@ function toggleStep1(force) {
   if (!open) updateHeadChips();
 }
 function updateHeadChips() {
-  var DAYS = ['일','월','화','수','목','금','토'];
+  var DAYS = tf('days').split(',');
   var wd = (document.getElementById('workDate') || {}).value || '', cv = document.getElementById('chipDateVal');
   if (cv) { if (wd) { var p = wd.split('-'); cv.textContent = wd + ' (' + DAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ')'; } else cv.textContent = '-'; }
   var cs = document.getElementById('chipShiftVal');
   if (cs) { var sh = document.getElementById('shiftType').value, wn = document.getElementById('workerSelect').value, st = document.getElementById('startTime').value, et = document.getElementById('endTime').value; cs.textContent = sh + (wn ? ' · ' + wn : '') + (st && et ? ' ' + st + '~' + et : ''); cs.parentElement.classList.toggle('warn', !wn); }
   var ce = document.getElementById('chipEquipVal');
-  if (ce) { if (selectedEquipment) { var TL = { transfer: '트랜스퍼', vacuum: '진공', injection: '인젝션', 'inj-vacuum': '인젝션진공', general: '일반' }; ce.textContent = selectedEquipment.no + (TL[selectedEquipment.type] ? ' (' + TL[selectedEquipment.type] + ')' : ''); } else ce.textContent = '선택 필요'; ce.parentElement.classList.toggle('warn', !selectedEquipment); }
+  if (ce) { if (selectedEquipment) { var TL = { transfer: '트랜스퍼', vacuum: '진공', injection: '인젝션', 'inj-vacuum': '인젝션진공', general: '일반' }; ce.textContent = selectedEquipment.no + (TL[selectedEquipment.type] ? ' (' + TL[selectedEquipment.type] + ')' : ''); } else ce.textContent = tf('needSelect'); ce.parentElement.classList.toggle('warn', !selectedEquipment); }
   var stEl = document.getElementById('safetyStatus'), chip = document.getElementById('chipSafety'), cb = document.getElementById('chipSafetyVal');
   if (chip && cb && stEl) {
     var done = /점검 완료|Completed|Selesai/.test(stEl.textContent || ''), t = '';
-    if (done && window.SAFETY_AT) { try { t = ' ' + new Date(window.SAFETY_AT).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
-    cb.textContent = !selectedEquipment ? '설비 선택 전' : (done ? ('완료' + t) : '점검 전');
+    if (done && window.SAFETY_AT) { try { t = ' ' + new Date(window.SAFETY_AT).toLocaleTimeString(getCurrentLang() === 'ko' ? 'ko-KR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
+    cb.textContent = !selectedEquipment ? tf('beforeEquip') : (done ? (tf('checkDone') + t) : tf('beforeCheck'));
     chip.classList.toggle('ok', done && !!selectedEquipment); chip.classList.toggle('warn', !done || !selectedEquipment);
   }
-  var lh = document.getElementById('lockHint'); if (lh) lh.textContent = !selectedEquipment ? '설비를 고르세요' : (document.getElementById('workArea').classList.contains('work-area-locked') ? '설비 점검 완료 후 제출 가능' : '');
+  var lh = document.getElementById('lockHint'); if (lh) lh.textContent = !selectedEquipment ? tf('pickEquip') : (document.getElementById('workArea').classList.contains('work-area-locked') ? tf('lockHint') : '');
 }
 function goSafety() {
   if (!selectedEquipment) { toggleStep1(true); return; }
@@ -1110,7 +1231,7 @@ function selectTeam(team) {
   // 설비 바뀌면 점검 초기화
   safetyCheckCompleted = false; window.SAFETY_AT = null;
   document.getElementById('workArea').classList.add('work-area-locked'); document.getElementById('lockMessage').style.display='';
-  document.getElementById('safetyStatus').textContent = '점검 진행 중';
+  document.getElementById('safetyStatus').textContent = t('safety','inProgress');
   updateHeadChips();
 }
 
@@ -1156,7 +1277,7 @@ function selectEquipment(eqNo) {
   checkTodaySafety();
   loadPrevConditions().then(renderConditionInputs);   // 2026-12-16 2차: 이전 조건(placeholder) 먼저
   loadMyHistory();   // 선택한 호기의 제출내역만 표시
-  toggleStep1(false); updateHeadChips();   // 2026-12-16 2차: 설비를 고르면 1단계는 칩으로 접힘
+  updateHeadChips();   // 2026-12-17 사장님: 설비를 골라도 이 칸은 그대로 두기 (접기는 위쪽 칩·확인 버튼으로만)
 }
 
 // ═══════════════════════════════════════════════
@@ -1189,16 +1310,16 @@ function initSafetyTable() {
   // 특이사항 행
   const remarksTr = document.createElement('tr');
   remarksTr.innerHTML = `
-    <td class="remarks-label-cell">특이사항</td>
-    <td><input type="text" id="safetyRemarks" placeholder="이상 시 입력" /></td>
+    <td class="remarks-label-cell">${t('common','remarks')}</td>
+    <td><input type="text" id="safetyRemarks" placeholder="${tf('ifAbnormal')}" /></td>
   `;
   tbody.appendChild(remarksTr);
   
   // 상태 초기화
   safetyCheckCompleted = false; window.SAFETY_AT = null;
   document.getElementById('workArea').classList.add('work-area-locked'); document.getElementById('lockMessage').style.display='';
-  document.getElementById('safetyStatus').textContent = '점검 진행 중';
-  document.getElementById('safetyProgress').textContent = '✓ 모든 항목 정상(○)으로 자동 설정됨';
+  document.getElementById('safetyStatus').textContent = t('safety','inProgress');
+  document.getElementById('safetyProgress').textContent = t('safety','allNormal').replace(/^✓\s*/, '');
 }
 
 function setSafetyCheck(itemNum, value, btn) {
@@ -1274,7 +1395,7 @@ async function completeSafetyCheck() {
   window.SAFETY_AT = new Date().toISOString();   // 2026-12-16 2차 머리 칩
   safetyCheckCompleted = true;
   document.getElementById('workArea').classList.remove('work-area-locked'); document.getElementById('lockMessage').style.display='';
-  document.getElementById('safetyStatus').textContent = '✓ 점검 완료';
+  document.getElementById('safetyStatus').textContent = t('safety','completed');
   showToast(t('safety','completed') + ' ' + t('molding','workDetail') + '을 입력하세요.');
   
   if (!document.getElementById('workDetailArea').innerHTML.trim() || document.getElementById('workDetailArea').querySelectorAll('tbody tr').length === 0) {
@@ -1319,7 +1440,7 @@ async function checkTodaySafety() {
       
       safetyCheckCompleted = true;
       document.getElementById('workArea').classList.remove('work-area-locked'); document.getElementById('lockMessage').style.display='';
-      document.getElementById('safetyStatus').textContent = '✓ 점검 완료';
+      document.getElementById('safetyStatus').textContent = t('safety','completed');
       showToast('오늘 점검 이력을 불러왔어요');
       
       if (document.getElementById('workDetailArea').querySelectorAll('tbody tr').length === 0) {
@@ -1329,7 +1450,7 @@ async function checkTodaySafety() {
       existingSafetyId = null; window.SAFETY_AT = null;
       safetyCheckCompleted = false;
       document.getElementById('workArea').classList.add('work-area-locked'); document.getElementById('lockMessage').style.display='';
-      document.getElementById('safetyStatus').textContent = '점검 진행 중';
+      document.getElementById('safetyStatus').textContent = t('safety','inProgress');
     }
   } catch(e) {
     console.log('molding_safety_check 테이블 없음 - 점검 단계 건너뜀');
@@ -1356,12 +1477,12 @@ function addRow(faceKey) {
   tr.dataset.face = faceKey;
   tr.innerHTML = `
     <td><strong>${tbody.querySelectorAll('tr').length + 1}</strong></td>
-    <td><input type="text" class="sabun" placeholder="사번" oninput="onSabunChange('${rowId}')" /></td>
-    <td><input type="text" class="product-name" placeholder="자동" readonly /></td>
-    <td><div class="lot-item"><input type="text" class="batch-no" placeholder="Batch No." /><button type="button" class="scan-btn" onclick="openScanModal('${rowId}')" title="바코드 스캔">스캔</button></div></td>
+    <td><input type="text" class="sabun" placeholder="${t('common','sabun')}" oninput="onSabunChange('${rowId}')" /></td>
+    <td><input type="text" class="product-name" placeholder="${tf('auto')}" readonly /></td>
+    <td><div class="lot-item"><input type="text" class="batch-no" placeholder="Batch No." /><button type="button" class="scan-btn" onclick="openScanModal('${rowId}')" title="${tf('scanTitle')}">${tf('scan')}</button></div></td>
     <td><input type="number" class="cavity" placeholder="0" min="1" oninput="calcProdQty('${rowId}')" /></td>
     <td><input type="number" class="shot-count" placeholder="0" min="0" oninput="calcProdQty('${rowId}')" /></td>
-    <td><input type="number" class="prod-qty" placeholder="자동" min="0" readonly /></td>
+    <td><input type="number" class="prod-qty" placeholder="${tf('auto')}" min="0" readonly /></td>
     <td><input type="number" class="defect-qty" placeholder="0" min="0" value="0" oninput="calcProdQty('${rowId}')" /></td>
     <td><input type="text" class="note" placeholder="" /></td>
     <td><button type="button" class="btn-del-row" onclick="deleteRow('${rowId}','${faceKey}')">×</button></td>
@@ -1391,7 +1512,7 @@ function renumberRows(faceKey) {
     if (strong) strong.textContent = i + 1;
   });
   const countEl = document.getElementById('rowCount_' + faceKey);
-  if (countEl) countEl.textContent = rows.length + '건';
+  if (countEl) countEl.textContent = cntTxt(rows.length);
   updateTotalRowCount();
 }
 
@@ -1421,20 +1542,20 @@ function addDowntimeRow() {
   downtimeCounter++;
   const rowId = `dt_${downtimeCounter}`;
   const faceOptions = currentFaces === 3
-    ? '<option value="가면">가면</option><option value="나면">나면</option><option value="다면">다면</option><option value="전체">전체</option>'
-    : '<option value="전체">전체</option>';
+    ? '<option value="가면">' + tf('faceGa') + '</option><option value="나면">' + tf('faceNa') + '</option><option value="다면">' + tf('faceDa') + '</option><option value="전체">' + tf('faceAll') + '</option>'
+    : '<option value="전체">' + tf('faceAll') + '</option>';   // value(저장값)는 한국어 그대로
   
   const div = document.createElement('div');
   div.id = rowId;
   div.className = 'dt-row' + (currentFaces === 3 ? '' : ' single');
   
   div.innerHTML = `
-    ${currentFaces===3 ? `<div><label>면</label><select class="dt-face">${faceOptions}</select></div>` : ''}
-    <div><label>사번</label><select class="dt-sabun" onfocus="populateDtSabun(this)"><option value="">사번 선택</option></select></div>
-    <div><label>비가동 코드</label><select class="dt-code"><option value="">없음</option><option value="생지부족">생지부족</option><option value="금형교체">금형교체</option><option value="금형세척">금형세척</option><option value="설비이상">설비이상</option><option value="제품성형이상">제품성형이상</option><option value="금형수정">금형수정</option><option value="기타">기타</option></select></div>
-    <div><label>시작</label><input type="time" class="dt-start" /></div>
-    <div><label>종료</label><input type="time" class="dt-end" /></div>
-    <div><label>상세</label><input type="text" class="dt-detail" placeholder="상세 사유" /></div>
+    ${currentFaces===3 ? `<div><label>${tf('face')}</label><select class="dt-face">${faceOptions}</select></div>` : ''}
+    <div><label>${t('common','sabun')}</label><select class="dt-sabun" onfocus="populateDtSabun(this)"><option value="">${tf('pickSabun')}</option></select></div>
+    <div><label>${t('molding','downtimeCode')}</label><select class="dt-code"><option value="">${t('molding','downtimeNone')}</option><option value="생지부족">${t('molding','dtRawShort')}</option><option value="금형교체">${t('molding','dtMoldChange')}</option><option value="금형세척">${t('molding','dtMoldClean')}</option><option value="설비이상">${t('molding','dtMachineErr')}</option><option value="제품성형이상">${t('molding','dtProductErr')}</option><option value="금형수정">${t('molding','dtMoldFix')}</option><option value="기타">${t('molding','dtOther')}</option></select></div>
+    <div><label>${tf('start')}</label><input type="time" class="dt-start" /></div>
+    <div><label>${tf('end')}</label><input type="time" class="dt-end" /></div>
+    <div><label>${tf('detail')}</label><input type="text" class="dt-detail" placeholder="${tf('detailPh')}" /></div>
     <div><button type="button" class="btn-del-row" onclick="removeDowntimeRow('${rowId}')">×</button></div>
   `;
   document.getElementById('downtimeRows').appendChild(div);
@@ -1905,11 +2026,11 @@ async function loadMyHistory() {
     var list = data || [];
     list = sortMoldingHistory(list);
     _myHistoryData = list;
-    countEl.textContent = list.length + '건';
-    var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = list.length + '건';   // 2026-12-16 2차 머리 칩
+    countEl.textContent = cntTxt(list.length);
+    var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = cntTxt(list.length);   // 2026-12-16 2차 머리 칩
 
     if (list.length === 0) {
-      body.innerHTML = '<div class="hist-empty">오늘 제출한 내역이 없습니다.</div>';
+      body.innerHTML = '<div class="hist-empty">' + t('common','noHistory') + '</div>';
       return;
     }
 
@@ -2187,5 +2308,27 @@ async function checkViewDateParam() {
 checkViewDateParam();
 </script>
 
+<script>
+/* 2026-12-17 사장님: 상단바 공정 탭 넘침 보정 — 탭 줄이 오른쪽 묶음보다 넓으면 body.tn-compact, 그래도 넘치면 body.tn-tabs-wrap (화면 크기 바뀌면 다시 잼) */
+(function () {
+  var busy = false;
+  function fit() {
+    if (busy) return; busy = true;
+    try {
+      var b = document.body, nav = document.getElementById('topnav'), tabs = nav && nav.querySelector('.tn-tabs');
+      if (!tabs || !tabs.lastElementChild) return;
+      b.classList.remove('tn-compact', 'tn-tabs-wrap');
+      var over = function () { var r = tabs.getBoundingClientRect(), l = tabs.lastElementChild.getBoundingClientRect(); return l.right - r.left > tabs.clientWidth + 1; };
+      if (over()) { b.classList.add('tn-compact'); if (over()) b.classList.add('tn-tabs-wrap'); }
+    } finally { busy = false; }
+  }
+  var raf = null, q = function () { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { raf = null; fit(); }); };
+  window.addEventListener('resize', q);
+  var nav = document.getElementById('topnav');
+  if (nav && window.MutationObserver) new MutationObserver(q).observe(nav, { childList: true, subtree: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(q);
+  window.addEventListener('load', q); q();
+})();
+</script>
 </body>
 </html>
