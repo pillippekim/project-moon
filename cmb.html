@@ -605,6 +605,8 @@
       min-width: 700px;
     }
   }
+  /* 2026-12-17 사장님: 상단바 선택 공정 탭 글자가 안 보임 — topnav.css 의 '#topnav a{color:inherit}' 가 '.tn-tab.on{color:#fff}' 보다 우선해 생기는 문제. 공통 파일은 포털 세션 몫이라 페이지에서 임시 보강 */
+  #topnav .tn-tabs a.tn-tab.on, #topnav .tn-tabs a.tn-tab.mine.on { color: #fff !important; }
 </style>
 </head>
 <body>

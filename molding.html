@@ -549,6 +549,8 @@
   @keyframes scanLine { 0%,100%{top:10%} 50%{top:90%} }
   .scan-status { position:absolute;bottom:10px;left:10px;right:10px;text-align:center;color:white;font-size:12px;background:rgba(0,0,0,0.6);padding:6px;border-radius:6px; }
   .camera-flip-btn { position:absolute;top:8px;right:8px;background:rgba(255,255,255,0.9);border:none;border-radius:50%;width:36px;height:36px;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center; }
+  /* 2026-12-17 사장님: 상단바 선택 공정 탭 글자가 안 보임 — topnav.css 의 '#topnav a{color:inherit}' 가 '.tn-tab.on{color:#fff}' 보다 우선해 생기는 문제. 공통 파일은 포털 세션 몫이라 페이지에서 임시 보강 */
+  #topnav .tn-tabs a.tn-tab.on, #topnav .tn-tabs a.tn-tab.mine.on { color: #fff !important; }
 </style>
 </head>
 <body>

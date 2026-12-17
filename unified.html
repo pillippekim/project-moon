@@ -28,7 +28,7 @@
 
   /* ── 페이지 머리 한 줄: 제목 + 칩(접힌 1단계) + 오른쪽 작은 동작 ── */
   .page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
-  .page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+  .page-head h1 { font-size: 22px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
   .chip {
     display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px;
     background: #f1f5f9; border: 1px solid transparent; font: inherit; font-size: 14px; color: #1e293b; white-space: nowrap;
@@ -334,6 +334,8 @@
   /* 스캐너 팝업(기존 인라인 스타일 유지) 모드 버튼 */
   .uni-scan-mode-btn { height: 40px !important; border-radius: 10px !important; border: 1px solid #cbd5e1 !important; font: inherit !important; font-size: 12px !important; font-weight: 600 !important; }
   .uni-scan-mode-btn.active { border-color: #243bb2 !important; background: #eef2ff !important; color: #243bb2 !important; }
+  /* 2026-12-17 사장님: 상단바 선택 공정 탭 글자가 안 보임 — topnav.css 의 '#topnav a{color:inherit}' 가 '.tn-tab.on{color:#fff}' 보다 우선해 생기는 문제. 공통 파일은 포털 세션 몫이라 페이지에서 임시 보강 */
+  #topnav .tn-tabs a.tn-tab.on, #topnav .tn-tabs a.tn-tab.mine.on { color: #fff !important; }
 </style>
 </head>
 <body>
