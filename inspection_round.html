@@ -12,151 +12,190 @@
 <script src="menu.js?v=20261216c"></script>
 <script src="topnav.js?v=20261216b"></script>
 <style>
+/* 2026-12-16 리디자인 2차(현장): 포털 common.css 토큰과 같은 체계 — REDESIGN_PHASE2_FIELD.md 1절 · 체크 항목 44px · 미완료 수 칩 */
 * { margin:0; padding:0; box-sizing:border-box; }
-body { font-family:'Noto Sans KR',sans-serif; background:#f1f3f9; color:#1e293b; padding-bottom:80px; }
-.page-header { background:linear-gradient(135deg,#1e293b 0%,#334155 100%); color:#fff; padding:16px 20px; position:sticky; top:0; z-index:50; }
-.page-header h1 { font-size:16px; font-weight:700; }
-.page-header .sub { font-size:11px; color:#94a3b8; margin-top:2px; }
-.header-row { display:flex; justify-content:space-between; align-items:center; }
-.header-actions { display:flex; gap:8px; }
-.header-actions button { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; border:none; }
-.btn-save { background:#22c55e; color:#fff; }
-.btn-save:hover { background:#16a34a; }
-.btn-temp { background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.3) !important; }
-.btn-list { background:rgba(255,255,255,0.15); color:#fff; border:1px solid rgba(255,255,255,0.3) !important; text-decoration:none; display:inline-flex; align-items:center; }
-.container { max-width:800px; margin:0 auto; padding:16px; }
-.section-card { background:#fff; border-radius:14px; padding:18px; margin-bottom:14px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
-.section-title { font-size:14px; font-weight:700; color:#243bb2; margin-bottom:14px; display:flex; align-items:center; gap:6px; padding-bottom:10px; border-bottom:2px solid #e8ecf3; }
-.form-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:10px; }
-.form-grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin-bottom:10px; }
-.form-grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:10px; }
-.row-label { font-size:10px; font-weight:600; color:#94a3b8; letter-spacing:0.5px; margin-bottom:6px; padding-left:2px; }
-.form-group label { display:block; font-size:11px; font-weight:600; color:#64748b; margin-bottom:3px; }
-.form-group input, .form-group select { width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:7px; font-size:13px; outline:none; background:#fff; }
-.form-group input:focus, .form-group select:focus { border-color:#243bb2; box-shadow:0 0 0 3px rgba(36,59,178,0.12); }
-.equip-toggle { display:flex; gap:8px; margin-bottom:14px; }
-.equip-toggle button { flex:1; padding:10px; border:2px solid #e2e8f0; border-radius:10px; background:#fff; font-size:14px; font-weight:700; cursor:pointer; transition:all 0.2s; color:#64748b; }
-.equip-toggle button.active { border-color:#243bb2; background:#eef0ff; color:#243bb2; }
-.face-tabs { display:flex; gap:0; margin-bottom:14px; border-bottom:2px solid #e2e8f0; }
-.face-tab { padding:10px 24px; font-size:14px; font-weight:600; color:#94a3b8; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-2px; }
-.face-tab.active { color:#243bb2; border-bottom-color:#243bb2; }
-.face-tab:hover { color:#243bb2; }
-.face-tab.inactive-tab { color:#dc2626; background:#fef2f2; }
-.inspect-card { background:#f8fafc; border-radius:10px; padding:14px; margin-bottom:10px; border:1px solid #e8ecf3; }
-.inspect-card-header { display:flex; align-items:center; margin-bottom:10px; }
-.inspect-card-title { font-size:13px; font-weight:700; color:#334155; display:flex; align-items:center; gap:6px; }
-.inspect-card-badge { font-size:10px; padding:3px 8px; border-radius:6px; font-weight:600; }
-.badge-visual { background:#dbeafe; color:#1d4ed8; }
-.badge-measure { background:#fef3c7; color:#92400e; }
-.badge-dimension { background:#dcfce7; color:#166534; }
-.spec-info { display:flex; gap:12px; font-size:11px; color:#64748b; margin-bottom:8px; flex-wrap:wrap; }
-.spec-info span { background:#f1f5f9; padding:3px 8px; border-radius:4px; }
-.timing-section { margin-top:12px; }
-.timing-label { font-size:12px; font-weight:700; color:#475569; margin-bottom:8px; display:flex; align-items:center; gap:4px; }
+body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b; padding:0 0 92px; font-size:14px; }
+.container { max-width:1100px; margin:0 auto; padding:12px 16px 0; }
+/* 페이지 머리 한 줄 */
+.page-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; min-height:44px; margin-bottom:12px; }
+.page-head h1 { font-size:18px; font-weight:800; color:#1e293b; margin-right:4px; white-space:nowrap; }
+.chip { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 12px; border-radius:999px; background:#f1f5f9; border:1px solid transparent; font:inherit; font-size:14px; color:#1e293b; white-space:nowrap; }
+.chip .k { color:#64748b; font-size:12px; font-weight:600; }
+.chip b { font-weight:700; }
+.chip.act { background:#eef2ff; border-color:#c7d2fe; color:#243bb2; cursor:pointer; }
+.chip.act b { color:#243bb2; }
+.chip.act svg { width:14px; height:14px; transition:transform .15s; }
+.chip.act.open svg { transform:rotate(180deg); }
+.chip.ok { background:#dcfce7; border-color:#bbf7d0; color:#15803d; } .chip.ok b { color:#15803d; }
+.chip.warn { background:#fef2f2; border-color:#fecaca; color:#b91c1c; } .chip.warn b { color:#b91c1c; }
+.chip.edit { background:#fff7ed; border-color:#fdba74; color:#b45309; font-weight:700; }
+.head-right { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.head-right .user-info { font-size:12px; color:#64748b; white-space:nowrap; }
+.btn-ghost { height:36px; padding:0 12px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; font:inherit; font-size:13px; font-weight:600; color:#334155; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; white-space:nowrap; }
+/* 카드 */
+.card { background:#fff; border:1px solid #e2e8f0; border-radius:14px; margin-bottom:12px; overflow:hidden; }
+.card-head { display:flex; align-items:center; gap:10px; padding:8px 16px; border-bottom:1px solid #f1f5f9; min-height:52px; flex-wrap:wrap; }
+.card-head h2 { font-size:15px; font-weight:700; color:#1e293b; white-space:nowrap; }
+.card-head .hint { font-size:12px; color:#64748b; }
+.spacer { flex:1 1 auto; }
+.card-body { padding:12px 16px; }
+/* 1단계 */
+.step1 { display:none; } .step1.open { display:block; }
+.step1 .card-body { display:flex; flex-direction:column; gap:12px; }
+.step1 .grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)) auto; gap:12px; align-items:end; }
+.field label { display:block; font-size:12px; font-weight:600; color:#64748b; margin-bottom:4px; }
+.field input, .field select { width:100%; height:48px; padding:0 12px; border:1px solid #cbd5e1; border-radius:10px; font:inherit; font-size:16px; background:#fff; color:#1e293b; }
+.field input:focus, .field select:focus { outline:none; border-color:#243bb2; }
+.field input[readonly] { background:#f8fafc; color:#475569; }
+.btn { height:44px; padding:0 18px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font:inherit; font-size:14px; font-weight:700; color:#334155; cursor:pointer; white-space:nowrap; }
+.btn.primary { background:#243bb2; border-color:#243bb2; color:#fff; }
+.equip-toggle { display:inline-flex; align-self:flex-start; border:1px solid #cbd5e1; border-radius:10px; overflow:hidden; }
+.equip-toggle button { height:44px; padding:0 18px; border:none; background:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; color:#334155; }
+.equip-toggle button + button { border-left:1px solid #cbd5e1; }
+.equip-toggle button.active { background:#243bb2; color:#fff; }
+/* 면 탭 */
+.face-tabs { display:flex; gap:6px; }
+.face-tab { height:44px; padding:0 20px; display:inline-flex; align-items:center; font-size:14px; font-weight:700; color:#64748b; cursor:pointer; border:1px solid #cbd5e1; border-radius:10px; background:#fff; }
+.face-tab.active { color:#fff; background:#243bb2; border-color:#243bb2; }
+.face-tab.inactive-tab { color:#b91c1c; background:#fef2f2; border-color:#fecaca; }
+.face-tab.inactive-tab.active { color:#fff; background:#b91c1c; border-color:#b91c1c; }
+/* 검사 입력 */
+.row-label { font-size:12px; font-weight:700; color:#64748b; margin:14px 0 6px; }
+.row-label:first-child { margin-top:0; }
+.form-grid-4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+.form-grid-5 { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:#64748b; margin-bottom:4px; }
+.form-group input, .form-group select { width:100%; height:48px; padding:0 12px; border:1px solid #cbd5e1; border-radius:10px; font:inherit; font-size:16px; outline:none; background:#fff; color:#1e293b; }
+.form-group input:focus, .form-group select:focus { border-color:#243bb2; }
+.form-group .confirm-check { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:13px; font-weight:600; color:#243bb2; cursor:pointer; margin-top:2px; }
+.form-group .confirm-check input { width:22px; height:22px; accent-color:#243bb2; margin:0; }
+.inactive-check-wrap { display:inline-flex; align-items:center; gap:10px; height:44px; padding:0 14px; margin:0 0 12px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; cursor:pointer; }
+.inactive-check-wrap input { width:22px; height:22px; cursor:pointer; accent-color:#b91c1c; }
+.inactive-check-wrap span { font-size:14px; font-weight:700; color:#b91c1c; }
+.inspect-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-top:12px; }
+.inspect-card-header { display:flex; align-items:center; gap:10px; margin-bottom:6px; flex-wrap:wrap; }
+.inspect-card-title { font-size:14px; font-weight:700; color:#1e293b; display:flex; align-items:center; gap:8px; }
+.inspect-card-badge { font-size:11px; padding:3px 10px; border-radius:999px; font-weight:600; }
+.badge-visual { background:#eef2ff; color:#243bb2; } .badge-measure { background:#fef3c7; color:#92400e; } .badge-dimension { background:#dcfce7; color:#166534; }
+.spec-info { display:flex; gap:8px; font-size:11px; color:#64748b; margin-bottom:8px; flex-wrap:wrap; }
+.spec-info span { background:#fff; border:1px solid #e2e8f0; padding:3px 8px; border-radius:6px; }
+.timing-section { margin-top:8px; }
+.timing-label { font-size:12px; font-weight:700; color:#475569; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
 .timing-label .dot { width:8px; height:8px; border-radius:50%; }
-.dot-first { background:#3b82f6; }
-.dot-mid { background:#f59e0b; }
-.dot-last { background:#22c55e; }
-.defect-row { display:flex; align-items:center; gap:12px; padding:6px 0; flex-wrap:wrap; }
-.defect-check { display:flex; align-items:center; gap:4px; font-size:12px; color:#334155; cursor:pointer; padding:4px 10px; border:1px solid #e2e8f0; border-radius:6px; background:#fff; transition:all 0.15s; }
-.defect-check:hover { border-color:#fca5a5; }
-.defect-check input { width:15px; height:15px; margin:0; cursor:pointer; }
-.defect-check.checked { background:#fef2f2; border-color:#fca5a5; color:#dc2626; font-weight:600; }
-.measure-header { display:grid; grid-template-columns:50px repeat(5,1fr); gap:0; background:#f1f5f9; border:1px solid #e2e8f0; border-radius:8px 8px 0 0; font-size:11px; font-weight:600; color:#64748b; text-align:center; }
-.measure-header div { padding:6px 4px; border-right:1px solid #e2e8f0; }
-.measure-header div:last-child { border-right:none; }
-.measure-body { border:1px solid #e2e8f0; border-top:none; border-radius:0 0 8px 8px; overflow:hidden; }
-.measure-row { display:grid; grid-template-columns:50px repeat(5,1fr); gap:0; border-bottom:1px solid #f1f5f9; }
-.measure-row:last-child { border-bottom:none; }
-.measure-row .mv-label { font-size:11px; font-weight:600; color:#475569; background:#f8fafc; border-right:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; padding:4px; }
-.measure-row input { width:100%; padding:8px 4px; border:none; border-right:1px solid #f1f5f9; font-size:12px; text-align:center; outline:none; }
-.measure-row input:focus { background:#eef0ff; }
-.change-section { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-.change-box { background:#f8fafc; border:1px solid #e8ecf3; border-radius:10px; padding:14px; }
-.change-box-title { font-size:12px; font-weight:700; color:#475569; margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid #e8ecf3; }
-.change-item { display:flex; align-items:center; gap:6px; padding:6px 0; font-size:13px; color:#334155; cursor:pointer; }
-.change-item input { width:16px; height:16px; margin:0; }
-.free-textarea { width:100%; min-height:100px; padding:12px; border:1px solid #d1d5db; border-radius:8px; font-size:13px; font-family:inherit; outline:none; resize:vertical; line-height:1.6; }
-.free-textarea:focus { border-color:#243bb2; box-shadow:0 0 0 3px rgba(36,59,178,0.12); }
-.bottom-actions { position:fixed; bottom:0; left:0; right:0; background:#fff; padding:14px 20px; border-top:1px solid #e8ecf3; display:flex; gap:10px; justify-content:center; box-shadow:0 -2px 10px rgba(0,0,0,0.05); z-index:40; }
-.bottom-actions button { padding:12px 32px; border-radius:10px; font-size:15px; font-weight:700; cursor:pointer; border:none; }
-.btn-submit { background:#243bb2; color:#fff; flex:1; max-width:400px; }
-.btn-submit:hover { background:#1e32a0; }
-.toast { position:fixed; top:70px; right:16px; padding:12px 20px; border-radius:8px; color:#fff; font-size:14px; font-weight:600; z-index:300; opacity:0; transform:translateY(-10px); transition:all 0.3s; }
-.toast.show { opacity:1; transform:translateY(0); }
-.toast-success { background:#16a34a; }
-.toast-error { background:#dc2626; }
-.inactive-check-wrap { display:flex; align-items:center; gap:8px; padding:10px 14px; margin-bottom:14px; background:#fef2f2; border:2px solid #fca5a5; border-radius:10px; cursor:pointer; }
-.inactive-check-wrap input { width:18px; height:18px; cursor:pointer; }
-.inactive-check-wrap span { font-size:14px; font-weight:700; color:#dc2626; }
-.face-disabled .inspect-card,
-.face-disabled .form-grid-4,
-.face-disabled .row-label { opacity:0.35; pointer-events:none; }
-@media(max-width:600px) {
-    .form-grid-3 { grid-template-columns:1fr; }
+.dot-first { background:#243bb2; } .dot-mid { background:#f59e0b; } .dot-last { background:#22c55e; }
+.defect-row { display:flex; align-items:center; gap:8px; padding:2px 0; flex-wrap:wrap; }
+.defect-check { display:inline-flex; align-items:center; gap:8px; height:44px; font-size:14px; color:#334155; cursor:pointer; padding:0 14px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; font-weight:600; }
+.defect-check input { width:18px; height:18px; margin:0; cursor:pointer; accent-color:#ef4444; }
+.defect-check.checked { background:#fef2f2; border-color:#fca5a5; color:#b91c1c; }
+.measure-header { display:grid; grid-template-columns:56px repeat(5,1fr); background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px 10px 0 0; font-size:11px; font-weight:600; color:#64748b; text-align:center; }
+.measure-header div { padding:8px 4px; border-right:1px solid #e2e8f0; } .measure-header div:last-child { border-right:none; }
+.measure-body { border:1px solid #e2e8f0; border-top:none; border-radius:0 0 10px 10px; overflow:hidden; background:#fff; }
+.measure-row { display:grid; grid-template-columns:56px repeat(5,1fr); border-bottom:1px solid #f1f5f9; } .measure-row:last-child { border-bottom:none; }
+.measure-row .mv-label { font-size:12px; font-weight:600; color:#475569; background:#f8fafc; border-right:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; }
+.measure-row input { width:100%; height:48px; border:none; border-right:1px solid #f1f5f9; font:inherit; font-size:18px; font-weight:700; text-align:center; outline:none; color:#1e293b; }
+.measure-row input:focus { background:#eef2ff; }
+/* 변동점 */
+.change-section { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.change-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px 14px; }
+.change-box-title { font-size:13px; font-weight:700; color:#1e293b; margin-bottom:4px; padding-bottom:6px; border-bottom:1px solid #e2e8f0; }
+.change-item { display:flex; align-items:center; gap:10px; min-height:44px; font-size:14px; color:#334155; cursor:pointer; }
+.change-item input { width:22px; height:22px; margin:0; accent-color:#243bb2; }
+.clean-box { margin:6px 0 4px 32px; padding:10px 12px; background:#eef2ff; border:1px dashed #a5b4fc; border-radius:10px; font-size:13px; }
+.clean-box .t { font-weight:700; color:#243bb2; margin-bottom:4px; }
+#cleanFaceList { display:flex; gap:14px; flex-wrap:wrap; }
+#cleanFaceList label { min-height:40px; }
+#cleanFaceList input { width:20px; height:20px; accent-color:#243bb2; }
+.free-textarea { width:100%; min-height:72px; padding:12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; font-family:inherit; outline:none; resize:vertical; line-height:1.6; }
+.free-textarea:focus { border-color:#243bb2; }
+.face-disabled .inspect-card, .face-disabled .form-grid-4, .face-disabled .form-grid-5, .face-disabled .row-label { opacity:0.35; pointer-events:none; }
+/* 하단 고정 띠 */
+.bottom-actions { position:fixed; bottom:0; left:0; right:0; z-index:200; min-height:72px; background:#fff; border-top:1px solid #e2e8f0; display:flex; align-items:center; gap:10px; padding:10px 16px; }
+.bottom-actions .stats { display:flex; gap:16px; align-items:baseline; font-size:12px; color:#64748b; flex-wrap:wrap; }
+.stat-num { font-size:18px; font-weight:800; color:#1e293b; margin-left:4px; } .stat-num.red { color:#ef4444; } .stat-num.pass { color:#22c55e; }
+.btn-submit { height:48px; padding:0 28px; border-radius:10px; font:inherit; font-size:15px; font-weight:800; cursor:pointer; background:#243bb2; color:#fff; border:1px solid #243bb2; white-space:nowrap; }
+.btn-submit:hover { background:#1a2d8e; }
+.toast { position:fixed; top:68px; left:50%; transform:translateX(-50%) translateY(-140px); padding:14px 28px; border-radius:10px; color:#fff; font-size:14px; font-weight:600; z-index:9999; transition:transform .3s; max-width:calc(100vw - 32px); }
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast-success { background:#243bb2; } .toast-error { background:#ef4444; }
+@media(max-width:768px) {
+    body { padding-bottom:132px; }
+    .container { padding:10px 12px 0; }
+    .page-head h1 { width:100%; }
+    .head-right { margin-left:0; width:100%; justify-content:space-between; }
+    .card-head .hint { display:none; }
+    .step1 .grid { grid-template-columns:1fr; }
     .form-grid-4 { grid-template-columns:1fr 1fr; }
     .form-grid-5 { grid-template-columns:1fr 1fr; }
     .change-section { grid-template-columns:1fr; }
-    .face-tab { padding:10px 16px; font-size:13px; }
-    .defect-check { font-size:11px; padding:4px 8px; }
-    .measure-header, .measure-row { grid-template-columns:40px repeat(5,1fr); }
+    .face-tab { padding:0 14px; font-size:13px; }
+    .measure-header, .measure-row { grid-template-columns:44px repeat(5,1fr); }
+    .measure-row input { font-size:15px; }
+    .bottom-actions { flex-wrap:wrap; padding:8px 12px; }
+    .bottom-actions .stats { width:100%; }
+    .btn-submit { flex:1; }
 }
 </style>
 </head>
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 
-<div class="page-header">
-    <div class="header-row">
-        <div>
-            <h1>📋 공정 공정검사 CHECK SHEET</h1>
-            <div class="sub">성형 공정 품질 공정검사</div>
-        </div>
-        <div class="header-actions">
-            <a href="index.html" class="btn-list" style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;">🏠 메인으로</a>
-            <a href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html" class="btn-list" style="padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;">&#128194; 조회</a>
-            <button class="btn-save" onclick="submitForm()">제출</button>
-        </div>
-    </div>
-</div>
-
 <div class="container">
 
-<!-- 기본정보 카드: 설비타입 + 검사일/작성자/설비만 -->
-<div class="section-card">
-    <div class="section-title">📝 기본 정보</div>
-    <div class="equip-toggle">
-        <button class="active" onclick="switchEquipType('press',this)">Press (3면 프레스)</button>
-        <button onclick="switchEquipType('injection',this)">Injection (사출)</button>
+<!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계·미완료 수) + 오른쪽 작은 동작 (2026-12-16 2차) -->
+<div class="page-head">
+    <h1 id="pageTitle">공정검사 CHECK SHEET</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="검사일·설비 바꾸기"><span class="k">검사일</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="chip act" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k">설비</span><b id="chipEquipVal">선택 필요</b></button>
+    <button type="button" class="chip act" id="chipType" onclick="toggleStep1()" title="설비 타입"><b id="chipTypeVal">Press</b></button>
+    <span class="chip warn" id="chipTodo"><span class="k">미완료</span><b id="chipTodoVal">-</b></span>
+    <span id="editSlot"></span>
+    <div class="head-right">
+        <span class="user-info" id="userInfo"></span>
+        <a class="btn-ghost" href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html">조회</a>
     </div>
-    <div class="row-label">기본정보</div>
-    <div class="form-grid-4">
-        <div class="form-group"><label>검사일</label><input type="date" id="inspDate"></div>
-        <div class="form-group"><label>작성자</label><input type="text" id="inspector" readonly></div>
-        <div class="form-group"><label>설비</label>
-            <select id="equipment"><option value="">-- 설비 선택 --</option></select>
+</div>
+
+<!-- 1단계: 설비 타입 · 검사일 · 작성자 · 설비 · 성형작업자 (칩을 누르면 펼쳐짐) -->
+<div class="card step1" id="step1">
+    <div class="card-body">
+        <div class="equip-toggle">
+            <button type="button" class="active" onclick="switchEquipType('press',this)">Press (3면 프레스)</button>
+            <button type="button" onclick="switchEquipType('injection',this)">Injection (사출)</button>
         </div>
-        <div class="form-group"><label>성형작업자</label>
-            <select id="moldingWorker"><option value="">-- 작업자 선택 --</option></select>
+        <div class="grid">
+            <div class="field"><label for="inspDate">검사일</label><input type="date" id="inspDate"></div>
+            <div class="field"><label for="inspector">작성자</label><input type="text" id="inspector" readonly></div>
+            <div class="field"><label for="equipment">설비</label>
+                <select id="equipment"><option value="">-- 설비 선택 --</option></select>
+            </div>
+            <div class="field"><label for="moldingWorker">성형작업자</label>
+                <select id="moldingWorker"><option value="">-- 작업자 선택 --</option></select>
+            </div>
+            <div><button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button></div>
         </div>
     </div>
 </div>
 
-<!-- 검사 입력 카드: 면 탭 + 면별 독립 입력 -->
-<div class="section-card">
-    <div class="section-title">🔍 검사 입력</div>
-    <div class="face-tabs" id="faceTabs">
-        <div class="face-tab active" onclick="switchFace('A',this)">가 면</div>
-        <div class="face-tab" onclick="switchFace('B',this)">나 면</div>
-        <div class="face-tab" onclick="switchFace('C',this)">다 면</div>
+<!-- 2단계: 검사 입력 (면 탭 + 면별 독립 입력) -->
+<div class="card">
+    <div class="card-head">
+        <h2>검사 입력</h2>
+        <div class="face-tabs" id="faceTabs">
+            <div class="face-tab active" onclick="switchFace('A',this)">가 면</div>
+            <div class="face-tab" onclick="switchFace('B',this)">나 면</div>
+            <div class="face-tab" onclick="switchFace('C',this)">다 면</div>
+        </div>
+        <span class="spacer"></span>
+        <span class="hint">면마다 따로 저장돼요 · 빈 면은 저장하지 않음</span>
     </div>
+    <div class="card-body">
 
     <!-- 면별 콘텐츠 영역 -->
     <div id="faceContent">
         <!-- 비가동 체크박스 -->
         <label class="inactive-check-wrap" id="inactiveWrap">
             <input type="checkbox" id="inactiveCheck" onchange="toggleInactive(this.checked)">
-            <span>🚫 비가동 (이 면은 가동하지 않음)</span>
+            <span>비가동 (이 면은 가동하지 않음)</span>
         </label>
 
         <!-- 면별 입력 영역 (비가동 시 비활성화됨) -->
@@ -164,15 +203,13 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f1f3f9; color:#1e293b;
             <!-- 제품정보 (면별 독립) -->
             <div class="row-label">제품정보</div>
             <div class="form-grid-4">
-                <div class="form-group"><label>사번</label><input type="text" id="faceSabun" placeholder="502264" oninput="autoFillMaterial()"></div>
-                <div class="form-group"><label>Cavity 수량</label><input type="number" id="faceCavity" placeholder="4"></div>
-                <div class="form-group"><label>재질 (사번 연동 자동)</label>
+                <div class="form-group"><label for="faceSabun">사번</label><input type="text" id="faceSabun" placeholder="502264" oninput="autoFillMaterial()"></div>
+                <div class="form-group"><label for="faceCavity">Cavity 수량</label><input type="number" id="faceCavity" placeholder="4"></div>
+                <div class="form-group"><label for="faceMaterial">재질 (사번 연동 자동)</label>
                     <input type="text" id="faceMaterial" placeholder="사번 입력 시 자동">
-                    <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#243bb2;margin-top:5px;cursor:pointer">
-                        <input type="checkbox" id="faceMatConfirm" style="width:14px;height:14px;cursor:pointer"> 재질 확인 완료
-                    </label>
+                    <label class="confirm-check" for="faceMatConfirm"><input type="checkbox" id="faceMatConfirm"> 재질 확인 완료</label>
                 </div>
-                <div class="form-group"><label>사상 방법</label>
+                <div class="form-group"><label for="faceTrimMethod">사상 방법</label>
                     <select id="faceTrimMethod"><option value="">-- 선택 --</option><option>바렐</option><option>냉동</option><option>수사상</option></select>
                 </div>
             </div>
@@ -180,26 +217,26 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f1f3f9; color:#1e293b;
             <!-- 설비정보 (면별 독립) -->
             <div class="row-label">설비정보</div>
             <div class="form-grid-5">
-                <div class="form-group"><label>금형온도 상판 (℃)</label><input type="text" id="faceMoldTemp"></div>
-                <div class="form-group"><label>금형온도 하판 (℃)</label><input type="text" id="faceMoldTempLower"></div>
-                <div class="form-group"><label>가류시간 (초)</label><input type="text" id="faceCureTime"></div>
-                <div class="form-group"><label>성형압 (㎏f/㎠)</label><input type="text" id="faceMoldPressure"></div>
-                <div class="form-group"><label>진공압 (Mpa)</label><input type="text" id="faceVacuum"></div>
+                <div class="form-group"><label for="faceMoldTemp">금형온도 상판 (℃)</label><input type="text" id="faceMoldTemp" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceMoldTempLower">금형온도 하판 (℃)</label><input type="text" id="faceMoldTempLower" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceCureTime">가류시간 (초)</label><input type="text" id="faceCureTime" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceMoldPressure">성형압 (㎏f/㎠)</label><input type="text" id="faceMoldPressure" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceVacuum">진공압 (Mpa)</label><input type="text" id="faceVacuum" inputmode="decimal"></div>
             </div>
 
             <!-- 외관 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">👁️ 외관 검사 <span class="inspect-card-badge badge-visual">cavity 전체 육안</span></div>
+                    <div class="inspect-card-title">외관 검사 <span class="inspect-card-badge badge-visual">cavity 전체 육안</span></div>
                 </div>
-                <div class="spec-info"><span>제품 전 표면에 유해한 흠 없을 것</span><span>판정: 육안검사</span></div>
+                <div class="spec-info"><span>제품 전 표면에 유해한 흠 없을 것</span><span>판정: 육안검사</span><span>불량이 있으면 유형을 누르세요 (없으면 그대로)</span></div>
                 <div id="visualInspArea"></div>
             </div>
 
             <!-- 경도 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">📐 경도 검사 <span class="inspect-card-badge badge-measure">Shore A ±5</span></div>
+                    <div class="inspect-card-title">경도 검사 <span class="inspect-card-badge badge-measure">Shore A ±5</span></div>
                 </div>
                 <div class="spec-info"><span>SPEC: Shore A ±5</span></div>
                 <div class="measure-header"><div></div><div>X1</div><div>X2</div><div>X3</div><div>X4</div><div>X5</div></div>
@@ -213,56 +250,63 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f1f3f9; color:#1e293b;
             <!-- 치수 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">📏 중요 치수 <span class="inspect-card-badge badge-dimension">Vernier Calipers</span></div>
+                    <div class="inspect-card-title">중요 치수 <span class="inspect-card-badge badge-dimension">Vernier Calipers</span></div>
                 </div>
                 <div class="spec-info"><span>Vernier Calipers 측정</span></div>
                 <div class="measure-header"><div></div><div>X1</div><div>X2</div><div>X3</div><div>X4</div><div>X5</div></div>
                 <div class="measure-body" id="dimensionGrid">
-                    <div class="measure-row"><div class="mv-label">초품</div><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"></div>
-                    <div class="measure-row"><div class="mv-label">중품</div><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"></div>
-                    <div class="measure-row"><div class="mv-label">종품</div><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"><input type="text" placeholder="-"></div>
+                    <div class="measure-row"><div class="mv-label">초품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
+                    <div class="measure-row"><div class="mv-label">중품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
+                    <div class="measure-row"><div class="mv-label">종품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
                 </div>
             </div>
         </div><!-- faceInputArea -->
 
         <!-- 원인 및 조치 (면별 독립) -->
-        <div style="margin-top:10px;">
+        <div style="margin-top:12px;">
             <div class="row-label">원인 및 조치 (이 면에 대한 비고)</div>
-            <textarea class="free-textarea" id="actionDetail" placeholder="불량 원인, 조치 사항, 특이사항 등 자유롭게 기재해주세요." style="min-height:70px;"></textarea>
+            <textarea class="free-textarea" id="actionDetail" placeholder="불량 원인, 조치 사항, 특이사항 등 자유롭게 기재해주세요."></textarea>
         </div>
     </div><!-- faceContent -->
+    </div>
 </div>
 
-<div class="section-card">
-    <div class="section-title">🔄 변동점 관리</div>
+<div class="card">
+    <div class="card-head"><h2>변동점 관리</h2><span class="hint">해당되는 것만 체크</span></div>
+    <div class="card-body">
     <div class="change-section">
         <div class="change-box">
-            <div class="change-box-title">🔧 금형</div>
+            <div class="change-box-title">금형</div>
             <label class="change-item"><input type="checkbox" value="금형 교체"> 금형 교체</label>
             <label class="change-item"><input type="checkbox" value="금형 수정/파손"> 금형 수정/파손</label>
             <label class="change-item"><input type="checkbox" value="금형 세척" id="chkMoldClean" onchange="renderCleanFaces()"> 금형 세척</label>
             <!-- 2026-11-09 세척 자동 접수: 체크하면 작업 중인 면/사번이 나타나고, 세척한 금형만 고른다 (기본 미선택) -->
-            <div id="cleanFaceBox" style="display:none;margin:8px 0 2px 24px;padding:8px 10px;background:#eef2ff;border:1px dashed #a5b4fc;border-radius:8px;font-size:12.5px">
-                <div style="font-weight:700;color:#243bb2;margin-bottom:4px">🧽 세척한 금형(면) 선택 — 세척 이력에 자동 접수됩니다</div>
-                <div id="cleanFaceList" style="display:flex;gap:14px;flex-wrap:wrap"></div>
+            <div id="cleanFaceBox" class="clean-box" style="display:none">
+                <div class="t">세척한 금형(면) 선택 — 세척 이력에 자동 접수됩니다</div>
+                <div id="cleanFaceList"></div>
             </div>
         </div>
         <div class="change-box">
-            <div class="change-box-title">🏭 설비/제품</div>
+            <div class="change-box-title">설비/제품</div>
             <label class="change-item"><input type="checkbox" value="설비 재가동"> 설비 재가동</label>
             <label class="change-item"><input type="checkbox" value="설비 조건변경"> 설비 조건변경</label>
             <label class="change-item"><input type="checkbox" value="작업 정지"> 작업 정지</label>
             <label class="change-item"><input type="checkbox" value="불량 발생"> 불량 발생</label>
         </div>
     </div>
+    </div>
 </div>
-
-
 
 </div><!-- container -->
 
+<!-- 하단 고정 띠: 미완료 수 + 제출 (첫 화면 720 안) -->
 <div class="bottom-actions">
-    <button class="btn-submit" onclick="submitForm()">✅ 검사 완료 제출</button>
+    <div class="stats">
+        <span>미완료 항목<b class="stat-num red" id="todoCount">-</b></span>
+        <span id="todoHint" style="font-size:12px;color:#64748b"></span>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()">검사 완료 제출</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -296,6 +340,7 @@ function showToast(msg,type) { var el=document.getElementById('toast'); el.textC
     if (!myInfo) return;
     if (window.agReady) await window.agReady; // 2026-10-27 세션 토큰 확보 후 조회
     document.getElementById('inspector').value = myInfo.name || '';
+    var ui = document.getElementById('userInfo'); if (ui) ui.textContent = (myInfo.name || '') + (myInfo.emp_code ? ' (입사코드: ' + myInfo.emp_code + ')' : '');
     document.getElementById('inspDate').value = fmtLocal(new Date());
     loadEquipments();
     loadMoldingWorkers();
@@ -306,7 +351,86 @@ function showToast(msg,type) { var el=document.getElementById('toast'); el.textC
     var params = new URLSearchParams(location.search);
     var editId = params.get('edit');
     if (editId) loadForEdit(editId);
+    // 2026-12-16 2차: 칩 갱신 · 설비가 비어 있으면 1단계를 펼쳐 둠
+    updateHeadChips();
+    if (!editId && !document.getElementById('equipment').value) toggleStep1(true);
 })();
+
+// ═══ 2026-12-16 리디자인 2차(현장): 페이지 머리 칩 · 1단계 접기 · 미완료 항목 수 · 이탈 확인 ═══
+function toggleStep1(force) {
+    var s1 = document.getElementById('step1'), chip = document.getElementById('chipDate');
+    var open = typeof force === 'boolean' ? force : !s1.classList.contains('open');
+    s1.classList.toggle('open', open); chip.classList.toggle('open', open);
+    if (!open) updateHeadChips();
+}
+// 현재 면은 화면에서, 다른 면은 faceData 에서 읽음 (saveFaceData 는 건드리지 않음)
+function readFaceDom() {
+    return {
+        inactive: document.getElementById('inactiveCheck').checked,
+        sabun: document.getElementById('faceSabun').value, cavity: document.getElementById('faceCavity').value,
+        material: document.getElementById('faceMaterial').value, matConfirm: document.getElementById('faceMatConfirm').checked,
+        trimMethod: document.getElementById('faceTrimMethod').value,
+        moldTemp: document.getElementById('faceMoldTemp').value, moldTempLower: document.getElementById('faceMoldTempLower').value,
+        cureTime: document.getElementById('faceCureTime').value, moldPressure: document.getElementById('faceMoldPressure').value,
+        vacuum: document.getElementById('faceVacuum').value,
+        hardness: collectGridData('hardnessGrid'), dimension: collectGridData('dimensionGrid'),
+        actionDetail: document.getElementById('actionDetail').value
+    };
+}
+// 미완료 항목 수: 기본정보(검사일·설비) + 입력을 시작한 면마다 제품정보 4·재질 확인·설비정보 5·경도 초/중/종·치수 초/중/종 (비가동 면·아직 손대지 않은 면은 세지 않음)
+function countIncomplete() {
+    var todo = 0, hints = [];
+    if (!document.getElementById('inspDate').value) { todo++; hints.push('검사일'); }
+    if (!document.getElementById('equipment').value) { todo++; hints.push('설비'); }
+    var faces = currentEquipType === 'press' ? ['A','B','C'] : ['A'];
+    if (editFace) faces = [editFace];
+    var started = 0;
+    faces.forEach(function (f) {
+        var d = f === currentFace ? readFaceDom() : (faceData[f] || {});
+        if (d.inactive) { started++; return; }
+        var any = ['sabun','cavity','material','trimMethod','moldTemp','moldTempLower','cureTime','moldPressure','vacuum','actionDetail'].some(function (k) { return String(d[k] || '').trim(); })
+            || ['hardness','dimension'].some(function (g) { return d[g] && ['first','mid','last'].some(function (t) { return (d[g][t] || []).some(function (v) { return String(v || '').trim(); }); }); });
+        if (!any) return;
+        started++;
+        var miss = 0, name = FACE_KO[f] + '면';
+        [['sabun','사번'],['cavity','Cavity'],['material','재질'],['trimMethod','사상 방법'],['moldTemp','상판온도'],['moldTempLower','하판온도'],['cureTime','가류시간'],['moldPressure','성형압'],['vacuum','진공압']].forEach(function (p) { if (!String(d[p[0]] || '').trim()) { miss++; } });
+        if (String(d.material || '').trim() && !d.matConfirm) { miss++; }
+        ['hardness','dimension'].forEach(function (g) { ['first','mid','last'].forEach(function (t) { var row = (d[g] && d[g][t]) || []; if (!row.some(function (v) { return String(v || '').trim(); })) miss++; }); });
+        if (miss) { todo += miss; hints.push(name + ' ' + miss); }
+    });
+    if (!started) { todo++; hints.push('검사 면 입력'); }
+    return { todo: todo, hints: hints };
+}
+function updateHeadChips() {
+    var wd = document.getElementById('inspDate').value, cv = document.getElementById('chipDateVal');
+    if (cv) cv.textContent = wd || '-';
+    var eq = document.getElementById('equipment'), ce = document.getElementById('chipEquipVal');
+    if (ce) { var has = !!(eq && eq.value); ce.textContent = has ? eq.value : '선택 필요'; ce.parentElement.classList.toggle('warn', !has); }
+    var ct = document.getElementById('chipTypeVal'); if (ct) ct.textContent = currentEquipType === 'injection' ? 'Injection' : 'Press';
+    var r = countIncomplete();
+    var chip = document.getElementById('chipTodo'), cvl = document.getElementById('chipTodoVal'), tc = document.getElementById('todoCount'), th = document.getElementById('todoHint');
+    if (cvl) cvl.textContent = r.todo ? (r.todo + '개') : '없음';
+    if (chip) { chip.classList.toggle('warn', r.todo > 0); chip.classList.toggle('ok', r.todo === 0); }
+    if (tc) { tc.textContent = r.todo; tc.className = 'stat-num ' + (r.todo ? 'red' : 'pass'); }
+    if (th) th.textContent = r.hints.join(' · ');
+}
+var __chipTimer = null;
+function scheduleChips() { clearTimeout(__chipTimer); __chipTimer = setTimeout(updateHeadChips, 150); }
+document.addEventListener('input', scheduleChips); document.addEventListener('change', scheduleChips);
+document.addEventListener('click', function (e) { if (e.target.closest('.face-tab, .equip-toggle button')) scheduleChips(); });
+function hasInput() {
+    var faces = ['A','B','C'];
+    return faces.some(function (f) { var d = f === currentFace ? readFaceDom() : (faceData[f] || {}); return ['sabun','cavity','material','moldTemp','cureTime','actionDetail'].some(function (k) { return String(d[k] || '').trim(); }); });
+}
+var __leaveOk = false;
+document.addEventListener('click', function (e) {
+    var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
+    if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
+    if (!hasInput()) return;
+    if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+    e.preventDefault(); e.stopPropagation();
+}, true);
+window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
 
 // 기준정보(사번→재질명) 로드 — 로그인 세션 방식(supabase-js) 사용
 // ※ products 테이블은 로그인 사용자만 읽기 가능하여, 익명 fetch로는 빈 결과가 반환됨
@@ -430,6 +554,7 @@ function switchEquipType(type, btn) {
     btn.classList.add('active');
     document.getElementById('faceTabs').style.display = type === 'injection' ? 'none' : 'flex';
     if (type === 'injection') { currentFace = 'A'; }
+    if (typeof updateHeadChips === 'function') updateHeadChips();
 }
 
 // 비가동 토글
@@ -621,7 +746,7 @@ function renderCleanFaces() {
         var fd = faceData[f] || {}; var sb = (fd.sabun || '').trim();
         if (fd.inactive || !sb) return;
         var done = editCleanDone && editFace === f;   // 2026-11-11 이미 접수된 면은 기본 체크 + 표시
-        h += '<label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" value="' + f + '"' + (prev[f] || done ? ' checked' : '') + '> <b>' + FACE_KO[f] + '면</b> · ' + sb + (done ? ' <span style="font-size:11px;color:#166534;background:#dcfce7;border-radius:4px;padding:1px 6px">세척 접수됨</span>' : '') + '</label>';
+        h += '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" value="' + f + '"' + (prev[f] || done ? ' checked' : '') + '> <b>' + FACE_KO[f] + '면</b> · ' + sb + (done ? ' <span style="font-size:11px;color:#166534;background:#dcfce7;border-radius:4px;padding:1px 6px">세척 접수됨</span>' : '') + '</label>';
     });
     list.innerHTML = h || '<span style="color:#b45309">사번이 입력된 면이 없습니다. 각 면의 사번을 먼저 입력하세요.</span>';
     box.style.display = 'block';
@@ -789,7 +914,7 @@ async function submitForm() {
             var r = await fetch(SU+'/rest/v1/inspection_rounds?id=eq.'+editId, {method:'PATCH',headers:H(),body:JSON.stringify(target)});
             if (r.ok) {
                 if (cleanOn) { try { var savedU = await r.json(); await registerCleaningRequests(savedU, cleanSel, equipment); } catch (e2) {} }   // 2026-11-09
-                showToast('수정 완료!','success');
+                showToast('수정 완료!','success'); __leaveOk = true;
                 setTimeout(function(){ location.href='https://pillippekim.github.io/work-manager/inspection_round_viewer.html'; }, 1500);
             } else { showToast('수정 실패','error'); }
             return;
@@ -799,7 +924,7 @@ async function submitForm() {
         if (r.ok) {
             var cleanMsg = '';
             if (cleanOn) { try { var saved = await r.json(); var cr = await registerCleaningRequests(saved, cleanSel, equipment); if (cr.ok) cleanMsg = ' · 세척 ' + cr.ok + '건 접수'; } catch (e2) {} }   // 2026-11-09
-            showToast('검사 제출 완료!' + cleanMsg,'success');
+            showToast('검사 제출 완료!' + cleanMsg,'success'); __leaveOk = true;
             setTimeout(function(){ location.href='https://pillippekim.github.io/work-manager/inspection_round_viewer.html'; }, 1500);
         } else { showToast('저장 실패','error'); }
     } catch(e) { showToast('오류: '+e.message,'error'); }
@@ -881,7 +1006,9 @@ async function loadForEdit(id) {
         currentFace = rec.face;
         restoreFaceData(rec.face);
 
-        document.querySelector('.page-header h1').textContent = '📋 공정검사 수정';
+        document.getElementById('pageTitle').textContent = '공정검사 수정';
+        var es = document.getElementById('editSlot'); if (es) es.innerHTML = '<span class="chip edit">수정 모드 · ' + (FACE_KO[rec.face] || rec.face) + '면 1건</span>';
+        updateHeadChips();
     } catch(e) { showToast('데이터 로드 실패','error'); }
 }
 </script>
