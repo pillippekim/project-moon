@@ -14,167 +14,374 @@
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="vendor/html5-qrcode-2.3.8.min.js"></script>
 <style>
+  /* 2026-12-16 리디자인 2차(현장): 포털 common.css 토큰과 같은 체계 — REDESIGN_PHASE2_FIELD.md 1절 */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; background: #f4f6fb; color: #1a1a2e; }
-  .top-bar { background: linear-gradient(135deg,#243bb2,#1a2a8a); color: white; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
-  .top-bar .title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .top-bar .right { display: flex; align-items: center; gap: 14px; font-size: 13px; }
-  .top-bar .back-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
-  .container { max-width: 980px; margin: 0 auto; padding: 20px 20px 60px; }
-  .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(36,59,178,0.07); padding: 20px 24px; margin-bottom: 18px; }
-  .card h2 { font-size: 15px; color: #243bb2; margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .fld label { display: block; font-size: 12px; color: #888; margin-bottom: 5px; font-weight: 600; }
-  .fld input, .fld select, .fld textarea { width: 100%; padding: 9px 11px; border: 1px solid #e0e4ed; border-radius: 8px; font-size: 14px; font-family: inherit; background: #fafbfd; }
-  .fld input:focus, .fld select:focus, .fld textarea:focus { outline: none; border-color: #243bb2; background: white; }
-  .req { color: #dc2626; }
-  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
-  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border: 2px solid #e0e4ed; border-radius: 10px; background: white; color: #888; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit; transition: all 0.15s; }
-  .chip.on { background: #eef0ff; color: #243bb2; border-color: #243bb2; }
-  .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: #d1d5db; }
-  .chip.on .dot { background: #243bb2; }
-  .methods { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 14px; }
-  .auto-hint { font-size: 11px; color: #16a34a; font-weight: 600; }   /* 2026-11-27 */
-  .method-row { display: flex; align-items: center; gap: 10px; }
-  .method-row > span { font-size: 13px; color: #555; font-weight: 600; }
-  .seg { display: inline-flex; border: 1px solid #e0e4ed; border-radius: 8px; overflow: hidden; }
-  .seg button { border: none; background: white; color: #666; padding: 8px 14px; font-size: 13px; font-family: inherit; cursor: pointer; font-weight: 600; }
-  .seg button.sel { background: #243bb2; color: white; }
-  .qsec { border: 1px solid #eef0f5; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
-  .qsec.off { display: none; }
-  .qsec .qhead { font-size: 13px; font-weight: 700; color: #243bb2; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  .qsec .qhead .tagm { font-size: 11px; background: #eef0ff; color: #243bb2; padding: 2px 8px; border-radius: 4px; }
-  .qgrid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-  .qgrid .fld { min-width: 110px; }
-  .hint { font-size: 12px; color: #16a34a; margin-top: 8px; display: flex; align-items: center; gap: 5px; }
-  .defect-btn { min-height: 40px; padding: 6px 10px; border: 1px solid #e0e4ed; border-radius: 8px; background: white; cursor: pointer; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-width: 160px; }
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #f4f6fb;
+    color: #1e293b;
+    min-height: 100vh;
+    padding: 0 0 92px;   /* 하단 고정 제출 띠만큼 */
+    font-size: 14px;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 12px 16px 0; }
+
+  /* ── 페이지 머리 한 줄: 제목 + 칩(접힌 1단계) + 오른쪽 작은 동작 ── */
+  .page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; margin-bottom: 12px; }
+  .page-head h1 { font-size: 18px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px;
+    background: #f1f5f9; border: 1px solid transparent; font: inherit; font-size: 14px; color: #1e293b; white-space: nowrap;
+  }
+  .chip .k { color: #64748b; font-size: 12px; font-weight: 600; }
+  .chip b { font-weight: 700; }
+  .chip.act { background: #eef2ff; border-color: #c7d2fe; color: #243bb2; cursor: pointer; }
+  .chip.act b { color: #243bb2; }
+  .chip.act svg { width: 14px; height: 14px; transition: transform .15s; }
+  .chip.act.open svg { transform: rotate(180deg); }
+  .chip.edit { background: #fff7ed; border-color: #fdba74; color: #b45309; font-weight: 700; }
+  .chip.edit button { height: 28px; padding: 0 10px; border: 1px solid #fdba74; border-radius: 999px; background: #fff; color: #b45309; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
+  .btn-ghost {
+    height: 36px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 600;
+    color: #334155; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+  }
+
+  /* ── 카드 ── */
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+  .card-head { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid #f1f5f9; min-height: 52px; flex-wrap: wrap; }
+  .card-head h2 { font-size: 15px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+  .card-head .hint { font-size: 12px; color: #64748b; }
+  .spacer { flex: 1 1 auto; }
+  .card-body { padding: 12px 16px; }
+
+  /* ── 1단계(일자): 칩을 누르면 펼쳐짐 ── */
+  .step1 { display: none; }
+  .step1.open { display: block; }
+  .step1 .card-body { display: grid; grid-template-columns: 240px 140px auto; gap: 12px; align-items: end; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+  .field input, .field select, .field textarea {
+    width: 100%; height: 48px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 16px; background: #fff; color: #1e293b;
+  }
+  .field textarea { padding: 12px; resize: vertical; min-height: 48px; line-height: 1.5; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: #243bb2; }
+  .field .day-display { height: 48px; display: flex; align-items: center; font-size: 16px; font-weight: 700; }
+
+  /* ── 버튼 ── */
+  .btn { height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 14px; font-weight: 700; color: #334155; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: #94a3b8; }
+  .btn.primary { background: #243bb2; border-color: #243bb2; color: #fff; }
+  .btn.primary:hover { background: #1a2d8e; }
+  .btn.sm { height: 36px; padding: 0 12px; font-size: 13px; }
+
+  /* ── 입력 표 (포털과 같은 머리: 연회색, 11px 600) ── */
+  .table-wrap { overflow-x: auto; }
+  .input-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .input-table th { background: #f8fafc; color: #64748b; padding: 8px 6px; font-weight: 600; font-size: 11px; text-align: center; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+  .input-table th .sub { display: block; font-size: 10px; font-weight: 400; color: #94a3b8; }
+  .input-table td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; text-align: center; vertical-align: middle; }
+  .input-table td.txt { font-size: 12px; color: #1e293b; }
+  .input-table td.txt.empty { color: #94a3b8; }
+  .input-table input, .input-table select {
+    width: 100%; height: 48px; padding: 0 8px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 15px; text-align: center; background: #fff; color: #1e293b;
+  }
+  .input-table input[type=number] { font-size: 20px; font-weight: 700; }
+  .input-table input:focus, .input-table select:focus { outline: none; border-color: #243bb2; }
+  .input-table input[readonly] { background: #f8fafc; color: #ef4444; font-weight: 700; }
+  .input-table tr:hover td { background: #fcfdff; }
+
+  .col-no { width: 40px; }
+  .col-sabun { width: 100px; }
+  .col-partno { width: 100px; }
+  .col-partname { width: 110px; }
+  .col-worker { width: 110px; }
+  .col-lot { min-width: 220px; }
+  .col-qty { width: 92px; }
+  .col-deftype { width: 190px; }
+  .col-defmemo { min-width: 100px; }
+  .col-note { min-width: 160px; }
+  .col-del { width: 44px; }
+
+  .btn-del-row { width: 44px; height: 44px; background: none; color: #ef4444; border: none; border-radius: 10px; cursor: pointer; font-size: 20px; line-height: 1; }
+  .btn-del-row:hover { background: #fef2f2; }
+
+  /* LOT 목록 */
+  .lot-list { display: flex; flex-direction: column; gap: 4px; }
+  .lot-item { display: flex; align-items: center; gap: 4px; }
+  .lot-item input { flex: 1; text-align: left !important; font-size: 14px; }
+  .lot-item input.lot-bad { border-color: #ef4444 !important; background: #fef2f2; }
+  .lot-item input.lot-ok { border-color: #22c55e !important; }
+  .lot-num { font-size: 10px; color: #94a3b8; min-width: 14px; font-weight: 600; }
+  .lot-add { height: 36px; font-size: 12px; color: #243bb2; background: none; border: none; cursor: pointer; padding: 0 4px; font-family: inherit; text-align: left; font-weight: 600; }
+  .lot-add:hover { text-decoration: underline; }
+  .lot-del { width: 36px; height: 44px; background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 16px; line-height: 1; }
+  .lot-del:hover { color: #ef4444; }
+  .scan-btn { flex-shrink: 0; height: 44px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; cursor: pointer; font: inherit; font-size: 13px; color: #243bb2; font-weight: 700; white-space: nowrap; }
+  .scan-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
+
+  /* 불량유형 칸(표 안) + 팝업 */
+  .defect-btn { min-height: 48px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: 100%; text-align: left; }
   .defect-btn:hover { border-color: #243bb2; }
-  .defect-btn .dt-tag { display: inline-block; background: #fef2f2; color: #dc2626; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; }
-  .defect-btn .dt-ph { color: #bbb; font-size: 12px; }
-  .actions { display: flex; gap: 12px; justify-content: center; margin-top: 8px; }
-  .btn-submit { background: #243bb2; color: white; border: none; padding: 14px 48px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .btn-submit:disabled { opacity: 0.5; cursor: default; }
-  .btn-reset { background: #f0f3f9; color: #243bb2; border: none; padding: 14px 28px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .savenote { font-size: 12px; color: #888; text-align: center; margin-top: 14px; }
-  /* 2026-11-18 내 통합 일지 목록 */
-  .hist-item { border: 1px solid #eef0f5; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-  .hist-item.editing { border-color: #243bb2; background: #f5f7ff; }
-  .hist-main { flex: 1 1 260px; min-width: 0; }
-  .hist-main b { font-size: 15px; color: #1f2937; }
-  .hist-sub { font-size: 12px; color: #6b7280; margin-top: 2px; word-break: break-all; }
-  .hist-procs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .hist-proc { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: #eef0ff; color: #243bb2; }
-  .hist-proc.del { background: #f3f4f6; color: #9ca3af; text-decoration: line-through; }
-  .hist-btns { display: flex; gap: 6px; }
-  .hist-btns button { padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid #c7d2fe; background: #fff; color: #243bb2; min-height: 36px; }
-  .hist-btns button.danger { border-color: #fecaca; color: #b91c1c; }
-  .edit-bar { display: none; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 13px; font-weight: 600; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .edit-bar.on { display: flex; }
-  .edit-bar button { margin-left: auto; padding: 7px 12px; border-radius: 8px; border: 1px solid #fdba74; background: #fff; color: #9a3412; font-weight: 700; cursor: pointer; }
-  /* 불량유형 팝업 */
-  .defect-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center; }
+  .defect-btn .dt-tag { display: inline-block; background: #fef2f2; color: #ef4444; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .defect-btn .dt-placeholder { color: #94a3b8; font-size: 12px; }
+  .defect-modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 400; align-items: center; justify-content: center; }
   .defect-modal.open { display: flex; }
-  .defect-modal-box { background: white; border-radius: 16px; padding: 1.5rem; width: 360px; max-height: 80vh; overflow-y: auto; }
-  .defect-modal-title { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
-  .defect-modal-sub { font-size: 12px; color: #888; margin-bottom: 16px; }
-  .defect-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; margin-bottom: 4px; cursor: pointer; }
-  .defect-row:hover { background: #f5f5f5; }
+  .defect-modal-box { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 20px; width: 380px; max-width: calc(100vw - 24px); max-height: 85vh; overflow-y: auto; }
+  .defect-modal-title { font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+  .defect-modal-sub { font-size: 12px; color: #64748b; margin-bottom: 12px; }
+  .defect-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 10px; border-radius: 10px; margin-bottom: 2px; cursor: pointer; }
+  .defect-row:hover { background: #f8fafc; }
   .defect-row.active { background: #fef2f2; }
-  .defect-row-name { font-size: 13px; font-weight: 500; flex: 1; }
-  .defect-row-qty { width: 70px; border: 1px solid #e0e4ed; border-radius: 6px; padding: 6px 8px; font-size: 14px; text-align: center; font-weight: 700; color: #dc2626; }
-  .defect-row-qty:focus { border-color: #dc2626; outline: none; }
-  .defect-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #fef2f2; border-radius: 8px; margin-top: 12px; font-weight: 700; color: #dc2626; }
+  .defect-row-name { font-size: 14px; font-weight: 500; flex: 1; }
+  .defect-row-qty { width: 84px; height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 18px; text-align: center; font-weight: 700; color: #ef4444; }
+  .defect-row-qty:focus { border-color: #ef4444; outline: none; }
+  .defect-total { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #fef2f2; border-radius: 10px; margin-top: 12px; font-weight: 700; color: #ef4444; }
   .defect-modal-btns { display: flex; gap: 8px; margin-top: 16px; }
-  .defect-modal-btns button { flex: 1; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; font-family: inherit; }
-  .dm-cancel { background: #f0f3f9; color: #555; }
-  .dm-ok { background: #243bb2; color: white; }
-  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(120px); background: #243bb2; color: white; padding: 14px 28px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 999; }
-  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-  .toast.error { background: #dc2626; }
-  #authCheckOverlay { position: fixed; inset: 0; background: #f4f6fb; display: flex; align-items: center; justify-content: center; z-index: 9999; color: #888; font-size: 14px; }
-  /* 2026-11-26 설비 점검 내장 */
-  #safetySection { padding: 0; overflow: hidden; border: 2px solid #fecaca; }
-  #safetySection.sf-none { border-color: #e2e8f0; }
-  #safetySection.sc-done { border-color: #a7f3d0; }
-  .sf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: #dc2626; color: #fff; padding: 12px 24px; }
-  #safetySection.sf-none .sf-head { background: #94a3b8; }
-  .sf-head h2 { color: #fff; margin: 0; }
-  .sf-badge { font-size: 12px; background: rgba(255,255,255,0.22); padding: 4px 12px; border-radius: 6px; font-weight: 700; margin-left: auto; }
-  #safetyBody { padding: 16px 24px; }
+  .defect-modal-btns button { flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .defect-modal-btns .dm-cancel { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+  .defect-modal-btns .dm-ok { background: #243bb2; color: #fff; border: 1px solid #243bb2; }
+  .recheck-label { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; cursor: pointer; }
+  .recheck-label input { width: 22px; height: 22px; accent-color: #243bb2; }
+
+  /* ── 하단 고정 띠: 합계 + 초기화 + 제출 (첫 화면 720 안) ── */
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; min-height: 72px;
+    background: #fff; border-top: 1px solid #e2e8f0; display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  }
+  .action-bar .stats { display: flex; gap: 16px; align-items: baseline; font-size: 12px; color: #64748b; flex-wrap: wrap; }
+  .stat-num { font-size: 18px; font-weight: 800; color: #1e293b; margin-left: 4px; }
+  .stat-num.blue { color: #243bb2; }
+  .stat-num.pass { color: #22c55e; }
+  .stat-num.red { color: #ef4444; }
+  .stat-unit { font-size: 11px; color: #94a3b8; font-weight: 400; }
+  .btn-primary, .btn-secondary { height: 48px; padding: 0 28px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .btn-primary { background: #243bb2; color: #fff; border: 1px solid #243bb2; }
+  .btn-primary:hover { background: #1a2d8e; }
+  .btn-primary:disabled { background: #94a3b8; border-color: #94a3b8; cursor: not-allowed; }
+  .btn-secondary { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+  .btn-secondary:hover { border-color: #94a3b8; }
+
+  /* ── 내 제출 내역 표 ── */
+  .hist-sum { margin-bottom: 10px; font-size: 13px; color: #64748b; }
+  .hist-sum b { color: #1e293b; }
+  .hist-sum b.blue { color: #243bb2; } .hist-sum b.pass { color: #22c55e; } .hist-sum b.red { color: #ef4444; }
+  .hist-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .hist-table th { background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+  .hist-table td { padding: 8px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; color: #1e293b; }
+  .hist-table th.r, .hist-table td.r { text-align: right; }
+  .hist-table th.c, .hist-table td.c { text-align: center; }
+  .hist-table td.muted { color: #64748b; font-size: 11px; }
+  .hist-table td.pass { color: #22c55e; } .hist-table td.red { color: #ef4444; }
+  .hist-table tr.editing td { background: #fff7ed; }
+  .hist-table .row-btn { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; margin-right: 4px; }
+  .hist-table .row-btn.danger { color: #ef4444; }
+  .hist-empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 20px; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-140px);
+    background: #243bb2; color: #fff; padding: 14px 28px; border-radius: 10px; font-weight: 600; z-index: 9999; transition: transform 0.3s; max-width: calc(100vw - 32px);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.error { background: #ef4444; }
+
+  /* ── 스캔 모달 ── */
+  .scan-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 400; align-items: center; justify-content: center; }
+  .scan-overlay.open { display: flex; }
+  .scan-box { background: #fff; border-radius: 14px; border: 1px solid #e2e8f0; padding: 20px; width: 360px; max-width: calc(100vw - 24px); max-height: 85vh; overflow-y: auto; }
+  .scan-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; color: #1e293b; }
+  .scan-sub { font-size: 13px; color: #64748b; margin-bottom: 12px; line-height: 1.5; white-space: pre-line; }
+  .scan-input { width: 100%; height: 48px; font: inherit; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; outline: none; color: #1e293b; }
+  .scan-input:focus { border-color: #243bb2; }
+  .scan-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .scan-ok { flex: 1; height: 44px; font: inherit; font-size: 14px; border-radius: 10px; background: #243bb2; color: #fff; border: 1px solid #243bb2; cursor: pointer; font-weight: 700; }
+  .scan-cancel { height: 44px; font: inherit; font-size: 14px; padding: 0 18px; border-radius: 10px; background: #fff; color: #334155; border: 1px solid #cbd5e1; cursor: pointer; font-weight: 700; }
+  .scan-mode-btns { display: flex; gap: 6px; margin-bottom: 12px; }
+  .scan-mode-btn { flex: 1; height: 40px; font: inherit; font-size: 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; font-weight: 600; }
+  .scan-mode-btn.active { border-color: #243bb2; background: #eef2ff; color: #243bb2; font-weight: 700; }
+  .scan-camera-area { display: none; width: 100%; height: 240px; background: #000; border-radius: 10px; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .scan-camera-area.open { display: block; }
+  .scan-camera-area video { width: 100%; height: 100%; object-fit: cover; }
+  .scan-frame { position: absolute; inset: 20% 10%; border: 2px solid #243bb2; border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.4); pointer-events: none; }
+  .scan-frame::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: linear-gradient(90deg,transparent,#ef4444,transparent); animation: scanLine 1.6s ease-in-out infinite; }
+  @keyframes scanLine { 0%,100%{top:10%} 50%{top:90%} }
+  .scan-status { position: absolute; bottom: 10px; left: 10px; right: 10px; text-align: center; color: #fff; font-size: 12px; background: rgba(0,0,0,0.6); padding: 6px; border-radius: 6px; }
+  .camera-flip-btn { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); border: none; border-radius: 8px; color: #fff; width: 44px; height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .camera-flip-btn svg { width: 20px; height: 20px; }
+  .camera-flip-btn:hover { background: rgba(0,0,0,0.7); }
+  .scan-error { font-size: 12px; color: #ef4444; text-align: center; margin-bottom: 8px; display: none; }
+  .cont-list { max-height: 140px; overflow-y: auto; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px; }
+  .cont-list .cont-head { font-size: 12px; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .cont-list .cont-clear { background: none; border: none; color: #ef4444; font: inherit; font-size: 12px; cursor: pointer; font-weight: 600; height: 28px; }
+
+  /* ── 반응형 ── */
+  @media (max-width: 1024px) {
+    .input-table { font-size: 12px; }
+  }
+  @media (max-width: 768px) {
+    body { padding-bottom: 132px; }
+    .container { padding: 10px 12px 0; }
+    .page-head h1 { width: 100%; }
+    .head-right { margin-left: 0; width: 100%; justify-content: space-between; }
+    .card-head .hint { display: none; }
+    .step1 .card-body { grid-template-columns: 1fr; }
+    .input-table { min-width: 1100px; }
+    .action-bar { flex-wrap: wrap; padding: 8px 12px; }
+    .action-bar .stats { width: 100%; gap: 12px; }
+    .stat-num { font-size: 15px; }
+    .btn-primary, .btn-secondary { flex: 1; padding: 0 12px; }
+  }
+
+  /* ── 통합 일지 전용 ── */
+  .chip.ok { background: #dcfce7; border-color: #bbf7d0; color: #15803d; } .chip.ok b { color: #15803d; }
+  .chip.warn { background: #fef2f2; border-color: #fecaca; color: #b91c1c; } .chip.warn b { color: #b91c1c; }
+  .step1 .card-body { grid-template-columns: 180px 120px 160px minmax(220px, 1fr) 130px 130px auto; }
+  @media (max-width: 1100px) { .step1 .card-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 768px) { .step1 .card-body { grid-template-columns: 1fr; } }
+  .req { color: #ef4444; }
+  .edit-bar { display: none; background: #fff7ed; border: 1px solid #fdba74; color: #b45309; border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; font-size: 13px; font-weight: 600; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 44px; }
+  .edit-bar.on { display: flex; }
+  .edit-bar button { margin-left: auto; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #fdba74; background: #fff; color: #b45309; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  /* 공정 선택 칩(44px) + 방식 */
+  .proc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .proc-chip { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #64748b; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; }
+  .proc-chip.on { background: #243bb2; color: #fff; border-color: #243bb2; }
+  .proc-chip .dot { width: 10px; height: 10px; border-radius: 50%; background: #cbd5e1; }
+  .proc-chip.on .dot { background: #fff; }
+  .methods { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }
+  .method-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .method-row > span { font-size: 13px; color: #334155; font-weight: 600; }
+  .auto-hint { font-size: 12px; color: #15803d; font-weight: 600; }
+  .seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+  .seg button { border: none; background: #fff; color: #334155; height: 44px; padding: 0 16px; font: inherit; font-size: 14px; cursor: pointer; font-weight: 700; }
+  .seg button + button { border-left: 1px solid #cbd5e1; }
+  .seg button.sel { background: #243bb2; color: #fff; }
+  /* 설비 점검 (safety_collapse.js: 첫 자식 머리 + #safetyStatus) */
+  #safetySection { padding: 0; }
+  #safetySection.sf-none { display: none; }
+  .sf-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; min-height: 52px; border-bottom: 1px solid #f1f5f9; }
+  .sf-head h2 { font-size: 15px; font-weight: 700; color: #1e293b; margin: 0; }
+  .sf-head h2 span { font-size: 12px; font-weight: 500; color: #64748b; }
+  #safetySection.sc-done > .sf-head, #safetySection.sc-done > .sf-head h2, #safetySection.sc-done > .sf-head h2 span { color: #fff; }
+  .sf-badge { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; margin-left: auto; }
+  #safetySection.sc-done .sf-badge { background: rgba(255,255,255,0.25) !important; color: #fff; border-color: rgba(255,255,255,0.5); }
+  #safetyBody { padding: 12px 16px; }
   .sf-note { background: #f8fafc; border: 1px dashed #cbd5e1; color: #64748b; border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
-  .sf-note.warn { border-color: #fca5a5; background: #fff5f5; color: #b91c1c; border-style: solid; }
+  .sf-note.warn { border-color: #fecaca; background: #fef2f2; color: #b91c1c; border-style: solid; }
   .safety-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
-  .safety-table th, .safety-table td { border: 1px solid #e0e4ed; padding: 8px; text-align: center; vertical-align: middle; }
-  .safety-table thead th { background: #dc2626; color: white; font-weight: 700; }
-  .safety-table .item-cell { background: #fef2f2; color: #991b1b; font-weight: 700; text-align: left; padding-left: 12px; white-space: nowrap; }
-  .safety-table .item-cell .item-num { display: inline-block; background: #dc2626; color: white; border-radius: 50%; width: 20px; height: 20px; line-height: 20px; text-align: center; margin-right: 6px; font-size: 10px; }
+  .safety-table th, .safety-table td { border-bottom: 1px solid #f1f5f9; padding: 6px 8px; text-align: center; vertical-align: middle; }
+  .safety-table thead th { background: #f8fafc; color: #64748b; font-weight: 600; font-size: 11px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  .safety-table .item-cell { background: #fff; color: #1e293b; font-weight: 600; text-align: left; padding-left: 12px; white-space: nowrap; }
+  .safety-table .item-cell .item-num { display: inline-block; background: #e2e8f0; color: #334155; border-radius: 50%; width: 20px; height: 20px; line-height: 20px; text-align: center; margin-right: 6px; font-size: 10px; font-weight: 700; }
   .check-select-safety { display: flex; gap: 4px; justify-content: center; }
-  .check-select-safety button { width: 44px; height: 44px; border: 2px solid #d1d5db; background: white; border-radius: 8px; cursor: pointer; font-size: 20px; font-weight: 700; padding: 0; line-height: 1; font-family: inherit; }
-  .check-select-safety button.normal { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
-  .check-select-safety button.repair { background: #fef3c7; color: #92400e; border-color: #fde68a; }
-  .check-select-safety button.unusable { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
-  .check-select-safety button.notuse { background: #f3f4f6; color: #374151; border-color: #d1d5db; }
-  .check-select-safety button.active.normal { background: #10b981; color: white; border-color: #10b981; }
-  .check-select-safety button.active.repair { background: #f59e0b; color: white; border-color: #f59e0b; }
-  .check-select-safety button.active.unusable { background: #ef4444; color: white; border-color: #ef4444; }
-  .check-select-safety button.active.notuse { background: #6b7280; color: white; border-color: #6b7280; }
-  .sf-legend { margin-top: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: #888; font-weight: 600; }
-  .sf-legend button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 12px; border: 2px solid; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .sf-legend button i { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: #fff; border-radius: 6px; font-style: normal; font-size: 14px; }
+  .check-select-safety button { width: 44px; height: 44px; border: 1px solid #cbd5e1; background: #fff; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: 700; padding: 0; line-height: 1; font-family: inherit; color: #64748b; }
+  .check-select-safety button.active.normal { background: #22c55e; color: #fff; border-color: #22c55e; }
+  .check-select-safety button.active.repair { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+  .check-select-safety button.active.unusable { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .check-select-safety button.active.notuse { background: #94a3b8; color: #fff; border-color: #94a3b8; }
+  .sf-legend { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: #64748b; font-weight: 600; }
+  .sf-legend button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid #cbd5e1 !important; background: #fff !important; color: #334155 !important; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .sf-legend button i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: #fff; border-radius: 6px; font-style: normal; font-size: 12px; }
+  #safetyBody textarea { width: 100% !important; padding: 12px !important; border: 1px solid #cbd5e1 !important; border-radius: 10px !important; font: inherit !important; font-size: 14px !important; background: #fff !important; min-height: 48px !important; }
+  #safetyBody button[onclick="completeSafetyCheck()"] { background: #243bb2 !important; border: 1px solid #243bb2 !important; height: 44px; padding: 0 22px !important; border-radius: 10px !important; font: inherit !important; font-size: 14px !important; font-weight: 700 !important; }
+  /* 수량 입력 */
   #workArea { position: relative; }
   #workArea.work-area-locked > :not(#lockMessage) { opacity: 0.45; pointer-events: none; filter: grayscale(0.4); }
-  #lockMessage { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 17px; font-weight: 700; color: #dc2626; z-index: 10; background: rgba(255,255,255,0.95); padding: 14px 28px; border-radius: 12px; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 16px rgba(220,38,38,0.18); }
+  #lockMessage { display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 16px; font-weight: 700; color: #b91c1c; z-index: 10; background: #fff; border: 1px solid #fecaca; padding: 14px 24px; border-radius: 12px; pointer-events: none; white-space: nowrap; max-width: calc(100vw - 48px); overflow: hidden; text-overflow: ellipsis; }
   #workArea.work-area-locked > #lockMessage { display: block; }
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .prod-grid { display: grid; grid-template-columns: 200px minmax(160px, 1fr) minmax(260px, 1.4fr); gap: 12px; align-items: end; }
+  @media (max-width: 768px) { .prod-grid { grid-template-columns: 1fr; } }
+  .lot-row { display: flex; gap: 6px; }
+  .lot-row input { flex: 1; }
+  .lot-row .scan-btn { height: 48px; padding: 0 14px; }
+  #lotExtraBox input { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 16px; }
+  #lotExtraBox > div > button { height: 48px; border-radius: 10px !important; border: 1px solid #fecaca !important; background: #fff !important; color: #ef4444 !important; font: inherit; font-weight: 700; }
+  .lot-add { height: 36px; }
+  .qsec { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: #f8fafc; }
+  .qsec.off { display: none; }
+  .qsec .qhead { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .qsec .qhead .tagm { font-size: 12px; background: #eef2ff; color: #243bb2; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+  .qgrid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .qgrid .field { min-width: 120px; flex: 1 1 120px; }
+  .qgrid .field input[type=number] { height: 56px; font-size: 22px; font-weight: 800; color: #243bb2; }
+  .qgrid .field.defect input[type=number] { color: #ef4444; }
+  .qgrid .field.wide { flex: 2 1 240px; }
+  .qgrid .field.check { flex: 0 0 auto; min-width: 90px; }
+  .qgrid .field.check label.box { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; color: #334155; cursor: pointer; }
+  .qgrid .field.check input { width: 22px; height: 22px; accent-color: #243bb2; }
+  .defect-btn { min-height: 48px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; cursor: pointer; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; width: 100%; }
+  .defect-btn:hover { border-color: #243bb2; }
+  .defect-btn .dt-tag { display: inline-block; background: #fef2f2; color: #ef4444; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .defect-btn .dt-ph { color: #94a3b8; font-size: 12px; }
+  .hint-line { font-size: 12px; color: #15803d; margin-top: 10px; }
+  /* 내 통합 일지 */
+  .hist-item { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .hist-item.editing { border-color: #fdba74; background: #fff7ed; }
+  .hist-main { flex: 1 1 260px; min-width: 0; }
+  .hist-main b { font-size: 15px; color: #1e293b; }
+  .hist-sub { font-size: 12px; color: #64748b; margin-top: 2px; word-break: break-all; }
+  .hist-procs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hist-proc { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #eef2ff; color: #243bb2; }
+  .hist-btns { display: flex; gap: 6px; }
+  .hist-btns button { height: 40px; padding: 0 14px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+  .hist-btns button.danger { color: #ef4444; }
+  .hist-note { font-size: 11.5px; color: #94a3b8; margin-top: 6px; }
+  /* 불량유형 팝업 (공통과 같은 클래스) */
+  .dm-cancel { background: #fff; color: #334155; border: 1px solid #cbd5e1; }
+  .dm-ok { background: #243bb2; color: #fff; border: 1px solid #243bb2; }
+  #authCheckOverlay { position: fixed; inset: 0; background: #f4f6fb; display: flex; align-items: center; justify-content: center; z-index: 9999; color: #64748b; font-size: 14px; }
+  /* 스캐너 팝업(기존 인라인 스타일 유지) 모드 버튼 */
+  .uni-scan-mode-btn { height: 40px !important; border-radius: 10px !important; border: 1px solid #cbd5e1 !important; font: inherit !important; font-size: 12px !important; font-weight: 600 !important; }
+  .uni-scan-mode-btn.active { border-color: #243bb2 !important; background: #eef2ff !important; color: #243bb2 !important; }
 </style>
 </head>
 <body>
 <header id="topnav" data-field></header><!-- 2026-12-16 리디자인 1차: 공정 탭 줄 (menu.js+topnav.js). 숨기기: localStorage.hkht_menu_legacy=1 -->
 <div id="authCheckOverlay">권한 확인 중...</div>
 
-<div class="top-bar">
-  <div class="title">🧩 통합 작업일지 <span style="font-size:12px;font-weight:500;opacity:0.8">(병행 작업 입력)</span></div>
-  <div class="right">
-    <span id="userInfo"></span>
-    <a href="#" class="back-btn" onclick="confirmLeave(event)">← 메인</a>
-  </div>
-</div>
-
 <div class="container">
 
-  <div class="edit-bar" id="editBar">✏️ <span id="editBarText">제출 내역을 수정하고 있어요</span><button type="button" onclick="cancelEdit()">수정 취소</button></div>
-
-  <div class="card">
-    <h2>📋 공통 정보</h2>
-    <div class="grid">
-      <div class="fld"><label>작업일 <span class="req">*</span></label><input type="date" id="workDate" onchange="loadHistory(); refreshSafety()"></div>
-      <div class="fld"><label>근무</label><select id="shiftType"><option value="주간">주간</option><option value="야간">야간</option></select></div>
-      <div class="fld"><label>작업자</label><input type="text" id="workerName" placeholder="작업자명"></div>
-      <div class="fld"><label>사번 / 품번 <span class="req">*</span></label><input type="text" id="sabun" placeholder="예) 502209" onchange="autoMethods()"></div>
-      <div class="fld"><label>제품명</label><input type="text" id="productName" placeholder="(선택)"></div>
-      <div class="fld"><label>성형 LOT</label>
-        <div style="display:flex;gap:6px">
-          <input type="text" id="lotNo" placeholder="LOT 번호" style="flex:1" list="lotNoHint">
-          <button type="button" onclick="openScanner()" title="바코드/QR 스캔" style="flex:0 0 auto;padding:0 12px;border:1px solid #243bb2;background:#eef0ff;color:#243bb2;border-radius:8px;font-size:18px;cursor:pointer">📷</button>
-        </div>
-      </div>
-      <div class="fld" style="grid-column:1 / -1;margin-top:-8px"><div id="lotExtraBox"></div>
-        <button type="button" onclick="addUnifiedLotLine('')" style="background:none;border:none;color:#243bb2;font-size:12px;font-weight:700;cursor:pointer;padding:4px 0">+ LOT 추가</button><!-- 2026-11-26 LOT 여러 개 --></div>
-      <div class="fld"><label>설비 <span class="req" id="equipmentReq" style="display:none">*</span> <span style="font-weight:500;color:#aaa">(조립·사상 시 선택)</span></label>
-        <select id="equipment" onchange="refreshSafety(); autoMethods()"><!-- 2026-11-26 목록 선택 (조립 일지와 같은 설비 목록) --></select>
-      </div>
-      <div class="fld"><label>시작 시간</label><input type="time" id="startTime"></div>
-      <div class="fld"><label>종료 시간</label><input type="time" id="endTime"></div>
+  <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계·점검 상태) + 오른쪽 작은 동작 (2026-12-16 2차) -->
+  <div class="page-head">
+    <h1>통합 작업일지</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작업일 바꾸기"><span class="k">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="chip act" id="chipShift" onclick="toggleStep1()" title="근무·작업자 바꾸기"><span class="k">근무</span><b id="chipShiftVal">주간</b></button>
+    <button type="button" class="chip act" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k">설비</span><b id="chipEquipVal">-</b></button>
+    <button type="button" class="chip act" id="chipSafety" onclick="goSafety()" title="설비 점검"><span class="k">설비점검</span><b id="chipSafetyVal">해당 없음</b></button>
+    <span class="chip"><span class="k">오늘 제출</span><b id="headCount">0건</b></span>
+    <div class="head-right">
+      <span class="user-info" id="userInfo"></span>
+      <a class="btn-ghost" href="#histCard">내 통합 일지</a>
     </div>
   </div>
 
+  <div class="edit-bar" id="editBar"><span id="editBarText">제출 내역을 수정하고 있어요</span><button type="button" onclick="cancelEdit()">수정 취소</button></div>
+
+  <!-- 1단계: 작업일·근무·작업자·설비·시작/종료 (칩을 누르면 펼쳐짐) -->
+  <div class="card step1" id="step1">
+    <div class="card-body">
+      <div class="field"><label for="workDate">작업일 <span class="req">*</span></label><input type="date" id="workDate" onchange="loadHistory(); refreshSafety()"></div>
+      <div class="field"><label for="shiftType">근무</label><select id="shiftType"><option value="주간">주간</option><option value="야간">야간</option></select></div>
+      <div class="field"><label for="workerName">작업자</label><input type="text" id="workerName" placeholder="작업자명"></div>
+      <div class="field"><label for="equipment">설비 <span class="req" id="equipmentReq" style="display:none">*</span> <span style="font-weight:500;color:#94a3b8">(조립·사상 시 선택)</span></label>
+        <select id="equipment" onchange="refreshSafety(); autoMethods()"><!-- 2026-11-26 목록 선택 (조립 일지와 같은 설비 목록) --></select>
+      </div>
+      <div class="field"><label for="startTime">시작 시간</label><input type="time" id="startTime"></div>
+      <div class="field"><label for="endTime">종료 시간</label><input type="time" id="endTime"></div>
+      <div><button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button></div>
+    </div>
+  </div>
+
+  <!-- 2단계 ①: 진행한 공정 선택 (선택한 공정의 입력칸만 아래에 보임) -->
   <div class="card">
-    <h2>🔧 진행한 공정 선택</h2>
-    <div class="chips">
-      <button type="button" class="chip" data-proc="sasang" onclick="toggleProc('sasang')"><span class="dot"></span> 사상</button>
-      <button type="button" class="chip" data-proc="assembly" onclick="toggleProc('assembly')"><span class="dot"></span> 조립</button>
-      <button type="button" class="chip on" data-proc="inspect" onclick="toggleProc('inspect')"><span class="dot"></span> 검사</button>
-      <button type="button" class="chip on" data-proc="pack" onclick="toggleProc('pack')"><span class="dot"></span> 포장</button>
+    <div class="card-head"><h2>진행한 공정</h2><span class="hint">누른 공정의 입력칸만 아래에 보여요 · 저장하면 공정마다 일지 한 건씩 같은 LOT 로 연결</span></div>
+    <div class="card-body">
+    <div class="proc-chips">
+      <button type="button" class="proc-chip" data-proc="sasang" onclick="toggleProc('sasang')"><span class="dot"></span> 사상</button>
+      <button type="button" class="proc-chip" data-proc="assembly" onclick="toggleProc('assembly')"><span class="dot"></span> 조립</button>
+      <button type="button" class="proc-chip on" data-proc="inspect" onclick="toggleProc('inspect')"><span class="dot"></span> 검사</button>
+      <button type="button" class="proc-chip on" data-proc="pack" onclick="toggleProc('pack')"><span class="dot"></span> 포장</button>
     </div>
     <div class="methods">
       <div class="method-row" id="m_sasang" style="display:none">
@@ -195,87 +402,105 @@
         <span class="auto-hint" id="hint_assembly"></span>
       </div>
     </div>
+    </div>
   </div>
 
-  <!-- 2026-11-26 설비 점검 내장: 조립·사상 체크 + 설비 선택 시 그 설비의 오늘 점검(조립/사상 일지와 같은 표) 확인 → 없으면 여기서 점검, 완료 전 아래 입력·제출 잠금 -->
+  <!-- 2026-11-26 설비 점검 내장: 조립·사상 체크 + 설비 선택 시 그 설비의 오늘 점검(조립/사상 일지와 같은 표) 확인 → 없으면 여기서 점검, 완료 전 아래 입력·제출 잠금. (sf-none 이면 카드 숨김, 머리 칩이 상태 표시) -->
   <div class="card sf-none" id="safetySection">
     <div class="sf-head">
-      <h2>🔒 일일 설비 점검 <span style="font-size:12px;font-weight:500;opacity:0.85">— 조립·사상 일지와 같은 점검표</span></h2>
+      <h2>일일 설비 점검 <span>— 조립·사상 일지와 같은 점검표</span></h2>
       <span class="sf-badge" id="safetyStatus">해당 없음</span>
     </div>
     <div id="safetyBody"><div class="sf-note">조립 또는 사상을 체크하고 설비를 고르면 그 설비의 오늘 점검 여부를 확인해요. 검사·포장만 하는 경우에는 점검이 필요 없어요.</div></div>
   </div>
 
+  <!-- 2단계 ②: 제품·LOT + 선택한 공정의 수량 -->
   <div id="workArea">
-    <div id="lockMessage">🔒 설비 점검 완료 후 입력·제출 가능</div>
+    <div id="lockMessage">설비 점검 완료 후 입력·제출 가능</div>
 
   <div class="card">
-    <h2>🔢 수량 입력 <span style="font-size:12px;font-weight:500;color:#888">— 앞 공정 입력 시 뒤 공정 자동 제안 (수정 가능)</span></h2>
-
-    <div class="qsec off" id="sec_sasang">
-      <div class="qhead">사상 <span class="tagm" id="lbl_sasang">수사상</span></div>
-      <div class="qgrid">
-        <div class="fld"><label>생산 수량</label><input type="number" id="sasangProd" min="0" oninput="onSasangProd()"></div>
-        <div class="fld"><label>불량 수량</label><input type="number" id="sasangDefect" min="0" value="0"></div>
-      </div>
-    </div>
-
-    <div class="qsec off" id="sec_assembly">
-      <div class="qhead">조립 <span class="tagm" id="lbl_assembly">수동조립</span></div>
-      <div class="qgrid">
-        <div class="fld"><label>생산 수량</label><input type="number" id="assemblyProd" min="0" oninput="onAssemblyProd()"></div>
-        <div class="fld"><label>불량 수량</label><input type="number" id="assemblyDefect" min="0" value="0"></div>
-      </div>
-    </div>
-
-    <div class="qsec" id="sec_inspect">
-      <div class="qhead">검사</div>
-      <div class="qgrid">
-        <div class="fld"><label>검사 수량</label><input type="number" id="inspectQty" min="0" oninput="recalcInspect()"></div>
-        <div class="fld"><label>합격</label><input type="number" id="passQty" min="0"></div>
-        <div class="fld"><label>불량</label><input type="number" id="failQty" min="0" value="0" oninput="onFailManual()"></div>
-        <div class="fld"><label>불량유형 (유형별 수량)</label>
-          <div class="defect-btn" id="defectBtn" onclick="openDefectModal()"><span class="dt-ph">불량 발생 시 선택</span></div>
+    <div class="card-head"><h2>제품 · LOT · 수량</h2><span class="hint">앞 공정 수량을 넣으면 뒤 공정 수량이 같은 값으로 따라와요 (수정 가능)</span></div>
+    <div class="card-body">
+      <div class="prod-grid">
+        <div class="field"><label for="sabun">사번 / 품번 <span class="req">*</span></label><input type="text" id="sabun" placeholder="예) 502209" onchange="autoMethods()"></div>
+        <div class="field"><label for="productName">제품명</label><input type="text" id="productName" placeholder="(선택)"></div>
+        <div class="field"><label for="lotNo">성형 LOT</label>
+          <div class="lot-row">
+            <input type="text" id="lotNo" placeholder="LOT 번호 (스캔 또는 입력)" list="lotNoHint">
+            <button type="button" class="scan-btn" onclick="openScanner()" title="바코드/QR 스캔">스캔</button>
+          </div>
         </div>
-        <div class="fld"><label>비고(검사)</label><input type="text" id="defectMemo" placeholder="(선택)"></div>
-        <div class="fld" style="min-width:90px"><label>재검사</label><input type="checkbox" id="recheck" style="width:20px;height:20px;margin-top:6px"></div>
       </div>
-    </div>
+      <div style="margin-top:6px"><div id="lotExtraBox"></div>
+        <button type="button" class="lot-add" onclick="addUnifiedLotLine('')">+ LOT 추가</button><!-- 2026-11-26 LOT 여러 개 --></div>
 
-    <div class="qsec" id="sec_pack">
-      <div class="qhead">포장</div>
-      <div class="qgrid">
-        <div class="fld"><label>포장 수량</label><input type="number" id="packQty" min="0"></div>
+      <div class="qsec off" id="sec_sasang">
+        <div class="qhead">사상 <span class="tagm" id="lbl_sasang">수사상</span></div>
+        <div class="qgrid">
+          <div class="field"><label for="sasangProd">생산 수량</label><input type="number" id="sasangProd" min="0" oninput="onSasangProd()"></div>
+          <div class="field defect"><label for="sasangDefect">불량 수량</label><input type="number" id="sasangDefect" min="0" value="0"></div>
+        </div>
       </div>
+
+      <div class="qsec off" id="sec_assembly">
+        <div class="qhead">조립 <span class="tagm" id="lbl_assembly">수동조립</span></div>
+        <div class="qgrid">
+          <div class="field"><label for="assemblyProd">생산 수량</label><input type="number" id="assemblyProd" min="0" oninput="onAssemblyProd()"></div>
+          <div class="field defect"><label for="assemblyDefect">불량 수량</label><input type="number" id="assemblyDefect" min="0" value="0"></div>
+        </div>
+      </div>
+
+      <div class="qsec" id="sec_inspect">
+        <div class="qhead">검사</div>
+        <div class="qgrid">
+          <div class="field"><label for="inspectQty">검사 수량</label><input type="number" id="inspectQty" min="0" oninput="recalcInspect()"></div>
+          <div class="field"><label for="passQty">합격</label><input type="number" id="passQty" min="0"></div>
+          <div class="field defect"><label for="failQty">불량</label><input type="number" id="failQty" min="0" value="0" oninput="onFailManual()"></div>
+          <div class="field wide"><label>불량유형 (유형별 수량)</label>
+            <div class="defect-btn" id="defectBtn" onclick="openDefectModal()"><span class="dt-ph">불량 발생 시 선택</span></div>
+          </div>
+          <div class="field wide"><label for="defectMemo">비고(검사)</label><input type="text" id="defectMemo" placeholder="(선택)"></div>
+          <div class="field check"><label>재검사</label><label class="box" for="recheck"><input type="checkbox" id="recheck"> 재검</label></div>
+        </div>
+      </div>
+
+      <div class="qsec" id="sec_pack">
+        <div class="qhead">포장</div>
+        <div class="qgrid">
+          <div class="field"><label for="packQty">포장 수량</label><input type="number" id="packQty" min="0"></div>
+        </div>
+      </div>
+
+      <div class="hint-line">사상·조립 생산수량을 넣으면 검사·포장 수량이 같은 값으로 따라오고, 불량 입력 시 포장은 합격 수량으로 제안됩니다.</div>
+
+      <div class="field" style="margin-top:12px"><label for="note">비고 (공통)</label><textarea id="note" rows="1" placeholder="(선택) 사상·조립·포장 일지에 함께 기록됩니다"></textarea></div>
     </div>
-
-    <div class="hint">🪄 사상·조립 생산수량을 넣으면 검사·포장 수량이 같은 값으로 따라오고, 불량 입력 시 포장은 합격 수량으로 제안됩니다.</div>
   </div>
-
-  <div class="card">
-    <div class="fld"><label>비고 (공통)</label><textarea id="note" rows="2" placeholder="(선택) 사상·조립·포장 일지에 함께 기록됩니다"></textarea></div>
-  </div>
-
-  <div class="actions">
-    <button class="btn-submit" id="submitBtn" onclick="submitAll()">제출하기</button>
-    <button class="btn-reset" onclick="resetForm()">초기화</button>
-  </div>
-  <div class="savenote">💾 저장 시 → 선택한 공정의 작업일지(사상·조립·검사·포장)에 각각 한 건씩 기록되고 같은 LOT로 연결됩니다.</div>
   </div><!-- /workArea -->
 
   <!-- 2026-11-18 내 통합 일지 (이 화면에서 제출한 묶음만 · 수정/삭제는 4개 공정 일지에 함께 반영) -->
-  <div class="card" id="histCard" style="margin-top:18px">
-    <h2>📋 <span id="histTitle">오늘 내 통합 일지</span> <span id="histCount" style="font-size:13px;color:#888;font-weight:500"></span></h2>
-    <div id="histBody" style="color:#aaa;font-size:13px;text-align:center;padding:14px">불러오는 중...</div>
-    <div style="font-size:11.5px;color:#888;margin-top:6px">이 화면에서 제출한 건만 보여요. 각 공정 화면에서 직접 쓴 일지는 그 화면에서 관리해 주세요. 삭제하면 사상·조립·검사·포장 일지에서 함께 삭제돼요.</div>
+  <div class="card" id="histCard">
+    <div class="card-head"><h2 id="histTitle">오늘 내 통합 일지</h2><span class="chip" id="histCount"></span></div>
+    <div class="card-body">
+      <div id="histBody" class="hist-empty">불러오는 중...</div>
+      <div class="hist-note">이 화면에서 제출한 건만 보여요. 각 공정 화면에서 직접 쓴 일지는 그 화면에서 관리해 주세요. 삭제하면 사상·조립·검사·포장 일지에서 함께 삭제돼요.</div>
+    </div>
   </div>
 
+</div>
+
+<!-- 하단 고정 띠: 선택 공정 + 초기화 + 제출 (첫 화면 720 안) -->
+<div class="action-bar">
+  <div class="stats"><span>선택 공정<b class="stat-num" id="procSummary" style="font-size:14px">검사 · 포장</b></span><span id="lockHint" style="font-size:12px;color:#b91c1c"></span></div>
+  <span class="spacer"></span>
+  <button class="btn-secondary" onclick="resetForm()">초기화</button>
+  <button class="btn-primary" id="submitBtn" onclick="submitAll()">제출하기</button>
 </div>
 
 <!-- 불량유형 팝업 -->
 <div class="defect-modal" id="defectModal">
   <div class="defect-modal-box">
-    <div class="defect-modal-title">🔍 불량유형별 수량 입력</div>
+    <div class="defect-modal-title">불량유형별 수량 입력</div>
     <div class="defect-modal-sub">유형을 선택하고 수량을 입력하세요</div>
     <div id="defectModalBody"></div>
     <div class="defect-total"><span>합계 (불량 수량)</span><span id="defectModalTotal">0</span></div>
@@ -318,7 +543,56 @@ window.onload = async () => {
   loadAssemblyBom();   // 2026-11-27 사번별 조립 방식(자동/수동)
   loadHistory();   // 2026-11-18
   refreshSafety();   // 2026-11-26
+  updateHeadChips();   // 2026-12-16 2차
 };
+
+// ═══ 2026-12-16 리디자인 2차(현장): 페이지 머리 칩 · 1단계 접기 · 이탈 확인 (공통 파일은 건드리지 않고 페이지 안에서만) ═══
+function toggleStep1(force) {
+  var s1 = document.getElementById('step1'), chip = document.getElementById('chipDate');
+  var open = typeof force === 'boolean' ? force : !s1.classList.contains('open');
+  s1.classList.toggle('open', open); chip.classList.toggle('open', open);
+  if (!open) updateHeadChips();
+}
+function updateHeadChips() {
+  var DAYS = ['일','월','화','수','목','금','토'];
+  var wd = (document.getElementById('workDate') || {}).value || '', cv = document.getElementById('chipDateVal');
+  if (cv) { if (wd) { var p = wd.split('-'); cv.textContent = wd + ' (' + DAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ')'; } else cv.textContent = '-'; }
+  var cs = document.getElementById('chipShiftVal'); if (cs) { var sh = document.getElementById('shiftType').value, wn = document.getElementById('workerName').value.trim(); cs.textContent = sh + (wn ? ' · ' + wn : ''); }
+  var needEq = procState.sasang || procState.assembly, eqv = document.getElementById('equipment').value, ce = document.getElementById('chipEquip');
+  if (ce) { ce.style.display = needEq ? '' : 'none'; ce.querySelector('b').textContent = eqv || '선택 필요'; ce.classList.toggle('warn', needEq && !eqv); }
+  var st = (document.getElementById('safetyStatus') || {}).textContent || '', chip = document.getElementById('chipSafety'), cb = document.getElementById('chipSafetyVal');
+  if (chip && cb) {
+    var done = /점검 완료/.test(st), need = /선택 필요|작업일 필요|진행 중|확인 중/.test(st);
+    var t = ''; if (done && existingSafetyRow && existingSafetyRow.checked_at) { try { t = ' ' + new Date(existingSafetyRow.checked_at).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
+    cb.textContent = done ? ('완료' + t) : (/진행 중|확인 중/.test(st) ? '점검 전' : st.replace(/^✓\s*/, '')) ;
+    chip.classList.toggle('ok', done); chip.classList.toggle('warn', !done && need);
+    chip.style.display = needEq ? '' : 'none';
+  }
+  var ps = document.getElementById('procSummary');
+  if (ps) { var names = ['sasang','assembly','inspect','pack'].filter(function (k) { return procState[k]; }).map(function (k) { return PROC_KO[k]; }); ps.textContent = names.length ? names.join(' · ') : '없음'; }
+}
+function goSafety() {
+  var st = (document.getElementById('safetyStatus') || {}).textContent || '';
+  if (/선택 필요|작업일 필요/.test(st)) { toggleStep1(true); var eq = document.getElementById('equipment'); if (eq) { try { eq.focus(); } catch (e) {} } return; }
+  var sec = document.getElementById('safetySection'); if (!sec || sec.classList.contains('sf-none')) return;
+  if (window.safetyCollapse && typeof window.safetyCollapse.expand === 'function') window.safetyCollapse.expand();
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+(function () {
+  ['shiftType','workerName','equipment','workDate'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('change', updateHeadChips); });
+  var st = document.getElementById('safetyStatus');
+  if (st) new MutationObserver(function () { updateHeadChips(); }).observe(st, { childList: true, characterData: true, subtree: true });
+})();
+function hasInput() { return ['sasangProd','assemblyProd','inspectQty','packQty','sabun'].some(function (id) { var el = document.getElementById(id); return el && String(el.value || '').trim() !== ''; }); }
+var __leaveOk = false;
+document.addEventListener('click', function (e) {
+  var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
+  if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
+  if (!hasInput()) return;
+  if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+  e.preventDefault(); e.stopPropagation();
+}, true);
+window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
 
 
 // ══════════════════════════════════════════════════════════════
@@ -376,7 +650,9 @@ function setSafetyUI(mode, badge, bodyHtml) {
 function setWorkLock(locked, reason) {
   safetyCheckCompleted = !locked; safetyBlockReason = reason || '';
   document.getElementById('workArea').classList.toggle('work-area-locked', !!locked);
-  if (locked) document.getElementById('lockMessage').textContent = reason || '🔒 설비 점검 완료 후 입력·제출 가능';
+  if (locked) document.getElementById('lockMessage').textContent = (reason || '설비 점검 완료 후 입력·제출 가능').replace(/^🔒\s*/, '');
+  var lh = document.getElementById('lockHint'); if (lh) lh.textContent = locked ? (reason || '설비 점검 완료 후 제출 가능').replace(/^🔒\s*/, '') : '';
+  if (typeof updateHeadChips === 'function') updateHeadChips();
 }
 
 async function refreshSafety() {
@@ -394,7 +670,7 @@ async function refreshSafety() {
       setSafetyUI('none', '점검 대상 아님', '<div class="sf-note">"' + esc(eqText) + '"은(는) 설비 목록에 없는 과거 입력값이라 점검을 확인하지 않아요. 필요하면 목록에서 설비를 다시 골라 주세요.</div>');
       setWorkLock(false); return;
     }
-    setSafetyUI('need', '설비 선택 필요', '<div class="sf-note warn">⚠️ 조립·사상을 체크한 경우 <b>설비</b>를 골라야 해요. 위 설비 칸에서 사용 설비를 선택하면 오늘 점검 여부를 확인합니다. (설비 없이 손으로만 작업한 경우 → "수작업" 선택 시 점검 생략)</div>');
+    setSafetyUI('need', '설비 선택 필요', '<div class="sf-note warn">조립·사상을 체크한 경우 <b>설비</b>를 골라야 해요. 위 설비 칸에서 사용 설비를 선택하면 오늘 점검 여부를 확인합니다. (설비 없이 손으로만 작업한 경우 → "수작업" 선택 시 점검 생략)</div>');
     setWorkLock(!editingGroup, '🔒 설비(또는 수작업)를 선택하면 입력·제출 가능'); return;
   }
   if (eq.type === 'manual') {
@@ -448,15 +724,15 @@ function renderSafetyTable(eq, row) {
       + '</div></td></tr>';
   });
   h += '</tbody></table></div>';
-  h += '<div class="sf-legend">범례 (클릭 시 전체 적용):'
-    + '<button type="button" onclick="setAllSafety(\'○\')" style="border-color:#10b981;background:#d1fae5;color:#065f46"><i style="background:#10b981">○</i> 정상</button>'
-    + '<button type="button" onclick="setAllSafety(\'△\')" style="border-color:#f59e0b;background:#fef3c7;color:#92400e"><i style="background:#f59e0b">△</i> 수리요망</button>'
-    + '<button type="button" onclick="setAllSafety(\'×\')" style="border-color:#ef4444;background:#fef2f2;color:#991b1b"><i style="background:#ef4444">×</i> 사용불가</button>'
-    + '<button type="button" onclick="setAllSafety(\'│\')" style="border-color:#6b7280;background:#f3f4f6;color:#374151"><i style="background:#6b7280">│</i> 미가동</button></div>';
+  h += '<div class="sf-legend">전체 적용:'
+    + '<button type="button" onclick="setAllSafety(\'○\')"><i style="background:#22c55e">○</i> 정상</button>'
+    + '<button type="button" onclick="setAllSafety(\'△\')"><i style="background:#f59e0b">△</i> 수리요망</button>'
+    + '<button type="button" onclick="setAllSafety(\'×\')"><i style="background:#ef4444">×</i> 사용불가</button>'
+    + '<button type="button" onclick="setAllSafety(\'│\')"><i style="background:#94a3b8">│</i> 미가동</button></div>';
   h += '<div style="margin-top:12px"><textarea id="safetyOverallRemarks" placeholder="설비점검 시 발견한 특이사항을 입력하세요" style="width:100%;padding:10px;border:1px solid #e0e4ed;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:52px;background:#fafbfd">' + esc((row && row.overall_remarks) || '') + '</textarea></div>';
   h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px"><div style="font-size:13px;color:#555">'
-    + (row ? '이미 점검된 내용이에요. 고칠 게 있으면 바꾸고 다시 "점검 완료"를 누르세요.' : '✓ 모든 항목 정상(○)으로 자동 설정됨 · 다르면 눌러서 바꾸세요')
-    + '</div><button type="button" onclick="completeSafetyCheck()" style="background:#dc2626;color:white;border:none;padding:10px 24px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">점검 완료 ✓</button></div>';
+    + (row ? '이미 점검된 내용이에요. 고칠 게 있으면 바꾸고 다시 "점검 완료"를 누르세요.' : '모든 항목이 정상(○)으로 미리 설정돼 있어요 · 다르면 눌러서 바꾸세요')
+    + '</div><button type="button" onclick="completeSafetyCheck()">점검 완료</button></div>';
   document.getElementById('safetyBody').innerHTML = h;
 }
 function setSafetyCheck(btn) {
@@ -507,7 +783,7 @@ async function completeSafetyCheck() {
 // ── 공정 토글 ──
 function toggleProc(p) {
   procState[p] = !procState[p];
-  const chip = document.querySelector('.chip[data-proc="'+p+'"]');
+  const chip = document.querySelector('.proc-chip[data-proc="'+p+'"]');
   chip.classList.toggle('on', procState[p]);
   const sec = document.getElementById('sec_' + p);
   if (sec) sec.classList.toggle('off', !procState[p]);
@@ -515,6 +791,8 @@ function toggleProc(p) {
   if (p === 'assembly') document.getElementById('m_assembly').style.display = procState[p] ? 'flex' : 'none';
   refreshSafety();   // 2026-11-26
   if (procState[p]) autoMethods(p);   // 2026-11-27 켠 공정만 맞춤 (다른 공정의 수동 선택은 유지)
+  updateHeadChips();   // 2026-12-16 2차
+  if (procState[p] && (p === 'sasang' || p === 'assembly') && !document.getElementById('equipment').value && !editingGroup) toggleStep1(true);   // 2026-12-16 2차: 설비가 필요한데 비어 있으면 1단계 펼침
 }
 
 
@@ -810,7 +1088,7 @@ async function loadHistory() {
     q('pack', 'id, unified_group, created_at, worker_id, worker_name, lot_nos, quantity, note')
   ]);
   const err = res.find(function(r){ return r.error; });
-  if (err) { body.innerHTML = '<div style="color:#b91c1c">조회 실패: ' + esc(err.error.message) + '</div>'; return; }
+  if (err) { body.innerHTML = '<div class="hist-empty" style="color:#ef4444">조회 실패: ' + esc(err.error.message) + '</div>'; return; }
   histGroups = {};
   ['sasang', 'assembly', 'inspect', 'pack'].forEach(function(p, i) {
     (res[i].data || []).forEach(function(r) {
@@ -821,7 +1099,8 @@ async function loadHistory() {
   });
   const list = Object.values(histGroups).sort(function(a, b) { return (b.created_at || '').localeCompare(a.created_at || ''); });
   document.getElementById('histCount').textContent = list.length ? list.length + '건' : '';
-  if (!list.length) { body.innerHTML = '<div style="color:#aaa;font-size:13px;text-align:center;padding:14px">이 날짜에 통합일지로 제출한 내역이 없어요</div>'; return; }
+  var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = list.length + '건';   // 2026-12-16 2차 머리 칩
+  if (!list.length) { body.innerHTML = '<div class="hist-empty">이 날짜에 통합일지로 제출한 내역이 없어요</div>'; return; }
   body.innerHTML = list.map(function(g) {
     const any = g.rows.sasang || g.rows.assembly || g.rows.inspect || g.rows.pack;
     const sabun = any.sabun || any.worker_id || '-';
@@ -894,6 +1173,7 @@ function startEdit(gid) {
   document.getElementById('submitBtn').textContent = '수정 저장';
   loadHistory();
   refreshSafety();   // 2026-11-26 수정 모드에서는 점검 상태만 표시하고 잠그지 않음
+  toggleStep1(true); updateHeadChips();   // 2026-12-16 2차: 과거 값(근무·설비·시간)이 보이게 펼침
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function setSeg(segId, v) {
@@ -908,6 +1188,7 @@ function cancelEdit(silent) {
   document.getElementById('submitBtn').textContent = '제출하기';
   resetForm(true);
   refreshSafety();   // 2026-11-26
+  toggleStep1(false);   // 2026-12-16 2차
   if (!silent) { showToast('수정을 취소했어요'); loadHistory(); }
 }
 
@@ -1292,7 +1573,7 @@ async function closeScanner() {
 <div id="scanOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9999;align-items:center;justify-content:center;padding:16px">
   <div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;max-height:90vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:15px;font-weight:700;color:#243bb2">📷 LOT 바코드 스캔 <span style="font-size:10px;font-weight:500;color:#059669;background:#ecfdf5;padding:2px 6px;border-radius:6px;vertical-align:middle">v3</span></div>
+      <div style="font-size:15px;font-weight:700;color:#243bb2">LOT 바코드 스캔 <span style="font-size:10px;font-weight:500;color:#059669;background:#ecfdf5;padding:2px 6px;border-radius:6px;vertical-align:middle">v3</span></div>
       <button type="button" onclick="closeScanner()" style="background:#f0f0f0;border:none;width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer">×</button>
     </div>
     <style>
@@ -1301,12 +1582,12 @@ async function closeScanner() {
       #modeContinuous.active { border-color:#059669; background:#ecfdf5; color:#059669; }
     </style>
     <div style="display:flex;gap:8px;margin-bottom:12px">
-      <button type="button" class="uni-scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')">📷 카메라 스캔</button>
-      <button type="button" class="uni-scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')">⌨️ 직접 입력</button>
-      <button type="button" class="uni-scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')">🔄 연속 스캔</button>
+      <button type="button" class="uni-scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')">카메라 스캔</button>
+      <button type="button" class="uni-scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')">직접 입력</button>
+      <button type="button" class="uni-scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')">연속 스캔</button>
     </div>
     <div id="qrWrap"><div id="qrReader" style="width:100%;border-radius:10px;overflow:hidden"></div>
-      <button type="button" onclick="switchCamera()" style="width:100%;margin-top:8px;font-size:12px;padding:8px;border-radius:8px;border:1.5px solid #e0e4ed;background:#fafbfd;color:#555;cursor:pointer;font-family:inherit">🔁 카메라 전환 <span style="color:#94a3b8">— 화면이 까맣게 보일 때 눌러주세요</span></button>
+      <button type="button" onclick="switchCamera()" style="width:100%;margin-top:8px;font-size:12px;padding:8px;border-radius:8px;border:1.5px solid #e0e4ed;background:#fafbfd;color:#555;cursor:pointer;font-family:inherit">카메라 전환 <span style="color:#94a3b8">— 화면이 까맣게 보일 때 눌러주세요</span></button>
     </div>
     <div id="continuousList" style="display:none;margin-top:12px;border:1px solid #e0e4ed;border-radius:10px;padding:10px;background:#fafbfd">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:#555;margin-bottom:6px">
