@@ -2,12 +2,273 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
-<meta http-equiv="refresh" content="0;url=https://pillippekim.github.io/work-manager/inspection_round_viewer.html">
-<title>이동 중...</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공정검사 조회 - HKHT 현장</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="vendor/xlsx-0.18.5.full.min.js"></script>
+<script src="auth_guard.js"></script>
+<link rel="stylesheet" href="topnav.css?v=20261216b">
+<script src="menu.js?v=20261216c"></script>
+<script src="topnav.js?v=20261216b"></script>
+<script src="feedback_widget.js?v=20261109" defer></script>
+<style>
+/* 2026-12-18 사장님: 공정검사 조회가 포털로 넘어가던 것(이 파일은 포털로 가는 안내 페이지였음) → 현장 안에서 바로 조회. 규칙·열·엑셀은 포털 inspection_round_viewer.html 과 같고 화면만 현장용 */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',-apple-system,sans-serif;background:#f4f6fb;color:#1e293b;min-height:100vh;font-size:14px}
+@font-face{font-family:'ONE Mobile Title';src:url('ONE_MOBILE_TITLE.TTF') format('truetype');font-weight:normal;font-style:normal;}
+.container{max-width:1400px;margin:0 auto;padding:10px 16px 24px}
+.page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 40px; margin-bottom: 10px; }
+.page-head h1 { font-size: 22px; font-weight: 800; color: #1e293b; margin-right: 4px; white-space: nowrap; }
+.page-head .hint { font-size: 12px; color: #64748b; }
+.head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.head-right .user-info { font-size: 12px; color: #64748b; white-space: nowrap; }
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.filter-bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.filter-group label{display:block;font-size:12px;color:#64748b;margin-bottom:4px;font-weight:600}
+.filter-group input{height:44px;padding:0 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;background:#fff;color:#1e293b}
+.filter-group input:focus{outline:none;border-color:#243bb2}
+.btn-search{background:#243bb2;color:#fff;border:1px solid #243bb2;height:44px;padding:0 20px;border-radius:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn-excel,.btn-new{background:#fff;color:#334155;border:1px solid #cbd5e1;height:36px;padding:0 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+.btn-new{color:#243bb2;border-color:#c7d2fe;background:#eef2ff}
+.period-btns{display:inline-flex;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden}
+.period-btn{height:44px;padding:0 14px;border:none;background:#fff;color:#334155;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.period-btn+.period-btn{border-left:1px solid #cbd5e1}
+.period-btn.active{background:#243bb2;color:#fff}
+.cond-line{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12px;color:#64748b}
+.cond-line .chip{background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;color:#334155;white-space:nowrap}
+.cond-line .chip b{color:#243bb2}
+.cond-line .chip.n{background:#eef2ff;border-color:#c7d2fe;color:#243bb2;font-weight:700}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stat-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px}
+.stat-label{font-size:11px;color:#64748b}
+.stat-num{font-size:22px;font-weight:800;color:#243bb2}
+.stat-num.blue{color:#1d4ed8}.stat-num.amber{color:#92400e}.stat-num.red{color:#dc2626}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f8fafc;color:#64748b;font-weight:600;padding:8px;border-bottom:1px solid #e2e8f0;font-size:11px;white-space:nowrap;text-align:left}
+th[data-sort]{cursor:pointer;user-select:none}
+th.sorted-asc,th.sorted-desc{background:#eef2ff;color:#243bb2}
+th .sort-icon{font-size:9px;margin-left:3px;color:#cbd5e1}
+th.sorted-asc .sort-icon,th.sorted-desc .sort-icon{color:#243bb2}
+td{padding:6px 8px;border-bottom:1px solid #f1f5f9;vertical-align:middle;color:#1e293b;height:48px}
+.empty-msg{text-align:center;color:#94a3b8;padding:24px;font-size:13px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-press{background:#dbeafe;color:#1d4ed8}.badge-injection{background:#fef3c7;color:#92400e}
+.defect-tags{display:flex;gap:3px;flex-wrap:wrap}
+.defect-tag{background:#fef2f2;color:#dc2626;font-size:11px;padding:2px 6px;border-radius:4px;font-weight:600}
+.ok{color:#15803d;font-size:12px;font-weight:600}
+.chg{display:inline-block;background:#fef3c7;color:#92400e;border-radius:4px;padding:2px 6px;font-size:11px;line-height:1.5}
+.row-btn{height:36px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#334155;cursor:pointer;margin-right:4px}
+.row-btn.danger{color:#ef4444}
+.mo{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-start;justify-content:center;z-index:500;padding:12px;overflow-y:auto}
+.mo.show{display:flex}
+.mo-box{background:#fff;border-radius:16px;width:640px;max-width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:10px 0}
+.mo-box h3{font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mo-close{width:44px;height:44px;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer}
+.dl{display:grid;grid-template-columns:120px 1fr;gap:5px 12px;font-size:14px;margin-bottom:10px}
+.dl dt{color:#64748b;font-weight:600}.dl dd{color:#1e293b}
+.sec{font-size:12px;font-weight:700;color:#243bb2;margin:12px 0 6px;padding-top:8px;border-top:1px solid #f1f5f9}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#243bb2;color:#fff;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;transition:all .3s;z-index:9999}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}.toast.error{background:#ef4444}
+.hidden{display:none !important}
+@media(max-width:768px){.stats-row{grid-template-columns:1fr 1fr}.filter-bar{flex-direction:column;align-items:stretch}.filter-group input{width:100%}.page-head h1{width:100%}.head-right{margin-left:0}.period-btns{display:flex}.period-btn{flex:1}}
+</style>
 </head>
 <body>
-<p>공정검사 조회 페이지로 이동합니다...</p>
-<script>window.location.href='https://pillippekim.github.io/work-manager/inspection_round_viewer.html';</script>
+<header id="topnav" data-field></header>
+<div class="container">
+  <div class="page-head">
+    <h1>공정검사 조회</h1>
+    <span class="hint">공정 순회검사 기록 · 기간/설비/작성자/사번 검색 · 상세·수정·엑셀</span>
+    <div class="head-right"><span class="user-info" id="userInfo"></span><button type="button" class="btn-excel" onclick="downloadExcel()">엑셀</button><a class="btn-new" href="inspection_round.html">+ 새 검사</a></div>
+  </div>
+
+  <div class="card">
+    <div class="filter-bar">
+      <div class="filter-group"><label>시작일</label><input type="date" id="startDate"></div>
+      <div class="filter-group"><label>종료일</label><input type="date" id="endDate"></div>
+      <div class="filter-group"><label>기간</label><div class="period-btns">
+        <button type="button" class="period-btn active" data-p="today" onclick="setPeriod('today',this)">당일</button><button type="button" class="period-btn" onclick="setPeriod('yesterday',this)">전일</button><button type="button" class="period-btn" onclick="setPeriod('thisMonth',this)">당월</button><button type="button" class="period-btn" onclick="setPeriod('lastMonth',this)">전월</button><button type="button" class="period-btn" onclick="setPeriod('3month',this)">3개월</button>
+      </div></div>
+      <div class="filter-group"><label>설비</label><input type="text" id="filterEquip" placeholder="설비명" style="width:130px" onkeydown="if(event.key==='Enter')loadData()"></div>
+      <div class="filter-group"><label>작성자</label><input type="text" id="filterInsp" placeholder="작성자" style="width:110px" onkeydown="if(event.key==='Enter')loadData()"></div>
+      <div class="filter-group"><label>사번</label><input type="text" id="filterSabun" placeholder="예) 503110" style="width:120px" inputmode="numeric" onkeydown="if(event.key==='Enter')loadData()"></div>
+      <div class="filter-group"><label>&nbsp;</label><button type="button" class="btn-search" onclick="loadData()">조회</button></div>
+    </div>
+  </div>
+
+  <div class="cond-line" id="condLine"></div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-label">전체</div><div class="stat-num" id="statTotal">-</div></div>
+    <div class="stat-card"><div class="stat-label">Press</div><div class="stat-num blue" id="statPress">-</div></div>
+    <div class="stat-card"><div class="stat-label">Injection</div><div class="stat-num amber" id="statInj">-</div></div>
+    <div class="stat-card"><div class="stat-label">불량 건수</div><div class="stat-num red" id="statDefect">-</div></div>
+  </div>
+
+  <div class="card" style="padding:0 12px 4px">
+    <div class="table-wrap"><table id="dataTable">
+      <thead><tr>
+        <th data-sort="inspect_date" onclick="sortTable('inspect_date')">검사일 <span class="sort-icon" id="si_inspect_date">&#9660;</span></th>
+        <th data-sort="molding_worker" onclick="sortTable('molding_worker')">작업자 <span class="sort-icon" id="si_molding_worker">&#9650;&#9660;</span></th>
+        <th data-sort="equipment" onclick="sortTable('equipment')">설비 <span class="sort-icon" id="si_equipment">&#9650;&#9660;</span></th>
+        <th data-sort="equip_type" onclick="sortTable('equip_type')">타입 <span class="sort-icon" id="si_equip_type">&#9650;&#9660;</span></th>
+        <th data-sort="face" onclick="sortTable('face')">면 <span class="sort-icon" id="si_face">&#9650;&#9660;</span></th>
+        <th data-sort="sabun" onclick="sortTable('sabun')">사번 <span class="sort-icon" id="si_sabun">&#9650;&#9660;</span></th>
+        <th data-sort="material" onclick="sortTable('material')">재질 <span class="sort-icon" id="si_material">&#9650;&#9660;</span></th>
+        <th>외관불량</th><th>변동점</th>
+        <th data-sort="action_detail" onclick="sortTable('action_detail')">비고 <span class="sort-icon" id="si_action_detail">&#9650;&#9660;</span></th>
+        <th>관리</th>
+      </tr></thead>
+      <tbody id="tableBody"><tr><td colspan="11" class="empty-msg">불러오는 중…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<div class="mo" id="detailModal"><div class="mo-box"><h3><span>검사 상세</span><button type="button" class="mo-close" onclick="closeDetailModal()">&#10005;</button></h3><div id="detailContent"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 포털 inspection_round_viewer.html(work-manager)의 조회 규칙 그대로: inspection_rounds REST 조회(1,000행씩 이어받기), 작업자는 본인 작성분만, 정렬·통계·상세·엑셀 열 동일. 수정은 같은 현장 안의 inspection_round.html?edit= 로(포털로 안 넘어감). 삭제는 관리자 또는 작성자 본인만(포털과 같음). */
+var SU = 'https://vpaixxlhzkwtgcllimvn.supabase.co';
+var SK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZwYWl4eGxoemt3dGdjbGxpbXZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzNzk4NjMsImV4cCI6MjA5MTk1NTg2M30.V8Bj0cMbM0E2TFhklYYa7TM-vO6Fi70ctACA7uUf4Ig';
+function HR(){ return window.agHeaders ? window.agHeaders() : {'apikey':SK,'Authorization':'Bearer '+SK}; }
+var myInfo = null, allData = [], currentSort = { key: 'inspect_date', dir: 'desc' };
+function fmtLocal(d) { var dt=new Date(d); return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); }
+function showToast(msg,type) { var el=document.getElementById('toast'); el.textContent=msg; el.className='toast show'+(type==='error'?' error':''); clearTimeout(el._h); el._h=setTimeout(function(){el.classList.remove('show');},3000); }
+function escHtml(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+(async function init(){
+  myInfo = await checkPageAccess('inspection_round_viewer.html'); if (!myInfo) return;
+  document.getElementById('userInfo').textContent = myInfo.name + ' · ' + (myInfo.emp_code || '');
+  var now = new Date(); document.getElementById('startDate').value = fmtLocal(now); document.getElementById('endDate').value = fmtLocal(now);
+  loadData();
+})();
+
+function setPeriod(type, btn) {
+  var now = new Date(), s = '', e = fmtLocal(now);
+  if (type==='today') { s=fmtLocal(now); }
+  else if (type==='yesterday') { var yd=new Date(now); yd.setDate(yd.getDate()-1); s=fmtLocal(yd); e=fmtLocal(yd); }
+  else if (type==='thisMonth') { s=fmtLocal(new Date(now.getFullYear(),now.getMonth(),1)); }
+  else if (type==='lastMonth') { s=fmtLocal(new Date(now.getFullYear(),now.getMonth()-1,1)); e=fmtLocal(new Date(now.getFullYear(),now.getMonth(),0)); }
+  else if (type==='3month') { s=fmtLocal(new Date(now.getFullYear(),now.getMonth()-2,1)); }
+  document.getElementById('startDate').value=s; document.getElementById('endDate').value=e;
+  document.querySelectorAll('.period-btn').forEach(function(b){ b.classList.remove('active'); }); if (btn) btn.classList.add('active');
+  loadData();
+}
+
+async function loadData() {
+  var s = document.getElementById('startDate').value, e = document.getElementById('endDate').value;
+  var q = 'order=inspect_date.desc,equipment.asc,face.asc';
+  if (s) q += '&inspect_date=gte.'+s; if (e) q += '&inspect_date=lte.'+e;
+  var fEquip = document.getElementById('filterEquip').value.trim(), fInsp = document.getElementById('filterInsp').value.trim(), fSabun = document.getElementById('filterSabun').value.trim();
+  if (fEquip) q += '&equipment=ilike.*'+encodeURIComponent(fEquip)+'*';
+  if (fInsp) q += '&inspector=ilike.*'+encodeURIComponent(fInsp)+'*';
+  if (fSabun) q += '&sabun=ilike.*'+encodeURIComponent(fSabun)+'*';
+  if (myInfo && myInfo.user_type === 'worker') q += '&inspector=eq.'+encodeURIComponent(myInfo.name);
+  document.getElementById('tableBody').innerHTML = '<tr><td colspan="11" class="empty-msg">불러오는 중…</td></tr>';
+  try {
+    allData = [];
+    for (var off = 0; ; off += 1000) {   // PostgREST 1,000행 제한 → 이어받기
+      var hd = HR(); hd['Range-Unit'] = 'items'; hd['Range'] = off + '-' + (off + 999);
+      var r = await fetch(SU+'/rest/v1/inspection_rounds?'+q, { headers: hd });
+      if (!r.ok && r.status !== 206) throw new Error('HTTP ' + r.status);
+      var part = await r.json(); if (!Array.isArray(part)) throw new Error(part && part.message || 'bad response');
+      allData = allData.concat(part); if (part.length < 1000) break;
+    }
+    currentSort = { key: 'inspect_date', dir: 'desc' };
+    document.querySelectorAll('#dataTable th[data-sort]').forEach(function(th){ th.className=''; var ic=th.querySelector('.sort-icon'); if (ic) ic.innerHTML='&#9650;&#9660;'; });
+    renderTable(); renderStats();
+  } catch(err) {
+    document.getElementById('tableBody').innerHTML = '<tr><td colspan="11" class="empty-msg">데이터를 불러올 수 없어요 (' + escHtml(err.message) + ')</td></tr>';
+    renderCondLine(0);
+  }
+}
+
+function sortTable(key) {
+  if (currentSort.key === key) currentSort.dir = currentSort.dir === 'asc' ? 'desc' : 'asc'; else { currentSort.key = key; currentSort.dir = 'asc'; }
+  allData.sort(function(a, b) { var va=(a[key]||''), vb=(b[key]||''); if (typeof va==='string') va=va.toLowerCase(); if (typeof vb==='string') vb=vb.toLowerCase(); var r=0; if (va<vb) r=-1; else if (va>vb) r=1; return currentSort.dir==='desc' ? -r : r; });
+  document.querySelectorAll('#dataTable th[data-sort]').forEach(function(th){ var k=th.getAttribute('data-sort'), ic=th.querySelector('.sort-icon'); if (k===key) { th.className = currentSort.dir==='asc' ? 'sorted-asc' : 'sorted-desc'; if (ic) ic.innerHTML = currentSort.dir==='asc' ? '&#9650;' : '&#9660;'; } else { th.className=''; if (ic) ic.innerHTML='&#9650;&#9660;'; } });
+  renderTable();
+}
+
+function defectsOf(d) { var out=[]; if (d.visual_data) ['first','mid','last'].forEach(function(t){ (d.visual_data[t]||[]).forEach(function(x){ if (out.indexOf(x)===-1) out.push(x); }); }); return out; }
+function renderStats() {
+  var total = allData.length, press = 0, inj = 0, defectCount = 0;
+  allData.forEach(function(d){ if (d.equip_type==='press') press++; else inj++; var v=d.visual_data; if (v && ['first','mid','last'].some(function(t){ return v[t] && v[t].length>0; })) defectCount++; });
+  document.getElementById('statTotal').textContent = total; document.getElementById('statPress').textContent = press; document.getElementById('statInj').textContent = inj; document.getElementById('statDefect').textContent = defectCount;
+  renderCondLine(total);
+}
+function renderCondLine(total) {
+  var el = document.getElementById('condLine'); var s = document.getElementById('startDate').value, e = document.getElementById('endDate').value;
+  var chips = ['<span class="chip">기간 <b>' + (s || '처음') + ' ~ ' + (e || '오늘') + '</b></span>'];
+  var fE = document.getElementById('filterEquip').value.trim(), fI = document.getElementById('filterInsp').value.trim(), fS = document.getElementById('filterSabun').value.trim();
+  if (fE) chips.push('<span class="chip">설비 <b>' + escHtml(fE) + '</b></span>'); if (fI) chips.push('<span class="chip">작성자 <b>' + escHtml(fI) + '</b></span>'); if (fS) chips.push('<span class="chip">사번 <b>' + escHtml(fS) + '</b></span>');
+  if (myInfo && myInfo.user_type === 'worker') chips.push('<span class="chip">내 기록만</span>');
+  chips.push('<span class="chip n">' + Number(total).toLocaleString() + '건</span>');
+  el.innerHTML = chips.join('');
+}
+
+function renderTable() {
+  if (!allData.length) { document.getElementById('tableBody').innerHTML = '<tr><td colspan="11" class="empty-msg">이 조건의 검사 기록이 없어요</td></tr>'; return; }
+  var isAdmin = myInfo && (myInfo.user_type === 'super' || myInfo.user_type === 'admin'); var faceMap = {A:'가',B:'나',C:'다'};
+  document.getElementById('tableBody').innerHTML = allData.map(function(d){
+    var u = defectsOf(d); var defectHtml = d.visual_data ? (u.length ? '<div class="defect-tags">' + u.map(function(x){ return '<span class="defect-tag">'+escHtml(x)+'</span>'; }).join('') + '</div>' : '<span class="ok">양호</span>') : '';
+    var chg = (d.change_mold||[]).concat(d.change_equip||[]); var changeHtml = chg.length ? '<span class="chg">'+escHtml(chg.join(', '))+'</span>' : '<span style="color:#cbd5e1">-</span>';
+    var act = '<button type="button" class="row-btn" onclick="viewDetail('+d.id+')">상세</button>';
+    if (isAdmin || (myInfo && myInfo.name === d.inspector)) act += '<button type="button" class="row-btn" onclick="editRecord('+d.id+')">수정</button><button type="button" class="row-btn danger" onclick="deleteRecord('+d.id+')">삭제</button>';
+    return '<tr><td style="white-space:nowrap">'+escHtml(d.inspect_date)+'</td><td>'+escHtml(d.molding_worker||'-')+'</td><td><strong>'+escHtml(d.equipment||'-')+'</strong></td><td>'+(d.equip_type==='press'?'<span class="badge badge-press">Press</span>':'<span class="badge badge-injection">Injection</span>')+'</td><td>'+escHtml(faceMap[d.face]||d.face||'')+'</td><td>'+escHtml(d.sabun||'-')+'</td><td style="font-size:12px">'+escHtml(d.material||'-')+'</td><td>'+defectHtml+'</td><td style="max-width:160px">'+changeHtml+'</td><td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escHtml(d.action_detail||'-')+'</td><td style="white-space:nowrap">'+act+'</td></tr>';
+  }).join('');
+}
+
+function editRecord(id) { location.href = 'inspection_round.html?edit=' + id; }   // 같은 현장 안에서 수정
+async function deleteRecord(id) {
+  if (!confirm('이 검사 기록(해당 면)을 삭제할까요?')) return;
+  try {
+    var r = await fetch(SU+'/rest/v1/inspection_rounds?id=eq.'+id, { method:'DELETE', headers: Object.assign(HR(), { 'Prefer': 'return=representation' }) });
+    var body = []; try { body = await r.json(); } catch (e) {}
+    if (!r.ok || !Array.isArray(body) || !body.length) throw new Error(!r.ok ? 'HTTP ' + r.status : '삭제 권한이 없어요');   // 권한 때문에 0건인데 성공으로 보이는 함정 방지
+    showToast('삭제했어요'); loadData();
+  } catch(e) { showToast('삭제 실패: ' + e.message, 'error'); }
+}
+
+function viewDetail(id) {
+  var d = allData.filter(function(x){ return x.id === id; })[0]; if (!d) return;
+  var faceMap = {A:'가 면',B:'나 면',C:'다 면'}, tNames = {first:'초품',mid:'중품',last:'종품'};
+  var row = function(k, v){ return '<dt>'+k+'</dt><dd>'+v+'</dd>'; };
+  var h = '<dl class="dl">' + row('검사일', escHtml(d.inspect_date)) + row('작성자', escHtml(d.inspector||'-')) + row('성형작업자', escHtml(d.molding_worker||'-')) + row('설비', escHtml(d.equipment||'-')+' ('+escHtml(d.equip_type||'')+')') + row('면', escHtml(faceMap[d.face]||d.face||'')) + row('사번', escHtml(d.sabun||'-')) + row('재질', escHtml(d.material||'-')) + row('사상 방법', escHtml(d.trim_method||'-')) + row('금형온도(상판)', escHtml(d.mold_temp||'-')+' ℃') + row('금형온도(하판)', escHtml(d.mold_temp_lower||'-')+' ℃') + row('가류시간', escHtml(d.cure_time||'-')+' 초') + row('성형압', escHtml(d.mold_pressure||'-')+' ㎏f/㎠') + row('진공압', escHtml(d.vacuum_pressure||'-')+' Mpa') + '</dl>';
+  h += '<div class="sec">외관 검사</div><dl class="dl">';
+  if (d.visual_data) ['first','mid','last'].forEach(function(t){ var def = d.visual_data[t] || []; h += row(tNames[t], def.length ? escHtml(def.join(', ')) : '<span class="ok">양호</span>'); });
+  h += '</dl><div class="sec">변동점</div><dl class="dl">' + row('금형', (d.change_mold||[]).length ? escHtml(d.change_mold.join(', ')) : '없음') + row('설비/제품', (d.change_equip||[]).length ? escHtml(d.change_equip.join(', ')) : '없음') + '</dl>';
+  if (d.action_detail) h += '<div class="sec">원인 및 조치</div><div style="background:#f8fafc;padding:12px;border-radius:10px;font-size:13px;line-height:1.6;white-space:pre-wrap">'+escHtml(d.action_detail)+'</div>';
+  document.getElementById('detailContent').innerHTML = h; document.getElementById('detailModal').classList.add('show');
+}
+function closeDetailModal() { document.getElementById('detailModal').classList.remove('show'); }
+document.getElementById('detailModal').addEventListener('click', function(e){ if (e.target === this) closeDetailModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDetailModal(); });
+
+// 엑셀 — 포털과 같은 열
+function downloadExcel() {
+  if (!allData.length) { showToast('데이터가 없어요', 'error'); return; }
+  var headers = ['검사일','작성자','성형작업자','설비','타입','면','비가동','사번','Cavity','재질','사상방법','금형온도(상판)','금형온도(하판)','가류시간','성형압','진공압','외관불량'];
+  ['초','중','종'].forEach(function(t){ for (var i=1;i<=5;i++) headers.push('경도('+t+')X'+i); }); ['초','중','종'].forEach(function(t){ for (var i=1;i<=5;i++) headers.push('치수('+t+')X'+i); });
+  headers = headers.concat(['변동점(금형)','변동점(설비)','원인및조치']);
+  var faceMap = {A:'가',B:'나',C:'다'}; function toNum(v){ var n=parseFloat(v); return isNaN(n) ? '' : n; }
+  var rows = allData.map(function(d){
+    var defects = []; if (d.visual_data) ['first','mid','last'].forEach(function(t){ defects = defects.concat(d.visual_data[t]||[]); });
+    var hd = d.hardness_data || {}, dd = d.dimension_data || {}; var row = {};
+    row['검사일']=d.inspect_date; row['작성자']=d.inspector||''; row['성형작업자']=d.molding_worker||''; row['설비']=d.equipment||''; row['타입']=d.equip_type||''; row['면']=faceMap[d.face]||d.face; row['비가동']=d.is_inactive?'Y':''; row['사번']=d.sabun||''; row['Cavity']=d.cavity_count||''; row['재질']=d.material||''; row['사상방법']=d.trim_method||''; row['금형온도(상판)']=d.mold_temp||''; row['금형온도(하판)']=d.mold_temp_lower||''; row['가류시간']=d.cure_time||''; row['성형압']=d.mold_pressure||''; row['진공압']=d.vacuum_pressure||''; row['외관불량']=defects.length?defects.join(','):'양호';
+    [['초','first'],['중','mid'],['종','last']].forEach(function(p){ var a=hd[p[1]]||['','','','','']; for (var i=0;i<5;i++) row['경도('+p[0]+')X'+(i+1)]=toNum(a[i]); });
+    [['초','first'],['중','mid'],['종','last']].forEach(function(p){ var a=dd[p[1]]||['','','','','']; for (var i=0;i<5;i++) row['치수('+p[0]+')X'+(i+1)]=toNum(a[i]); });
+    row['변동점(금형)']=(d.change_mold||[]).join(','); row['변동점(설비)']=(d.change_equip||[]).join(','); row['원인및조치']=d.action_detail||'';
+    return row;
+  });
+  var ws = XLSX.utils.json_to_sheet(rows, { header: headers });
+  ws['!cols'] = headers.map(function(h){ return /X[1-5]$/.test(h) ? {wch:8} : (h==='검사일'||h==='설비') ? {wch:12} : h==='원인및조치' ? {wch:25} : {wch:10}; });
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '공정검사'); XLSX.writeFile(wb, '공정검사_'+fmtLocal(new Date()).replace(/-/g,'')+'.xlsx');
+}
+</script>
 </body>
 </html>

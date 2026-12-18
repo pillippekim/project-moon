@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>내 작업 기록 - HKHT 현장</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="vendor/supabase-2.119.0.js"></script>
+<script src="vendor/xlsx-0.18.5.full.min.js"></script>
+<script src="auth_guard.js"></script>
+<link rel="stylesheet" href="topnav.css?v=20261216b">
+<script src="menu.js?v=20261216c"></script>
+<script src="topnav.js?v=20261216b"></script>
+<script src="i18n.js"></script>
+<script src="feedback_widget.js?v=20261109" defer></script>
+<script>
+/* 2026-12-18 사장님: 작업자 기준 "내가 뭐 했지" 를 한 줄로 — 모든 공정 일지·설비점검·공정검사·전자결재를 사원코드로 모아 날짜별로. 읽기만(표·저장값 변경 없음). i18n.js 는 공통 파일 → 페이지 사전 I18N.mw */
+I18N.mw = {
+  title:    { ko: '내 작업 기록', id: 'Catatan kerja saya', en: 'My work log' },
+  sub:      { ko: '내가 제출한 모든 공정의 일지·점검·공정검사·전자결재를 날짜별 한 줄로', id: 'Semua laporan, pemeriksaan, inspeksi & pengajuan saya per tanggal', en: 'All my reports, checks, inspections & requests by date' },
+  today:    { ko: '오늘', id: 'Hari ini', en: 'Today' }, week: { ko: '이번 주', id: 'Minggu ini', en: 'This week' }, month: { ko: '이번 달', id: 'Bulan ini', en: 'This month' }, lastMonth: { ko: '지난 달', id: 'Bulan lalu', en: 'Last month' }, custom: { ko: '직접 선택', id: 'Pilih tanggal', en: 'Custom' },
+  all:      { ko: '전체', id: 'Semua', en: 'All' },
+  tReports: { ko: '제출한 일지', id: 'Laporan dikirim', en: 'Reports' }, tProd: { ko: '생산 합계', id: 'Total produksi', en: 'Production' }, tDefect: { ko: '불량 합계', id: 'Total cacat', en: 'Defects' }, tDays: { ko: '근무한 날', id: 'Hari kerja', en: 'Days worked' }, tCheck: { ko: '설비점검 · 공정검사', id: 'Pemeriksaan mesin · inspeksi', en: 'Machine checks · inspections' },
+  cnt:      { ko: '건', id: 'data', en: '' }, day: { ko: '일', id: 'hari', en: 'd' }, times: { ko: '회', id: 'kali', en: 'x' },
+  thTime:   { ko: '시각', id: 'Jam', en: 'Time' }, thProc: { ko: '공정', id: 'Proses', en: 'Process' }, thEq: { ko: '설비 · 사번', id: 'Mesin · kode produk', en: 'Machine · product' }, thWhat: { ko: '내용', id: 'Isi', en: 'Details' }, thProd: { ko: '생산', id: 'Produksi', en: 'Prod' }, thDef: { ko: '불량', id: 'Cacat', en: 'Defect' },
+  view:     { ko: '보기', id: 'Lihat', en: 'View' },
+  loading:  { ko: '불러오는 중…', id: 'Memuat…', en: 'Loading…' }, empty: { ko: '이 기간에 제출한 기록이 없어요', id: 'Tidak ada catatan pada periode ini', en: 'No records in this period' },
+  loadFail: { ko: '{t} 조회 실패: {m}', id: 'Gagal memuat {t}: {m}', en: 'Failed to load {t}: {m}' },
+  safety:   { ko: '설비점검', id: 'Periksa mesin', en: 'Machine check' }, round: { ko: '공정검사', id: 'Inspeksi', en: 'Inspection' }, req: { ko: '전자결재', id: 'Persetujuan', en: 'Approval' },
+  allOk:    { ko: '{n}항목 전부 정상 ○', id: 'Semua {n} item normal ○', en: 'All {n} items OK ○' }, notOk: { ko: '{n}항목 중 이상 {m}', id: '{m} dari {n} item bermasalah', en: '{m} of {n} items abnormal' },
+  face:     { ko: '면', id: 'Sisi', en: 'Face' }, good: { ko: '양호', id: 'Baik', en: 'OK' },
+  stWait: { ko: '대기', id: 'Menunggu', en: 'Pending' }, stOk: { ko: '승인', id: 'Disetujui', en: 'Approved' }, stNo: { ko: '반려', id: 'Ditolak', en: 'Rejected' }, stCancel: { ko: '취소', id: 'Dibatalkan', en: 'Cancelled' },
+  inspect:  { ko: '검사 {a} / 합격 {b}', id: 'Periksa {a} / lolos {b}', en: 'Inspected {a} / passed {b}' }, pack: { ko: '포장 {a} EA', id: 'Kemas {a} EA', en: 'Packed {a} EA' },
+  excel:    { ko: '엑셀', id: 'Excel', en: 'Excel' }, noData: { ko: '내보낼 기록이 없어요', id: 'Tidak ada data', en: 'Nothing to export' },
+  todayTag: { ko: '오늘', id: 'hari ini', en: 'today' }, days: { ko: '일,월,화,수,목,금,토', id: 'Min,Sen,Sel,Rab,Kam,Jum,Sab', en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat' }
+};
+function tm(k, v) { var s = t('mw', k); if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Noto Sans KR', -apple-system, sans-serif; background: #f4f6fb; color: #1e293b; min-height: 100vh; font-size: 14px; }
+  @font-face{font-family:'ONE Mobile Title';src:url('ONE_MOBILE_TITLE.TTF') format('truetype');font-weight:normal;font-style:normal;}
+  .container { max-width: 1400px; margin: 0 auto; padding: 10px 16px 24px; }
+  .page-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 40px; margin-bottom: 10px; }
+  .page-head h1 { font-size: 22px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
+  .hint { font-size: 12px; color: #64748b; }
+  .head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn-ghost { height: 36px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; text-decoration: none; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; }
+  .seg button { height: 44px; padding: 0 14px; border: none; border-left: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; white-space: nowrap; }
+  .seg button:first-child { border-left: 0; } .seg button.on { background: #243bb2; color: #fff; }
+  .dates { display: none; align-items: center; gap: 6px; } .dates.on { display: inline-flex; }
+  .dates input { height: 44px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: 14px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; display: inline-flex; align-items: center; font: inherit; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; }
+  .chip.on { background: #eef2ff; border-color: #c7d2fe; color: #243bb2; }
+  .chip .n { margin-left: 6px; font-size: 11px; background: #f1f5f9; border-radius: 10px; padding: 0 6px; color: #64748b; } .chip.on .n { background: #c7d2fe; color: #243bb2; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 10px; }
+  .tile { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; }
+  .tile .k { font-size: 11px; color: #64748b; } .tile .v { font-size: 22px; font-weight: 800; color: #243bb2; white-space: nowrap; } .tile .v small { font-size: 11px; color: #94a3b8; font-weight: 600; margin-left: 2px; } .tile .v.red { color: #ef4444; } .tile .v.green { color: #15803d; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
+  td { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; height: 48px; vertical-align: middle; }
+  tr.day td { background: #f8fafc; height: 36px; font-size: 12px; font-weight: 700; color: #475569; }
+  tr.day td b { color: #1e293b; margin-right: 10px; } tr.day td span { color: #94a3b8; font-weight: 500; margin-left: 10px; }
+  .pk { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .pk.molding { background: #eef2ff; color: #243bb2; } .pk.inspection { background: #dcfce7; color: #15803d; } .pk.packaging { background: #fef3c7; color: #92400e; } .pk.sasang { background: #fce7f3; color: #be185d; } .pk.assembly { background: #e0f2fe; color: #0369a1; } .pk.shot { background: #f1f5f9; color: #475569; } .pk.postcure { background: #ffedd5; color: #c2410c; } .pk.coating { background: #ecfccb; color: #4d7c0f; } .pk.safety { background: #f1f5f9; color: #475569; } .pk.round { background: #e0e7ff; color: #4338ca; } .pk.req { background: #ede9fe; color: #6d28d9; }
+  .num { font-weight: 800; color: #243bb2; font-size: 15px; white-space: nowrap; } .num.red { color: #ef4444; }
+  .r { text-align: right; }
+  .go { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font: inherit; font-size: 12px; font-weight: 700; color: #334155; display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+  .empty { text-align: center; color: #94a3b8; font-size: 13px; padding: 28px; }
+  .faint { color: #94a3b8; }
+  .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-140px); background: #243bb2; color: #fff; padding: 14px 28px; border-radius: 10px; font-weight: 600; z-index: 9999; transition: transform .3s; }
+  .toast.show { transform: translateX(-50%) translateY(0); } .toast.error { background: #ef4444; }
+  .hidden { display: none !important; }
+  @media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 768px) { .page-head h1 { width: 100%; } .head-right { margin-left: 0; } .tiles { grid-template-columns: 1fr 1fr; } .seg { display: flex; width: 100%; } .seg button { flex: 1; padding: 0 6px; } th.c-eq, td.c-eq, th.c-time, td.c-time { display: none; } }
+</style>
+</head>
+<body>
+<header id="topnav" data-field></header>
+<div class="container">
+  <div class="page-head">
+    <h1 data-i18n="mw.title">내 작업 기록</h1>
+    <span class="hint" data-i18n="mw.sub">내가 제출한 모든 공정의 일지·점검·공정검사·전자결재를 날짜별 한 줄로</span>
+    <div class="head-right"><span class="hint" id="userInfo"></span><div id="langSelector"></div><button type="button" class="btn-ghost" onclick="downloadExcel()" data-i18n="mw.excel">엑셀</button></div>
+  </div>
+  <div class="card"><div class="bar">
+    <div class="seg" id="periodSeg">
+      <button type="button" data-p="today" onclick="setPeriod('today')" data-i18n="mw.today">오늘</button><button type="button" class="on" data-p="week" onclick="setPeriod('week')" data-i18n="mw.week">이번 주</button><button type="button" data-p="month" onclick="setPeriod('month')" data-i18n="mw.month">이번 달</button><button type="button" data-p="lastMonth" onclick="setPeriod('lastMonth')" data-i18n="mw.lastMonth">지난 달</button><button type="button" data-p="custom" onclick="setPeriod('custom')" data-i18n="mw.custom">직접 선택</button>
+    </div>
+    <div class="dates" id="dates"><input type="date" id="dFrom" onchange="loadAll()"><span class="faint">~</span><input type="date" id="dTo" onchange="loadAll()"></div>
+    <div class="chips" id="chips"></div>
+  </div></div>
+  <div class="tiles">
+    <div class="tile"><div class="k" data-i18n="mw.tReports">제출한 일지</div><div class="v" id="tReports">-</div></div>
+    <div class="tile"><div class="k" data-i18n="mw.tProd">생산 합계</div><div class="v" id="tProd">-</div></div>
+    <div class="tile"><div class="k" data-i18n="mw.tDefect">불량 합계</div><div class="v red" id="tDefect">-</div></div>
+    <div class="tile"><div class="k" data-i18n="mw.tDays">근무한 날</div><div class="v" id="tDays">-</div></div>
+    <div class="tile"><div class="k" data-i18n="mw.tCheck">설비점검 · 공정검사</div><div class="v green" id="tCheck">-</div></div>
+  </div>
+  <div class="card"><div class="tbl-wrap"><table>
+    <thead><tr><th class="c-time" data-i18n="mw.thTime">시각</th><th data-i18n="mw.thProc">공정</th><th class="c-eq" data-i18n="mw.thEq">설비 · 사번</th><th data-i18n="mw.thWhat">내용</th><th class="r" data-i18n="mw.thProd">생산</th><th class="r" data-i18n="mw.thDef">불량</th><th></th></tr></thead>
+    <tbody id="tb"><tr><td colspan="7" class="empty" data-i18n="mw.loading">불러오는 중…</td></tr></tbody>
+  </table></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var me = null, db = null, period = 'week', procFilter = 'all', items = [], loadSeq = 0;
+// 공정 일지 표 — 사원코드(created_by_emp_code)·work_date 로 모음. 각 표의 열은 그 공정 페이지가 저장하는 그대로(읽기만)
+var SRC = [
+  { key: 'molding',    label: '성형',   table: 'molding_reports',    page: 'molding.html',    prod: 'production_qty', def: 'defect_qty', eq: 'equipment_no', what: function (r) { return (r.work_type ? r.work_type + ' · ' : '') + (r.product_name || '') + (r.cavity ? ' · C/V ' + r.cavity + ' × ' + (r.shot_count || 0) + ' shot' : '') + (r.batch_no ? ' · ' + r.batch_no : ''); } },
+  { key: 'inspection', label: '검사',   table: 'inspection_reports', page: 'inspection.html', prod: 'inspect_qty',    def: 'fail_qty',   eq: null, sabun: 'worker_id', what: function (r) { return (Array.isArray(r.lot_nos) && r.lot_nos.length ? 'LOT ' + r.lot_nos.join(', ') + ' · ' : '') + tm('inspect', { a: n(r.inspect_qty), b: n(r.pass_qty) }) + (r.defect_type ? ' · ' + r.defect_type : ''); } },
+  { key: 'packaging',  label: '포장',   table: 'packaging_reports',  page: 'packaging.html',  prod: 'quantity',       def: null,         eq: null, sabun: 'worker_id', what: function (r) { return (Array.isArray(r.lot_nos) && r.lot_nos.length ? 'LOT ' + r.lot_nos.join(', ') + ' · ' : '') + tm('pack', { a: n(r.quantity) }); } },
+  { key: 'sasang',     label: '사상',   table: 'sasang_reports',     page: 'sasang.html',     prod: 'production_qty', def: 'defect_qty', eq: 'equipment_no', what: function (r) { return (r.work_method ? r.work_method + ' · ' : '') + (r.product_name || '') + (r.lot_no ? ' · LOT ' + r.lot_no : ''); } },
+  { key: 'assembly',   label: '조립',   table: 'assembly_reports',   page: 'assembly.html',   prod: 'production_qty', def: 'defect_qty', eq: 'equipment_no', what: function (r) { return (r.work_method ? r.work_method + ' · ' : '') + (r.product_name || '') + (r.lot_no ? ' · LOT ' + r.lot_no : ''); } },
+  { key: 'shot',       label: '쇼트',   table: 'shot_reports',       page: 'shot.html',       prod: 'work_qty',       def: null,         eq: 'equipment', sabun: 'worker_id', what: function (r) { return (r.shot_type || '') + (r.lot_no ? ' · LOT ' + r.lot_no : '') + (r.duration_min ? ' · ' + r.duration_min + 'min' : ''); } },
+  { key: 'postcure',   label: '2차가류', table: 'postcure_reports',  page: 'postcure.html',   prod: 'input_qty',      def: null,         eq: null, sabun: 'worker_id', what: function (r) { return (r.material_name || '') + (r.lot_no ? ' · LOT ' + r.lot_no : '') + (r.temperature ? ' · ' + r.temperature + '℃ ' + (r.duration_min || '') + 'min' : ''); } },
+  { key: 'coating',    label: '도포',   table: 'coating_reports',    page: 'coating.html',    prod: 'total_qty',      def: 'defect_qty', eq: null, sabun: 'worker_id', what: function (r) { return (r.work_type || '') + (r.lot_no ? ' · LOT ' + r.lot_no : '') + (r.line_count ? ' · ' + r.line_count + '×' + (r.qty_per_line || 0) : ''); } }
+];
+var SAFETY = ['molding', 'assembly', 'sasang', 'shot', 'postcure', 'coating'];
+function n(v) { return Number(v) || 0; }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]; }); }
+function pad(x) { return (x < 10 ? '0' : '') + x; } function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function hm(iso) { if (!iso) return ''; var d = new Date(iso); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function dayLabel(s) { var p = s.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return (+p[1]) + '/' + (+p[2]) + ' (' + tm('days').split(',')[d.getDay()] + ')'; }
+function cntU(x) { var u = tm('cnt'); return x + (getCurrentLang() === 'ko' ? u : (u ? ' ' + u : '')); }
+function showToast(msg, type) { var el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast show' + (type === 'error' ? ' error' : ''); clearTimeout(el._h); el._h = setTimeout(function () { el.classList.remove('show'); }, 3500); }
+
+(async function init() {
+  me = await checkPageAccess('my_work.html'); if (!me) return;
+  db = agClient();
+  applyI18N(); createLangSelector('langSelector');
+  document.getElementById('userInfo').textContent = me.name + ' · ' + (me.emp_code || '');
+  var q = new URLSearchParams(location.search).get('p'); if (q && document.querySelector('#periodSeg [data-p="' + q + '"]')) period = q;
+  setPeriod(period);
+})();
+
+function range() {
+  var t = today(), from, to = t;
+  if (period === 'today') from = t;
+  else if (period === 'week') { from = new Date(t); from.setDate(t.getDate() - t.getDay()); }   // 일요일 시작 (사장님 12/18)
+  else if (period === 'month') from = new Date(t.getFullYear(), t.getMonth(), 1);
+  else if (period === 'lastMonth') { from = new Date(t.getFullYear(), t.getMonth() - 1, 1); to = new Date(t.getFullYear(), t.getMonth(), 0); }
+  else { from = document.getElementById('dFrom').value ? new Date(document.getElementById('dFrom').value) : t; to = document.getElementById('dTo').value ? new Date(document.getElementById('dTo').value) : t; }
+  return { from: ymd(from), to: ymd(to) };
+}
+function setPeriod(p) {
+  period = p;
+  document.querySelectorAll('#periodSeg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-p') === p); });
+  var custom = p === 'custom'; document.getElementById('dates').classList.toggle('on', custom);
+  if (custom) { var r = range(); if (!document.getElementById('dFrom').value) document.getElementById('dFrom').value = r.from; if (!document.getElementById('dTo').value) document.getElementById('dTo').value = r.to; }
+  loadAll();
+}
+
+async function loadAll() {
+  var seq = ++loadSeq, r = range(), emp = me.emp_code;
+  document.getElementById('tb').innerHTML = '<tr><td colspan="7" class="empty">' + tm('loading') + '</td></tr>';
+  var jobs = [];
+  SRC.forEach(function (s) { jobs.push(db.from(s.table).select('*').eq('created_by_emp_code', emp).gte('work_date', r.from).lte('work_date', r.to).is('deleted_at', null).order('created_at', { ascending: false }).limit(1000).then(function (x) { return { s: s, kind: 'report', res: x }; })); });
+  SAFETY.forEach(function (k) { jobs.push(db.from(k + '_safety_check').select('*').eq('checked_by_emp_code', emp).gte('check_date', r.from).lte('check_date', r.to).order('checked_at', { ascending: false }).limit(500).then(function (x) { return { s: { key: 'safety', label: tm('safety'), proc: k }, kind: 'safety', res: x }; })); });
+  jobs.push(db.from('inspection_rounds').select('id,inspect_date,equipment,equip_type,face,sabun,visual_data,created_at,inspector').eq('inspector', me.name).gte('inspect_date', r.from).lte('inspect_date', r.to).order('created_at', { ascending: false }).limit(1000).then(function (x) { return { s: { key: 'round', label: tm('round') }, kind: 'round', res: x }; }));
+  jobs.push(db.from('requests').select('id,no,kind,status,title,created_at,current_step,total_steps').eq('emp_code', emp).gte('created_at', r.from + 'T00:00:00').lte('created_at', r.to + 'T23:59:59').order('created_at', { ascending: false }).limit(300).then(function (x) { return { s: { key: 'req', label: tm('req') }, kind: 'req', res: x }; }));
+  var out = await Promise.all(jobs); if (seq !== loadSeq) return;
+  items = [];
+  out.forEach(function (o) {
+    if (o.res.error) { console.warn(o.s.label, o.res.error.message); if (o.kind === 'report' || o.kind === 'round') showToast(tm('loadFail', { t: o.s.label, m: o.res.error.message }), 'error'); return; }
+    (o.res.data || []).forEach(function (row) {
+      if (o.kind === 'report') items.push({ key: o.s.key, label: o.s.label, page: o.s.page, id: row.id, date: row.work_date, at: row.created_at, eq: (o.s.eq ? row[o.s.eq] : '') || '', sabun: row[o.s.sabun || 'sabun'] || '', what: o.s.what(row), prod: o.s.prod ? n(row[o.s.prod]) : null, def: o.s.def ? n(row[o.s.def]) : null, isReport: true });
+      else if (o.kind === 'safety') { var cd = row.check_data || {}; var keys = Object.keys(cd).filter(function (k) { return typeof cd[k] === 'string' && k !== 'remarks'; }); var bad = keys.filter(function (k) { return cd[k] && cd[k] !== '○'; }).length; items.push({ key: 'safety', label: tm('safety'), page: o.s.proc + '.html', id: row.id, date: row.check_date, at: row.checked_at || row.created_at, eq: row.equipment_no || row.equipment || '', sabun: '', what: (bad ? tm('notOk', { n: keys.length, m: bad }) : tm('allOk', { n: keys.length })) + (row.overall_remarks ? ' · ' + row.overall_remarks : ''), prod: null, def: null, safety: true }); }
+      else if (o.kind === 'round') { var fm = { A: '가', B: '나', C: '다' }; var v = row.visual_data || {}; var defs = []; ['first','mid','last'].forEach(function (x) { (v[x] || []).forEach(function (d) { if (defs.indexOf(d) === -1) defs.push(d); }); }); items.push({ key: 'round', label: tm('round'), page: 'inspection_round_viewer.html', id: row.id, date: row.inspect_date, at: row.created_at, eq: row.equipment || '', sabun: row.sabun || '', what: (row.equip_type === 'press' ? 'Press' : 'Injection') + ' · ' + (fm[row.face] || row.face || '') + tm('face') + ' · ' + (defs.length ? defs.join(', ') : tm('good')), prod: null, def: null, round: true }); }
+      else { var st = { '대기': 'stWait', '승인': 'stOk', '반려': 'stNo', '취소': 'stCancel' }[row.status]; items.push({ key: 'req', label: tm('req'), page: 'my_requests.html', id: row.id, date: String(row.created_at).slice(0, 10), at: row.created_at, eq: '', sabun: '', what: (row.no ? row.no + ' · ' : '') + (row.title || '') + ' — ' + (st ? tm(st) : row.status) + (row.status === '대기' ? ' ' + (row.current_step - 1) + '/' + row.total_steps : ''), prod: null, def: null, req: true }); }
+    });
+  });
+  items.sort(function (a, b) { return (b.date + 'T' + (b.at || '')).localeCompare(a.date + 'T' + (a.at || '')); });
+  renderChips(); renderTiles(); renderTable();
+}
+
+function visible() { return items.filter(function (i) { return procFilter === 'all' || i.key === procFilter; }); }
+function renderChips() {
+  var counts = {}; items.forEach(function (i) { counts[i.key] = (counts[i.key] || 0) + 1; });
+  var keys = SRC.map(function (s) { return [s.key, s.label]; }).concat([['safety', tm('safety')], ['round', tm('round')], ['req', tm('req')]]);
+  var h = '<button type="button" class="chip' + (procFilter === 'all' ? ' on' : '') + '" onclick="setProc(\'all\')">' + tm('all') + '<span class="n">' + items.length + '</span></button>';
+  keys.forEach(function (k) { if (!counts[k[0]]) return; h += '<button type="button" class="chip' + (procFilter === k[0] ? ' on' : '') + '" onclick="setProc(\'' + k[0] + '\')">' + esc(k[1]) + '<span class="n">' + counts[k[0]] + '</span></button>'; });
+  document.getElementById('chips').innerHTML = h;
+}
+function setProc(k) { procFilter = k; renderChips(); renderTiles(); renderTable(); }
+function renderTiles() {
+  var v = visible(), reps = v.filter(function (i) { return i.isReport; }); var prod = 0, def = 0, days = {};
+  reps.forEach(function (i) { prod += i.prod || 0; def += i.def || 0; }); v.forEach(function (i) { days[i.date] = 1; });
+  var dk = Object.keys(days).sort();
+  document.getElementById('tReports').innerHTML = esc(cntU(reps.length));
+  document.getElementById('tProd').innerHTML = prod.toLocaleString() + '<small>EA</small>';
+  document.getElementById('tDefect').innerHTML = def.toLocaleString() + '<small>EA' + (prod ? ' · ' + (Math.round(def / prod * 1000) / 10) + '%' : '') + '</small>';
+  document.getElementById('tDays').innerHTML = dk.length + '<small>' + tm('day') + (dk.length ? ' · ' + dk[0].slice(5).replace('-', '/') + '~' + dk[dk.length - 1].slice(5).replace('-', '/') : '') + '</small>';
+  document.getElementById('tCheck').innerHTML = v.filter(function (i) { return i.safety; }).length + '<small>' + tm('times') + ' · ' + cntU(v.filter(function (i) { return i.round; }).length) + '</small>';
+}
+function renderTable() {
+  var v = visible(), tb = document.getElementById('tb');
+  if (!v.length) { tb.innerHTML = '<tr><td colspan="7" class="empty">' + tm('empty') + '</td></tr>'; return; }
+  var h = '', cur = null, td = ymd(today());
+  var byDay = {}; v.forEach(function (i) { (byDay[i.date] = byDay[i.date] || []).push(i); });
+  Object.keys(byDay).sort().reverse().forEach(function (d) {
+    var list = byDay[d], c = {}, p = 0, df = 0; list.forEach(function (i) { c[i.label] = (c[i.label] || 0) + 1; p += i.prod || 0; df += i.def || 0; });
+    h += '<tr class="day"><td colspan="7"><b>' + dayLabel(d) + (d === td ? ' ' + tm('todayTag') : '') + '</b>' + Object.keys(c).map(function (k) { return esc(k) + ' ' + c[k]; }).join(' · ') + '<span>' + tm('thProd') + ' ' + p.toLocaleString() + ' · ' + tm('thDef') + ' ' + df.toLocaleString() + '</span></td></tr>';
+    list.forEach(function (i) {
+      var href = i.page;   // 일지 페이지(오늘 내 제출 내역) · 공정검사 조회 · 전자결재
+      h += '<tr><td class="c-time">' + hm(i.at) + '</td><td><span class="pk ' + i.key + '">' + esc(i.label) + '</span></td><td class="c-eq">' + esc(i.eq || '—') + (i.sabun ? ' · ' + esc(i.sabun) : '') + '</td><td>' + esc(i.what) + '</td><td class="r">' + (i.prod != null ? '<span class="num">' + i.prod.toLocaleString() + '</span>' : '') + '</td><td class="r">' + (i.def != null ? '<span class="num' + (i.def ? ' red' : '') + '">' + (i.def ? i.def.toLocaleString() : '-') + '</span>' : '') + '</td><td><a class="go" href="' + esc(href) + '">' + tm('view') + '</a></td></tr>';
+    });
+  });
+  tb.innerHTML = h;
+}
+function downloadExcel() {
+  var v = visible(); if (!v.length) { showToast(tm('noData'), 'error'); return; }
+  var rows = v.map(function (i) { var o = {}; o[tm('thTime')] = i.date + ' ' + hm(i.at); o[tm('thProc')] = i.label; o[tm('thEq')] = (i.eq || '') + (i.sabun ? ' · ' + i.sabun : ''); o[tm('thWhat')] = i.what; o[tm('thProd')] = i.prod == null ? '' : i.prod; o[tm('thDef')] = i.def == null ? '' : i.def; return o; });
+  var ws = XLSX.utils.json_to_sheet(rows); ws['!cols'] = [{ wch: 16 }, { wch: 10 }, { wch: 22 }, { wch: 50 }, { wch: 8 }, { wch: 8 }];
+  var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, tm('title')); var r = range(); XLSX.writeFile(wb, tm('title') + '_' + r.from.replace(/-/g, '') + '-' + r.to.replace(/-/g, '') + '.xlsx');
+}
+</script>
+</body>
+</html>
