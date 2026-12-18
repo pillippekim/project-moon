@@ -295,9 +295,6 @@ function tq(key, vars) { var s = t('rq', key); if (vars) Object.keys(vars).forEa
   .loading { text-align: center; color: #94a3b8; padding: 60px 0; }
   @media (max-width: 900px) { .rq-top { grid-template-columns: 1fr; } .rq-btns { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 768px) { .page-head h1 { width: 100%; } .head-right { margin-left: 0; } .rq-nums { grid-template-columns: 1fr 1fr 1fr; gap: 6px; } .row2 { grid-template-columns: 1fr; } .mo-box { padding: 14px; } table.list .th-date, table.list .td-date, table.list .th-flow, table.list .td-flow { display: none; } }
-  #topnav .tn-tabs a.tn-tab.on, #topnav .tn-tabs a.tn-tab.mine.on { color: #fff !important; }
-  body.tn-field.tn-compact .tn-tabs { gap: 0; } body.tn-field.tn-compact .tn-tab { padding: 0 7px; font-size: 14px; min-width: 0; } body.tn-field.tn-compact .tn-tabsep { margin: 0 2px; }
-  body.tn-field.tn-tabs-wrap .tn-bar { flex-wrap: wrap; height: auto; } body.tn-field.tn-tabs-wrap #topnav { height: auto; } body.tn-field.tn-tabs-wrap .tn-tabs { order: 9; flex: 1 0 100%; height: auto; min-height: 48px; flex-wrap: wrap; padding-bottom: 4px; } body.tn-field.tn-tabs-wrap .tn-more > .tn-dd { left: 0; right: auto; }
 </style>
 </head>
 <body>
@@ -819,10 +816,6 @@ document.addEventListener('keydown', function (e) {
   } else if (document.getElementById('dmo').classList.contains('show')) { if (e.key === 'Escape') { e.preventDefault(); closeDetail(); } }
 });
 
-/* 상단바 공정 탭 넘침 보정 (다른 현장 페이지와 같은 것) */
-(function () { var busy = false; function fit() { if (busy) return; busy = true; try { var b = document.body, nav = document.getElementById('topnav'), tabs = nav && nav.querySelector('.tn-tabs'); if (!tabs || !tabs.lastElementChild) return; b.classList.remove('tn-compact', 'tn-tabs-wrap'); var over = function () { var r = tabs.getBoundingClientRect(), l = tabs.lastElementChild.getBoundingClientRect(); return l.right - r.left > tabs.clientWidth + 1; }; if (over()) { b.classList.add('tn-compact'); if (over()) b.classList.add('tn-tabs-wrap'); } } finally { busy = false; } }
-  var raf = null, q = function () { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { raf = null; fit(); }); };
-  window.addEventListener('resize', q); var nav = document.getElementById('topnav'); if (nav && window.MutationObserver) new MutationObserver(q).observe(nav, { childList: true, subtree: true }); window.addEventListener('load', q); q(); })();
 </script>
 </body>
 </html>

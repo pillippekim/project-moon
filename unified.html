@@ -334,16 +334,6 @@
   /* 스캐너 팝업(기존 인라인 스타일 유지) 모드 버튼 */
   .uni-scan-mode-btn { height: 40px !important; border-radius: 10px !important; border: 1px solid #cbd5e1 !important; font: inherit !important; font-size: 12px !important; font-weight: 600 !important; }
   .uni-scan-mode-btn.active { border-color: #243bb2 !important; background: #eef2ff !important; color: #243bb2 !important; }
-  /* 2026-12-17 사장님: 상단바 선택 공정 탭 글자가 안 보임 — topnav.css 의 '#topnav a{color:inherit}' 가 '.tn-tab.on{color:#fff}' 보다 우선해 생기는 문제. 공통 파일은 포털 세션 몫이라 페이지에서 임시 보강 */
-  #topnav .tn-tabs a.tn-tab.on, #topnav .tn-tabs a.tn-tab.mine.on { color: #fff !important; }
-  /* 2026-12-17 사장님: 태블릿(1280)에서 나의 공정이 많으면 공정 탭이 오른쪽 묶음과 겹침 — 페이지에서 넘침을 재어 압축(tn-compact) → 그래도 넘치면 아래 줄(tn-tabs-wrap). topnav.css 는 포털 세션 몫(공통 파일 요청) */
-  body.tn-field.tn-compact .tn-tabs { gap: 0; }
-  body.tn-field.tn-compact .tn-tab { padding: 0 7px; font-size: 14px; min-width: 0; }
-  body.tn-field.tn-compact .tn-tabsep { margin: 0 2px; }
-  body.tn-field.tn-tabs-wrap .tn-bar { flex-wrap: wrap; height: auto; }
-  body.tn-field.tn-tabs-wrap #topnav { height: auto; }
-  body.tn-field.tn-tabs-wrap .tn-tabs { order: 9; flex: 1 0 100%; height: auto; min-height: 48px; flex-wrap: wrap; padding-bottom: 4px; }
-  body.tn-field.tn-tabs-wrap .tn-more > .tn-dd { left: 0; right: auto; }
   /* 2026-12-17 사장님: 태블릿(1366 이하)에서 글자·칸이 커 보인다 — 터치 최소 44px 은 지키고 한 단계 촘촘하게 */
   @media (max-width: 1366px) {
     .container { padding: 8px 12px 0; }
@@ -1642,27 +1632,5 @@ async function closeScanner() {
     </div>
   </div>
 </div>
-<script>
-/* 2026-12-17 사장님: 상단바 공정 탭 넘침 보정 — 탭 줄이 오른쪽 묶음보다 넓으면 body.tn-compact, 그래도 넘치면 body.tn-tabs-wrap (화면 크기 바뀌면 다시 잼) */
-(function () {
-  var busy = false;
-  function fit() {
-    if (busy) return; busy = true;
-    try {
-      var b = document.body, nav = document.getElementById('topnav'), tabs = nav && nav.querySelector('.tn-tabs');
-      if (!tabs || !tabs.lastElementChild) return;
-      b.classList.remove('tn-compact', 'tn-tabs-wrap');
-      var over = function () { var r = tabs.getBoundingClientRect(), l = tabs.lastElementChild.getBoundingClientRect(); return l.right - r.left > tabs.clientWidth + 1; };
-      if (over()) { b.classList.add('tn-compact'); if (over()) b.classList.add('tn-tabs-wrap'); }
-    } finally { busy = false; }
-  }
-  var raf = null, q = function () { if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(function () { raf = null; fit(); }); };
-  window.addEventListener('resize', q);
-  var nav = document.getElementById('topnav');
-  if (nav && window.MutationObserver) new MutationObserver(q).observe(nav, { childList: true, subtree: true });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(q);
-  window.addEventListener('load', q); q();
-})();
-</script>
 </body>
 </html>
