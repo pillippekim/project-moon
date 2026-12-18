@@ -72,10 +72,10 @@ const I18N = {
     checkItem:    { ko: '점검항목', id: 'Item periksa', en: 'Check item' },
     verdict:      { ko: '판정', id: 'Hasil', en: 'Result' },
     inProgress:   { ko: '점검 진행 중', id: 'Sedang periksa', en: 'In progress' },
-    completed:    { ko: '✓ 점검 완료', id: '✓ Selesai', en: '✓ Completed' },
-    completeBtn:  { ko: '점검 완료 ✓', id: 'Selesai ✓', en: 'Complete ✓' },
-    allNormal:    { ko: '✓ 모든 항목 정상(○)으로 자동 설정됨', id: '✓ Semua item otomatis normal (○)', en: '✓ All items auto-set to normal (○)' },
-    lockedMsg:    { ko: '🔒 설비 점검 완료 후 입력 가능', id: '🔒 Isi setelah pemeriksaan selesai', en: '🔒 Complete check first' },
+    completed:    { ko: '점검 완료', id: 'Selesai', en: 'Completed' },
+    completeBtn:  { ko: '점검 완료', id: 'Selesai', en: 'Complete' },
+    allNormal:    { ko: '모든 항목 정상(○)으로 자동 설정됨', id: 'Semua item otomatis normal (○)', en: 'All items auto-set to normal (○)' },
+    lockedMsg:    { ko: '설비 점검 완료 후 입력 가능', id: 'Isi setelah pemeriksaan selesai', en: 'Complete check first' },
     unusableWarn: { ko: '사용불가(×) 항목이 있습니다! 관리자에게 보고하셨나요?', id: 'Ada item tidak layak (×)! Sudah lapor ke admin?', en: 'Unusable (×) items found! Did you report to admin?' },
     remarksPlaceholder: { ko: '설비점검 시 발견한 전체 특이사항을 입력하세요', id: 'Masukkan catatan pemeriksaan', en: 'Enter inspection remarks' },
 
@@ -88,10 +88,10 @@ const I18N = {
 
   // ── 성형 전용 ──
   molding: {
-    title:        { ko: '🏭 성형 작업일지', id: '🏭 Laporan Kerja Molding', en: '🏭 Molding Work Report' },
+    title:        { ko: '성형 작업일지', id: 'Laporan Kerja Molding', en: 'Molding Work Report' },
     equipSelect:  { ko: '설비 선택', id: 'Pilih mesin', en: 'Select machine' },
     dormant:      { ko: '휴면설비', id: 'Mesin nonaktif', en: 'Dormant' },
-    selected:     { ko: '✓ 선택됨', id: '✓ Terpilih', en: '✓ Selected' },
+    selected:     { ko: '선택됨', id: 'Terpilih', en: 'Selected' },
     
     // 성형 조건
     conditionTitle: { ko: '성형 조건', id: 'Kondisi Molding', en: 'Molding Conditions' },
