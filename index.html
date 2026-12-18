@@ -97,7 +97,10 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 .erp-kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 14px 0; }
 .erp-kpi > div { background: #f8fafc; border-radius: 10px; padding: 4px 10px; }
 .erp-kpi .k { font-size: 11px; color: #64748b; font-weight: 600; }
-.erp-kpi .v { font-size: 18px; font-weight: 800; color: #94a3b8; margin-top: 2px; }
+.erp-kpi .v { font-size: 18px; font-weight: 800; color: #243bb2; margin-top: 2px; }
+.erp-kpi .v.na { color: #94a3b8; }
+.erp-kpi .s { font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.erp-badge.on { background: #fff7ed; color: #b45309; border: 1px solid #fdba74; }
 .erp-links, .q-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 14px 10px; }
 .erp-links a, .q-links a { min-height: 52px; border: 1px solid #e2e8f0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 14px; font-weight: 700; color: #334155; text-decoration: none; background: #fff; text-align: center; padding: 4px 6px; }
 .erp-links a small, .q-links a small { font-size: 11px; color: #94a3b8; font-weight: 400; }
@@ -202,14 +205,14 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
   </div><!-- /home-left -->
 
   <div class="home-right">
-    <!-- 내 업무 (셀프서비스) — 기준 문서 확정 전까지 틀만 (SELFSERVICE.md, B-8) -->
+    <!-- 전자결재 (셀프서비스, 12/18 사장님 이름 확정) — 포털 my_requests 와 같은 표를 읽기만 -->
     <div class="card" id="myWorkCard">
-      <div class="card-head"><h2>내 업무</h2><span class="hint">휴가 · 지출 · 구매 · 증명서</span><span class="spacer"></span><span class="erp-badge">준비 중</span></div>
-      <div class="erp-kpi"><div><div class="k">잔여 연차</div><div class="v">—</div></div><div><div class="k">이번 달 사용</div><div class="v">—</div></div><div><div class="k">다음 휴무</div><div class="v">—</div></div></div>
+      <div class="card-head"><h2>전자결재</h2><span class="hint">휴가 · 지출 · 구매 · 증명서</span><span class="spacer"></span><span class="erp-badge" id="mwBadge">-</span></div>
+      <div class="erp-kpi"><div><div class="k">잔여 연차</div><div class="v" id="mwRemain">—</div><div class="s" id="mwRemainS"></div></div><div><div class="k">이번 달 사용</div><div class="v" id="mwMonth">—</div></div><div><div class="k">다음 휴무</div><div class="v" id="mwNext">—</div><div class="s" id="mwNextS"></div></div></div>
       <div class="erp-links">
-        <a class="pri soon" href="#" onclick="return false">연차·휴가 신청<small>준비 중 — 반차 · 연차 · 경조</small></a>
-        <a class="soon" href="#" onclick="return false">내 신청 현황<small>준비 중</small></a>
-        <a class="soon" href="#" onclick="return false">지출결의 · 구매신청<small>준비 중 — 영수증 사진 · 품목</small></a>
+        <a class="pri" href="my_requests.html?new=leave">연차·휴가 신청<small>연차 · 반차 · 경조 · 병가</small></a>
+        <a href="my_requests.html">결재 진행 보기<small id="mwStatus">불러오는 중…</small></a>
+        <a href="my_requests.html?new=expense">지출결의 · 구매신청<small>영수증 사진 · 품목</small></a>
         <a class="soon" href="#" onclick="return false">증명서 · 급여명세<small>준비 중</small></a>
       </div>
     </div>
@@ -346,6 +349,41 @@ async function init() {
   document.getElementById('chipToday').textContent = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0') + ' (' + DAYS[td.getDay()] + ')';
   loadTodayList();   // 2026-12-16 2차: 오늘 내 일지 목록
   renderQuickLinks();   // 2026-12-17 시안 E: 조회 카드 권한
+  loadMyWork();   // 2026-12-17 셀프서비스: 내 업무 칸 실데이터 (requests · leave_balances, 포털 my_requests 와 같은 계산)
+}
+
+// ── 내 업무: 잔여 연차 · 이번 달 사용 · 다음 휴무 · 대기 N (읽기만) ──
+async function loadMyWork() {
+  var y = new Date().getFullYear(); var d = new Date(); var t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var ymd = function (x) { return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  var parse = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+  var set = function (id, v, na) { var el = document.getElementById(id); if (!el) return; el.textContent = v; el.classList.toggle('na', !!na); };
+  try {
+    var rs = await Promise.all([
+      db.from('leave_balances').select('*').eq('emp_code', userInfo.emp_code).eq('year', y).maybeSingle(),
+      db.from('requests').select('id,kind,status,title').eq('emp_code', userInfo.emp_code).order('id', { ascending: false }).limit(200),
+      db.from('holidays').select('date,name').gte('date', ymd(t)).order('date').limit(5)
+    ]);
+    var bal = rs[0].data || null, reqs = rs[1].data || [], hol = rs[2].data || [];
+    if (bal) { set('mwRemain', (Number(bal.granted) + Number(bal.carried) + Number(bal.adjusted) - Number(bal.used)) + '일'); document.getElementById('mwRemainS').textContent = bal.year + '년 부여 ' + bal.granted + ' · 사용 ' + bal.used; }
+    else { set('mwRemain', '장부 없음', true); document.getElementById('mwRemainS').textContent = ''; }
+    var wait = reqs.filter(function (q) { return q.status === '대기'; }).length;
+    var badge = document.getElementById('mwBadge'); badge.textContent = wait ? '대기 ' + wait : '대기 없음'; badge.classList.toggle('on', wait > 0);
+    document.getElementById('mwStatus').textContent = reqs.length ? ('대기 ' + wait + ' · 승인 ' + reqs.filter(function (q) { return q.status === '승인'; }).length + ' · 반려 ' + reqs.filter(function (q) { return q.status === '반려'; }).length) : '아직 신청 없음';
+    var leaveIds = reqs.filter(function (q) { return q.kind === 'leave' && q.status === '승인'; }).map(function (q) { return q.id; });
+    var used = 0, best = null, ym = ymd(t).slice(0, 7);
+    if (leaveIds.length) {
+      var lr = await db.from('leave_requests').select('*').in('request_id', leaveIds);
+      (lr.data || []).forEach(function (l) {
+        if (leaveIds.indexOf(l.request_id) === -1) return;
+        if (String(l.start_date).slice(0, 7) === ym && ['연차','반차오전','반차오후'].indexOf(l.leave_type) !== -1) used += Number(l.days);
+        var e = parse(l.end_date), s = parse(l.start_date); if (e && e >= t) { var when = s >= t ? s : t; if (!best || when < best.d) best = { d: when, what: l.leave_type }; }
+      });
+    }
+    set('mwMonth', used + '일');
+    hol.forEach(function (h) { var hd = parse(h.date); if (hd && (!best || hd < best.d)) best = { d: hd, what: (h.name || '공휴일') }; });
+    if (best) { set('mwNext', (best.d.getMonth() + 1) + '/' + best.d.getDate()); document.getElementById('mwNextS').textContent = best.what; } else { set('mwNext', '없음', true); }
+  } catch (e) { console.warn('내 업무', e); set('mwRemain', '—', true); set('mwMonth', '—', true); set('mwNext', '—', true); document.getElementById('mwStatus').textContent = '불러오지 못했어요'; }
 }
 
 function renderQuickLinks() {
