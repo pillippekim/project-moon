@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HKHT - 작업일보 시스템</title>
+<title data-i18n-title="home.siteTitle">HKHT - 작업일보 시스템</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="vendor/supabase-2.119.0.js"></script>
 <link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
@@ -13,7 +13,7 @@
 <script src="feedback_widget.js?v=20261109" defer></script><!-- 2026-11-04 개선 요청 위젯 -->
 <script src="i18n.js"></script>
 <script>
-/* 2026-12-18 사장님: 현장 전 페이지 다국어(영어 먼저) — 홈. i18n.js 는 공통 파일 → 페이지 사전 I18N.home (용어: hkht-ops/I18N_GLOSSARY.md). 관리자 전용 칸(오늘 생산 현황·관리)은 한국어 유지 */
+/* 2026-12-18 사장님: 현장 전 페이지 다국어(영어 먼저) — 홈. i18n.js 는 공통 파일 → 페이지 사전 I18N.home (용어: hkht-ops/I18N_GLOSSARY.md). 관리자 전용 칸(오늘 생산 현황·관리)도 12/21 사장님 지시로 번역 */
 I18N.home = {
   hello:      { ko: '안녕하세요, {n}님!', id: 'Halo, {n}!', en: 'Hello, {n}!' },
   today:      { ko: '오늘', id: 'Hari ini', en: 'Today' },
@@ -29,7 +29,21 @@ I18N.home = {
   thProc:     { ko: '공정', id: 'Proses', en: 'Process' }, thCount: { ko: '오늘 제출', id: 'Dikirim', en: 'Submitted' }, thLast: { ko: '마지막 제출', id: 'Terakhir', en: 'Last' },
   loading:    { ko: '불러오는 중...', id: 'Memuat...', en: 'Loading...' },
   noProc:     { ko: '표시할 공정이 없어요', id: 'Tidak ada proses', en: 'No processes to show' },
-  cnt:        { ko: '건', id: ' ', en: ' ' },   // 빈 글자는 i18n.js 가 한국어로 떨어뜨려서 공백 한 칸 workers: { ko: '작업자 {n}명', id: '{n} pekerja', en: '{n} workers' },
+  cnt:        { ko: '건', id: ' ', en: ' ' },   // 빈 글자는 i18n.js 가 한국어로 떨어뜨려서 공백 한 칸
+  workers:    { ko: '작업자 {n}명', id: '{n} pekerja', en: '{n} workers' },   // 12/21 사장님 발견: 주석 뒤에 묻혀 '· workers' 로 나오던 것
+  // 12/21 사장님: 관리자 칸도 번역 (오늘 일지 현황 · 오늘 생산 현황 · 관리)
+  helloA:     { ko: '{p} {n}님 환영합니다.', id: 'Selamat datang, {p} {n}.', en: 'Welcome, {p} {n}.' }, ceo: { ko: '대표이사', id: 'Direktur', en: 'CEO' }, master: { ko: '마스터', id: 'Master', en: 'Master' },
+  chipAll:    { ko: '오늘 전체 제출', id: 'Semua dikirim hari ini', en: 'Submitted today (all)' },
+  siteTitle:  { ko: '작업일보 시스템', id: 'Sistem laporan kerja', en: 'Work reports' },
+  prodTitle:  { ko: '오늘 생산 현황', id: 'Produksi hari ini', en: "Today's production" }, prodHint: { ko: '전 공정 합계', id: 'Total semua proses', en: 'All processes total' },
+  sTotal:     { ko: '오늘 전체 작업일지', id: 'Semua laporan hari ini', en: 'Reports today' }, sPack: { ko: '오늘 포장수량', id: 'Dikemas hari ini', en: 'Packed today' }, sInsp: { ko: '오늘 검사수량', id: 'Diperiksa hari ini', en: 'Inspected today' }, sPass: { ko: '오늘 합격수량', id: 'Lulus hari ini', en: 'Passed today' },
+  sCmb:       { ko: '혼련 사용량', id: 'Pemakaian CMB', en: 'Mixing used' }, sCut: { ko: '재단 박스', id: 'Boks potong', en: 'Cutting boxes' }, sMold: { ko: '성형 생산', id: 'Produksi molding', en: 'Molding output' }, sWorkers: { ko: '오늘 작업자', id: 'Pekerja hari ini', en: 'Workers today' },
+  uBox:       { ko: '개', id: ' ', en: ' ' }, uPpl: { ko: '명', id: ' ', en: ' ' },
+  mgmt:       { ko: '관리', id: 'Kelola', en: 'Manage' }, mgmtHint: { ko: '작성·관리 화면 (조회는 위 칸)', id: 'Layar input & kelola (lihat: kotak di atas)', en: 'Entry & admin screens (lookups above)' },
+  gDaily:     { ko: '일상', id: 'Harian', en: 'Daily' }, gQuality: { ko: '품질', id: 'Mutu', en: 'Quality' }, gData: { ko: '데이터', id: 'Data', en: 'Data' }, gDoc: { ko: '문서', id: 'Dokumen', en: 'Documents' }, gMaster: { ko: '기준정보', id: 'Data induk', en: 'Master data' }, gSystem: { ko: '시스템', id: 'Sistem', en: 'System' },
+  lUnified:   { ko: '통합 작업일지', id: 'Laporan gabungan', en: 'Combined report' }, lRound: { ko: '공정검사 작성', id: 'Isi CHECK SHEET', en: 'Patrol check sheet' }, lData: { ko: '데이터 추출(포털)', id: 'Ekspor data (portal)', en: 'Data export (portal)' },
+  lDocs:      { ko: '문서 관리', id: 'Kelola dokumen', en: 'Document management' }, lMaster: { ko: '기준정보 관리', id: 'Kelola data induk', en: 'Master data management' }, lUsers: { ko: '사용자 관리', id: 'Kelola pengguna', en: 'User management' }, lAudit: { ko: '변경 이력', id: 'Riwayat perubahan', en: 'Change log' },
+  mesNote:    { ko: "혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)", id: "Laporan CMB & potong terhubung MES, tidak diisi manual — lihat 'Data MES' di portal", en: "Mixing (CMB) and cutting reports come from MES, not manual entry — see 'MES data' in the portal (cmb.html · cutting.html still exist)" },
   enter:      { ko: '입력', id: 'Isi', en: 'Open' }, write: { ko: '작성', id: 'Isi', en: 'Open' }, mes: { ko: 'MES 연동', id: 'Via MES', en: 'Via MES' },
   unified:    { ko: '통합 일지', id: 'Laporan gabungan', en: 'Combined report' }, unifiedTag: { ko: '사상·조립·검사·포장', id: 'Finishing·Rakit·Periksa·Kemas', en: 'Finishing·Assembly·Inspection·Packaging' },
   pInspRound: { ko: '공정검사', id: 'Inspeksi proses', en: 'Process inspection' },
@@ -224,19 +238,19 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
   <!-- 관리자: 오늘 통계 (작은 타일) + 바로가기 -->
   <div id="adminView" class="hidden">
     <div class="card">
-      <div class="card-head"><h2>오늘 생산 현황</h2><span class="hint">전 공정 합계</span></div>
+      <div class="card-head"><h2 data-i18n="home.prodTitle">오늘 생산 현황</h2><span class="hint" data-i18n="home.prodHint">전 공정 합계</span></div>
       <div class="card-body">
         <div class="stats-row" id="statsRow">
-          <div class="stat-card"><div class="stat-label">오늘 전체 작업일지</div><div class="stat-num blue" id="todayCount">- <span class="stat-unit">건</span></div></div>
-          <div class="stat-card"><div class="stat-label">오늘 포장수량</div><div class="stat-num green" id="todayQty">- <span class="stat-unit">EA</span></div></div>
-          <div class="stat-card"><div class="stat-label">오늘 검사수량</div><div class="stat-num" id="todayInspect">- <span class="stat-unit">EA</span></div></div>
-          <div class="stat-card"><div class="stat-label">오늘 합격수량</div><div class="stat-num green" id="todayPass">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sTotal">오늘 전체 작업일지</div><div class="stat-num blue" id="todayCount">- <span class="stat-unit" data-i18n="home.cnt">건</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sPack">오늘 포장수량</div><div class="stat-num green" id="todayQty">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sInsp">오늘 검사수량</div><div class="stat-num" id="todayInspect">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sPass">오늘 합격수량</div><div class="stat-num green" id="todayPass">- <span class="stat-unit">EA</span></div></div>
         </div>
         <div class="stats-row" id="statsRow2" style="margin-bottom:0">
-          <div class="stat-card"><div class="stat-label">혼련 사용량</div><div class="stat-num blue" id="todayCmb">- <span class="stat-unit">Kg</span></div></div>
-          <div class="stat-card"><div class="stat-label">재단 박스</div><div class="stat-num orange" id="todayCutting">- <span class="stat-unit">개</span></div></div>
-          <div class="stat-card"><div class="stat-label">성형 생산</div><div class="stat-num" style="color:#7c3aed" id="todayMolding">- <span class="stat-unit">EA</span></div></div>
-          <div class="stat-card"><div class="stat-label">오늘 작업자</div><div class="stat-num" id="todayWorkers">- <span class="stat-unit">명</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sCmb">혼련 사용량</div><div class="stat-num blue" id="todayCmb">- <span class="stat-unit">Kg</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sCut">재단 박스</div><div class="stat-num orange" id="todayCutting">- <span class="stat-unit" data-i18n="home.uBox">개</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sMold">성형 생산</div><div class="stat-num" style="color:#7c3aed" id="todayMolding">- <span class="stat-unit">EA</span></div></div>
+          <div class="stat-card"><div class="stat-label" data-i18n="home.sWorkers">오늘 작업자</div><div class="stat-num" id="todayWorkers">- <span class="stat-unit" data-i18n="home.uPpl">명</span></div></div>
         </div>
       </div>
     </div>
@@ -267,30 +281,30 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
       </div>
     </div>
     <div class="card hidden" id="shortcutCard"><!-- 2026-12-17 사장님 B안: 관리자 바로가기 → 오른쪽 열 '관리' (조회와 겹치는 4개는 뺌) -->
-      <div class="card-head"><h2>관리</h2><span class="hint">작성·관리 화면 (조회는 위 칸)</span></div>
+      <div class="card-head"><h2 data-i18n="home.mgmt">관리</h2><span class="hint" data-i18n="home.mgmtHint">작성·관리 화면 (조회는 위 칸)</span></div>
       <div class="card-body">
         <div class="link-groups">
-          <div class="link-group" id="dailyMenu"><span class="g">일상</span>
-            <a href="unified.html">통합 작업일지</a>
+          <div class="link-group" id="dailyMenu"><span class="g" data-i18n="home.gDaily">일상</span>
+            <a href="unified.html" data-i18n="home.lUnified">통합 작업일지</a>
           </div>
-          <div class="link-group" id="qualityMenu"><span class="g">품질</span>
-            <a href="inspection_round.html">공정검사 작성</a>
+          <div class="link-group" id="qualityMenu"><span class="g" data-i18n="home.gQuality">품질</span>
+            <a href="inspection_round.html" data-i18n="home.lRound">공정검사 작성</a>
           </div>
-          <div class="link-group hidden" id="dataMenu"><span class="g">데이터</span>
-            <a href="https://pillippekim.github.io/work-manager/data_viewer.html">데이터 추출(포털)</a>
+          <div class="link-group hidden" id="dataMenu"><span class="g" data-i18n="home.gData">데이터</span>
+            <a href="https://pillippekim.github.io/work-manager/data_viewer.html" data-i18n="home.lData">데이터 추출(포털)</a>
           </div>
-          <div class="link-group hidden" id="docMgmtMenu"><span class="g">문서</span>
-            <a href="https://pillippekim.github.io/work-manager/docs_manager.html">문서 관리</a>
+          <div class="link-group hidden" id="docMgmtMenu"><span class="g" data-i18n="home.gDoc">문서</span>
+            <a href="https://pillippekim.github.io/work-manager/docs_manager.html" data-i18n="home.lDocs">문서 관리</a>
           </div>
-          <div class="link-group hidden" id="masterMenu"><span class="g">기준정보</span>
-            <a href="https://pillippekim.github.io/work-manager/master_data.html">기준정보 관리</a>
+          <div class="link-group hidden" id="masterMenu"><span class="g" data-i18n="home.gMaster">기준정보</span>
+            <a href="https://pillippekim.github.io/work-manager/master_data.html" data-i18n="home.lMaster">기준정보 관리</a>
           </div>
-          <div class="link-group hidden" id="systemMenu"><span class="g">시스템</span>
-            <a href="https://pillippekim.github.io/work-manager/users.html">사용자 관리</a>
-            <a href="audit.html">변경 이력</a>
+          <div class="link-group hidden" id="systemMenu"><span class="g" data-i18n="home.gSystem">시스템</span>
+            <a href="https://pillippekim.github.io/work-manager/users.html" data-i18n="home.lUsers">사용자 관리</a>
+            <a href="audit.html" data-i18n="home.lAudit">변경 이력</a>
           </div>
         </div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.5">혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:10px;line-height:1.5" data-i18n="home.mesNote">혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)</div>
       </div>
     </div>
   </div><!-- /home-right -->
@@ -438,7 +452,7 @@ function renderQuickLinks() {
 function renderHeader() {
   let roleText = '';
   if (userInfo.user_type === 'super') {
-    roleText = userInfo.position || '슈퍼관리자';
+    roleText = userInfo.position || th('master');   // 12/18 사장님: '슈퍼관리자' → '마스터'
   } else if (userInfo.user_type === 'admin') {
     roleText = userInfo.department + (userInfo.position ? ' · ' + userInfo.position : '');
   } else {
@@ -519,7 +533,7 @@ async function loadTodayList() {
   let total = 0;
   tbody.innerHTML = rows.map(function (r, i) {
     if (r.count != null) total += r.count;
-    const last = r.last ? new Date(r.last).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '-';
+    const last = r.last ? (getCurrentLang() === 'ko' ? new Date(r.last).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : new Date(r.last).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false })) : '-';   // 영어는 24시(용어집 4절)
     const cnt = r.count == null ? '<span class="cnt zero na">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">' + th('cnt') + '</span></span>' : '<span class="cnt zero">0<span class="u">' + th('cnt') + '</span></span>');
     const w = (!isWorker && r.workers) ? ' <span style="font-size:12px;color:#64748b">· ' + th('workers', { n: r.workers }) + '</span>' : '';
     const disabled = (r.p === '혼련(CMB)' || r.p === '재단');
@@ -537,12 +551,12 @@ async function renderAdminView() {
   document.getElementById('shortcutCard').classList.remove('hidden');   // 2026-12-17 B안: 오른쪽 '관리' 카드
 
   // 환영 메시지 (2026-12-16 2차: 머리 한 줄)
-  let title = `안녕하세요, ${userInfo.name}님!`;
-  if (userInfo.user_type === 'super') title = `${userInfo.position || '대표이사'} ${userInfo.name}님 환영합니다.`;
+  let title = th('hello', { n: userInfo.name });
+  if (userInfo.user_type === 'super') title = th('helloA', { p: userInfo.position || th('ceo'), n: userInfo.name });
   document.getElementById('welcomeTitle').textContent = title;
-  document.getElementById('todayTitle').textContent = '오늘 일지 현황';
-  document.getElementById('chipCountLabel').textContent = '오늘 전체 제출';
-  document.getElementById('welcomeMsg').textContent = '전 공정 제출 건수 · 마지막 제출 시각 · 작업자 수 — 공정 이동은 위 탭';
+  document.getElementById('todayTitle').textContent = th('todayTitleA');   // 12/21 사장님: 사전 키가 있는데 안 쓰고 있었음
+  document.getElementById('chipCountLabel').textContent = th('chipAll');
+  document.getElementById('welcomeMsg').textContent = th('todayHintA');
 
   // 권한 결정
   const isSuper = userInfo.user_type === 'super';
@@ -724,14 +738,14 @@ async function loadStats() {
   const totalCount = pkgCount + insCount + cmbCount + cutCount + moldCount + coatCount + pcCount + shotCount + asmCount;
 
   // 화면 업데이트
-  document.getElementById('todayCount').innerHTML = totalCount + ' <span class="stat-unit">건</span>';
+  document.getElementById('todayCount').innerHTML = totalCount + ' <span class="stat-unit">' + th('cnt') + '</span>';
   document.getElementById('todayQty').innerHTML = totalQty.toLocaleString() + ' <span class="stat-unit">EA</span>';
   document.getElementById('todayInspect').innerHTML = totalInspect.toLocaleString() + ' <span class="stat-unit">EA</span>';
   document.getElementById('todayPass').innerHTML = totalPass.toLocaleString() + ' <span class="stat-unit">EA</span>';
   document.getElementById('todayCmb').innerHTML = totalCmb.toFixed(1) + ' <span class="stat-unit">Kg</span>';
-  document.getElementById('todayCutting').innerHTML = totalCutBox.toLocaleString() + ' <span class="stat-unit">개</span>';
+  document.getElementById('todayCutting').innerHTML = totalCutBox.toLocaleString() + ' <span class="stat-unit">' + th('uBox') + '</span>';
   document.getElementById('todayMolding').innerHTML = totalMoldQty.toLocaleString() + ' <span class="stat-unit">EA</span>';
-  document.getElementById('todayWorkers').innerHTML = allWorkers.size + ' <span class="stat-unit">명</span>';
+  document.getElementById('todayWorkers').innerHTML = allWorkers.size + ' <span class="stat-unit">' + th('uPpl') + '</span>';
 
   const { data: docs } = await db.from('documents').select('id').eq('is_current', true);
   var _td = document.getElementById('totalDocs'); if (_td) _td.innerHTML = (docs ? docs.length : 0) + ' <span class="stat-unit">건</span>';   // 2026-12-16 요소가 없어 콘솔 오류 나던 것 수정
