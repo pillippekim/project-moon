@@ -11,6 +11,55 @@
 <script src="menu.js?v=20261216c"></script>
 <script src="topnav.js?v=20261216b"></script>
 <script src="feedback_widget.js?v=20261109" defer></script><!-- 2026-11-04 개선 요청 위젯 -->
+<script src="i18n.js"></script>
+<script>
+/* 2026-12-18 사장님: 현장 전 페이지 다국어(영어 먼저) — 홈. i18n.js 는 공통 파일 → 페이지 사전 I18N.home (용어: hkht-ops/I18N_GLOSSARY.md). 관리자 전용 칸(오늘 생산 현황·관리)은 한국어 유지 */
+I18N.home = {
+  hello:      { ko: '안녕하세요, {n}님!', id: 'Halo, {n}!', en: 'Hello, {n}!' },
+  today:      { ko: '오늘', id: 'Hari ini', en: 'Today' },
+  mySubmit:   { ko: '오늘 내 제출', id: 'Dikirim hari ini', en: 'Submitted today' },
+  allSubmit:  { ko: '오늘 전체 제출', id: 'Semua hari ini', en: 'All submitted today' },
+  workerOf:   { ko: '{p} 작업자', id: 'Pekerja {p}', en: '{p} worker' },
+  todayTitle: { ko: '오늘 내 일지', id: 'Laporan saya hari ini', en: 'My reports today' },
+  todayTitleA:{ ko: '오늘 일지 현황', id: 'Laporan hari ini', en: 'Reports today' },
+  todayHint:  { ko: '오늘도 {p} 공정 작업 잘 부탁드려요 · 공정 이동은 위 탭', id: 'Semangat kerja di proses {p} · pindah proses lewat tab atas', en: 'Have a good day on {p} · switch process with the tabs above' },
+  todayHintA: { ko: '전 공정 제출 건수 · 마지막 제출 시각 · 작업자 수 — 공정 이동은 위 탭', id: 'Semua proses: jumlah · terakhir · pekerja', en: 'All processes: count · last submitted · workers' },
+  viewAll:    { ko: '전체 보기 →', id: 'Lihat semua →', en: 'View all →' },
+  refresh:    { ko: '새로고침', id: 'Segarkan', en: 'Refresh' },
+  thProc:     { ko: '공정', id: 'Proses', en: 'Process' }, thCount: { ko: '오늘 제출', id: 'Dikirim', en: 'Submitted' }, thLast: { ko: '마지막 제출', id: 'Terakhir', en: 'Last' },
+  loading:    { ko: '불러오는 중...', id: 'Memuat...', en: 'Loading...' },
+  noProc:     { ko: '표시할 공정이 없어요', id: 'Tidak ada proses', en: 'No processes to show' },
+  cnt:        { ko: '건', id: ' ', en: ' ' },   // 빈 글자는 i18n.js 가 한국어로 떨어뜨려서 공백 한 칸 workers: { ko: '작업자 {n}명', id: '{n} pekerja', en: '{n} workers' },
+  enter:      { ko: '입력', id: 'Isi', en: 'Open' }, write: { ko: '작성', id: 'Isi', en: 'Open' }, mes: { ko: 'MES 연동', id: 'Via MES', en: 'Via MES' },
+  unified:    { ko: '통합 일지', id: 'Laporan gabungan', en: 'Combined report' }, unifiedTag: { ko: '사상·조립·검사·포장', id: 'Finishing·Rakit·Periksa·Kemas', en: 'Finishing·Assembly·Inspection·Packaging' },
+  pInspRound: { ko: '공정검사', id: 'Inspeksi proses', en: 'Process inspection' },
+  // 공정 이름 (저장값은 한국어 그대로, 화면만)
+  p성형: { ko: '성형', id: 'Molding', en: 'Molding' }, p검사: { ko: '검사', id: 'Inspeksi', en: 'Inspection' }, p포장: { ko: '포장', id: 'Pengemasan', en: 'Packaging' }, p사상: { ko: '사상', id: 'Finishing', en: 'Finishing' }, p조립: { ko: '조립', id: 'Perakitan', en: 'Assembly' }, p쇼트: { ko: '쇼트', id: 'Shot blasting', en: 'Shot blasting' }, p2차가류: { ko: '2차가류', id: 'Post-cure', en: 'Post-cure' }, p도포: { ko: '도포', id: 'Coating', en: 'Coating' }, 'p혼련(CMB)': { ko: '혼련(CMB)', id: 'Mixing (CMB)', en: 'Mixing (CMB)' }, p재단: { ko: '재단', id: 'Pemotongan', en: 'Cutting' }, p공정순회: { ko: '공정순회', id: 'Inspeksi proses', en: 'Process inspection' },
+  // 전자결재 카드
+  approvals:  { ko: '전자결재', id: 'Persetujuan', en: 'Approvals' }, approvalsHint: { ko: '휴가 · 지출 · 구매 · 증명서', id: 'Cuti · pengeluaran · pembelian · surat', en: 'Leave · expense · purchase · certificate' },
+  remain:     { ko: '잔여 연차', id: 'Sisa cuti', en: 'Leave left' }, month: { ko: '이번 달 사용', id: 'Dipakai bulan ini', en: 'Used this month' }, next: { ko: '다음 휴무', id: 'Libur berikutnya', en: 'Next day off' },
+  noLedger:   { ko: '장부 없음', id: 'Belum ada', en: 'No ledger' }, ledgerLine: { ko: '{y}년 부여 {g} · 사용 {u}', id: '{y}: jatah {g} · dipakai {u}', en: '{y}: granted {g} · used {u}' }, none: { ko: '없음', id: 'Tidak ada', en: 'None' }, dayU: { ko: '일', id: ' hari', en: ' d' }, holiday: { ko: '공휴일', id: 'Hari libur', en: 'Holiday' },
+  waitN:      { ko: '대기 {n}', id: 'Menunggu {n}', en: '{n} pending' }, waitNone: { ko: '대기 없음', id: 'Tidak ada', en: 'None pending' },
+  statusLine: { ko: '대기 {w} · 승인 {a} · 반려 {r}', id: 'Menunggu {w} · Disetujui {a} · Ditolak {r}', en: 'Pending {w} · Approved {a} · Rejected {r}' }, noReq: { ko: '아직 신청 없음', id: 'Belum ada pengajuan', en: 'No requests yet' }, loadFail: { ko: '불러오지 못했어요', id: 'Gagal memuat', en: 'Could not load' },
+  btnLeave:   { ko: '연차·휴가 신청', id: 'Ajukan cuti', en: 'Request leave' }, btnLeaveS: { ko: '연차 · 반차 · 경조 · 병가', id: 'Tahunan · setengah hari · keluarga · sakit', en: 'Annual · half-day · family · sick' },
+  btnStatus:  { ko: '결재 진행 보기', id: 'Lihat persetujuan', en: 'Approval status' },
+  btnExp:     { ko: '지출결의 · 구매신청', id: 'Pengeluaran · pembelian', en: 'Expense · purchase' }, btnExpS: { ko: '영수증 사진 · 품목', id: 'Foto struk · barang', en: 'Receipt photo · items' },
+  btnCert:    { ko: '증명서 · 급여명세', id: 'Surat · slip gaji', en: 'Certificate · payslip' }, soon: { ko: '준비 중', id: 'Segera', en: 'Coming soon' },
+  // 조회 카드
+  view:       { ko: '조회', id: 'Lihat', en: 'View' }, viewHint: { ko: '보기 전용', id: 'Hanya lihat', en: 'Read-only' },
+  vDocs:      { ko: '문서 조회', id: 'Dokumen', en: 'Documents' }, vSafety: { ko: '설비점검 조회', id: 'Catatan periksa mesin', en: 'Machine check records' }, vData: { ko: '데이터 조회', id: 'Data', en: 'Data lookup' }, vRound: { ko: '공정검사 조회', id: 'Catatan inspeksi', en: 'Inspection records' },
+  permOnly:   { ko: '권한이 있는 사용자만', id: 'Hanya pengguna berwenang', en: 'Authorized users only' },
+  // 공지
+  notices:    { ko: '공지사항', id: 'Pengumuman', en: 'Notices' }, noticeHint: { ko: '고정 공지 먼저 · 최근 3건', id: 'Disematkan dulu · 3 terbaru', en: 'Pinned first · latest 3' },
+  pinned:     { ko: '고정', id: 'Tetap', en: 'Pinned' }, field: { ko: '현장', id: 'Lapangan', en: 'Field' }, detail: { ko: '자세히', id: 'Detail', en: 'Details' },
+  noNotice:   { ko: '등록된 공지사항이 없습니다', id: 'Belum ada pengumuman', en: 'No notices' }, noticeFail: { ko: '공지사항을 불러올 수 없습니다', id: 'Gagal memuat pengumuman', en: 'Could not load notices' }, noContent: { ko: '(내용 없음)', id: '(tanpa isi)', en: '(no content)' },
+  allNotices: { ko: '전체 공지사항', id: 'Semua pengumuman', en: 'All notices' },
+  days:       { ko: '일,월,화,수,목,금,토', id: 'Min,Sen,Sel,Rab,Kam,Jum,Sab', en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat' }
+};
+function th(k, v) { var s = t('home', k); if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
+function procLbl(p) { var k = 'p' + p; return (I18N.home[k] ? t('home', k) : p); }
+function cntTxt(n) { return (n + th('cnt')).trim(); }
+</script>
 <style>
 /* 2026-12-16 리디자인 2차(현장 홈): 카드 격자 → '오늘 내 일지' 목록 + 공지 (상단 탭이 공정 이동 담당) — REDESIGN_PHASE2_FIELD.md 0절 7 · 1절 */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -135,18 +184,18 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
   <!-- 페이지 머리 한 줄: 인사 + 일자 칩 + 오늘 제출 칩 + 오른쪽 사용자 (2026-12-16 2차) -->
   <div class="page-head">
     <h1 id="welcomeTitle">안녕하세요!</h1>
-    <span class="chip"><span class="k">오늘</span><b id="chipToday">-</b></span>
+    <span class="chip"><span class="k" data-i18n="home.today">오늘</span><b id="chipToday">-</b></span>
     <span class="chip navy"><span class="k" id="chipCountLabel">오늘 제출</span><b id="chipCount">-</b></span>
-    <div class="head-right"><span class="user-info" id="userRole">-</span></div>
+    <div class="head-right"><span class="user-info" id="userRole">-</span><div id="langSelector"></div></div>
   </div>
 
   <!-- 공지사항 (현장직) -->
   <div class="card" id="noticeCard">
     <div class="card-head">
-      <h2>공지사항</h2>
-      <span class="hint">고정 공지 먼저 · 최근 3건</span>
+      <h2 data-i18n="home.notices">공지사항</h2>
+      <span class="hint" data-i18n="home.noticeHint">고정 공지 먼저 · 최근 3건</span>
       <span class="spacer"></span>
-      <a href="#" class="btn-ghost" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none">전체 보기 →</a>
+      <a href="#" class="btn-ghost" id="moonNoticeMore" onclick="openAllNotices(event)" style="display:none" data-i18n="home.viewAll">전체 보기 →</a>
     </div>
     <div class="card-body moon-notice-body" id="moonNoticeList" style="padding-top:4px;padding-bottom:4px">
       <div class="today-empty">불러오는 중...</div>
@@ -159,14 +208,14 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
   <div class="card" id="todayCard">
     <div class="card-head">
       <h2 id="todayTitle">오늘 내 일지</h2>
-      <span class="hint" id="welcomeMsg">공정별 제출 건수와 마지막 제출 시각 · 공정 이동은 위 탭</span>
+      <span class="hint" id="welcomeMsg"></span>
       <span class="spacer"></span>
-      <a class="btn-ghost" href="my_work.html" title="내가 제출한 모든 기록을 날짜별로">전체 보기 →</a>
-      <button type="button" class="btn-ghost" onclick="loadTodayList()">새로고침</button>
+      <a class="btn-ghost" href="my_work.html" data-i18n="home.viewAll">전체 보기 →</a>
+      <button type="button" class="btn-ghost" onclick="loadTodayList()" data-i18n="home.refresh">새로고침</button>
     </div>
     <div class="card-body" style="padding:0 16px 4px">
       <table class="today-table">
-        <thead><tr><th>공정</th><th>오늘 제출</th><th>마지막 제출</th><th class="r"></th></tr></thead>
+        <thead><tr><th data-i18n="home.thProc">공정</th><th data-i18n="home.thCount">오늘 제출</th><th data-i18n="home.thLast">마지막 제출</th><th class="r"></th></tr></thead>
         <tbody id="todayList"><tr><td colspan="4" class="today-empty">불러오는 중...</td></tr></tbody>
       </table>
     </div>
@@ -198,23 +247,23 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
   <div class="home-right">
     <!-- 전자결재 (셀프서비스, 12/18 사장님 이름 확정) — 포털 my_requests 와 같은 표를 읽기만 -->
     <div class="card" id="myWorkCard">
-      <div class="card-head"><h2>전자결재</h2><span class="hint">휴가 · 지출 · 구매 · 증명서</span><span class="spacer"></span><span class="erp-badge" id="mwBadge">-</span></div>
-      <div class="erp-kpi"><div><div class="k">잔여 연차</div><div class="v" id="mwRemain">—</div><div class="s" id="mwRemainS"></div></div><div><div class="k">이번 달 사용</div><div class="v" id="mwMonth">—</div></div><div><div class="k">다음 휴무</div><div class="v" id="mwNext">—</div><div class="s" id="mwNextS"></div></div></div>
+      <div class="card-head"><h2 data-i18n="home.approvals">전자결재</h2><span class="hint" data-i18n="home.approvalsHint">휴가 · 지출 · 구매 · 증명서</span><span class="spacer"></span><span class="erp-badge" id="mwBadge">-</span></div>
+      <div class="erp-kpi"><div><div class="k" data-i18n="home.remain">잔여 연차</div><div class="v" id="mwRemain">—</div><div class="s" id="mwRemainS"></div></div><div><div class="k" data-i18n="home.month">이번 달 사용</div><div class="v" id="mwMonth">—</div></div><div><div class="k" data-i18n="home.next">다음 휴무</div><div class="v" id="mwNext">—</div><div class="s" id="mwNextS"></div></div></div>
       <div class="erp-links">
-        <a class="pri" href="my_requests.html?new=leave">연차·휴가 신청<small>연차 · 반차 · 경조 · 병가</small></a>
-        <a href="my_requests.html">결재 진행 보기<small id="mwStatus">불러오는 중…</small></a>
-        <a href="my_requests.html?new=expense">지출결의 · 구매신청<small>영수증 사진 · 품목</small></a>
-        <a class="soon" href="#" onclick="return false">증명서 · 급여명세<small>준비 중</small></a>
+        <a class="pri" href="my_requests.html?new=leave"><span data-i18n="home.btnLeave">연차·휴가 신청</span><small data-i18n="home.btnLeaveS">연차 · 반차 · 경조 · 병가</small></a>
+        <a href="my_requests.html"><span data-i18n="home.btnStatus">결재 진행 보기</span><small id="mwStatus">…</small></a>
+        <a href="my_requests.html?new=expense"><span data-i18n="home.btnExp">지출결의 · 구매신청</span><small data-i18n="home.btnExpS">영수증 사진 · 품목</small></a>
+        <a class="soon" href="#" onclick="return false"><span data-i18n="home.btnCert">증명서 · 급여명세</span><small data-i18n="home.soon">준비 중</small></a>
       </div>
     </div>
     <!-- 조회 (보기 전용) — 권한 없는 것은 흐리게 -->
     <div class="card" id="quickCard">
-      <div class="card-head"><h2>조회</h2><span class="hint">보기 전용</span></div>
+      <div class="card-head"><h2 data-i18n="home.view">조회</h2><span class="hint" data-i18n="home.viewHint">보기 전용</span></div>
       <div class="q-links" id="quickLinks">
-        <a href="docs_viewer.html" data-need="all">문서 조회</a>
-        <a href="safety_viewer.html" data-need="admin">설비점검 조회</a>
-        <a href="data_viewer.html" data-need="admin">데이터 조회</a>
-        <a href="inspection_round_viewer.html" data-need="공정순회">공정검사 조회</a>
+        <a href="docs_viewer.html" data-need="all" data-i18n="home.vDocs">문서 조회</a>
+        <a href="safety_viewer.html" data-need="admin" data-i18n="home.vSafety">설비점검 조회</a>
+        <a href="data_viewer.html" data-need="admin" data-i18n="home.vData">데이터 조회</a>
+        <a href="inspection_round_viewer.html" data-need="공정순회" data-i18n="home.vRound">공정검사 조회</a>
       </div>
     </div>
     <div class="card hidden" id="shortcutCard"><!-- 2026-12-17 사장님 B안: 관리자 바로가기 → 오른쪽 열 '관리' (조회와 겹치는 4개는 뺌) -->
@@ -266,7 +315,7 @@ body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI
 <!-- 전체 공지 모달 -->
 <div class="mn-modal-overlay" id="mnAllModal">
   <div class="mn-modal" style="max-width:620px;">
-    <h3><span>전체 공지사항</span><button class="mn-modal-close" onclick="closeAllNotices()">&#10005;</button></h3>
+    <h3><span data-i18n="home.allNotices">전체 공지사항</span><button class="mn-modal-close" onclick="closeAllNotices()">&#10005;</button></h3>
     <div class="moon-notice-body" id="mnAllList" style="max-height:55vh;overflow-y:auto;"></div>
   </div>
 </div>
@@ -326,6 +375,7 @@ async function init() {
 
   userInfo = data;
 
+  applyI18N(); createLangSelector('langSelector');   // 2026-12-18 다국어
   renderHeader();
 
   if (userInfo.user_type === 'worker') {
@@ -336,7 +386,7 @@ async function init() {
 
   document.getElementById('loadingScreen').classList.add('hidden');
   document.getElementById('mainContainer').classList.remove('hidden');
-  var td = new Date(); var DAYS = ['일','월','화','수','목','금','토'];
+  var td = new Date(); var DAYS = th('days').split(',');
   document.getElementById('chipToday').textContent = td.getFullYear() + '-' + String(td.getMonth() + 1).padStart(2, '0') + '-' + String(td.getDate()).padStart(2, '0') + ' (' + DAYS[td.getDay()] + ')';
   loadTodayList();   // 2026-12-16 2차: 오늘 내 일지 목록
   renderQuickLinks();   // 2026-12-17 시안 E: 조회 카드 권한
@@ -356,11 +406,11 @@ async function loadMyWork() {
       db.from('holidays').select('date,name').gte('date', ymd(t)).order('date').limit(5)
     ]);
     var bal = rs[0].data || null, reqs = rs[1].data || [], hol = rs[2].data || [];
-    if (bal) { set('mwRemain', (Number(bal.granted) + Number(bal.carried) + Number(bal.adjusted) - Number(bal.used)) + '일'); document.getElementById('mwRemainS').textContent = bal.year + '년 부여 ' + bal.granted + ' · 사용 ' + bal.used; }
-    else { set('mwRemain', '장부 없음', true); document.getElementById('mwRemainS').textContent = ''; }
+    if (bal) { set('mwRemain', (Number(bal.granted) + Number(bal.carried) + Number(bal.adjusted) - Number(bal.used)) + th('dayU')); document.getElementById('mwRemainS').textContent = th('ledgerLine', { y: bal.year, g: bal.granted, u: bal.used }); }
+    else { set('mwRemain', th('noLedger'), true); document.getElementById('mwRemainS').textContent = ''; }
     var wait = reqs.filter(function (q) { return q.status === '대기'; }).length;
-    var badge = document.getElementById('mwBadge'); badge.textContent = wait ? '대기 ' + wait : '대기 없음'; badge.classList.toggle('on', wait > 0);
-    document.getElementById('mwStatus').textContent = reqs.length ? ('대기 ' + wait + ' · 승인 ' + reqs.filter(function (q) { return q.status === '승인'; }).length + ' · 반려 ' + reqs.filter(function (q) { return q.status === '반려'; }).length) : '아직 신청 없음';
+    var badge = document.getElementById('mwBadge'); badge.textContent = wait ? th('waitN', { n: wait }) : th('waitNone'); badge.classList.toggle('on', wait > 0);
+    document.getElementById('mwStatus').textContent = reqs.length ? th('statusLine', { w: wait, a: reqs.filter(function (q) { return q.status === '승인'; }).length, r: reqs.filter(function (q) { return q.status === '반려'; }).length }) : th('noReq');
     var leaveIds = reqs.filter(function (q) { return q.kind === 'leave' && q.status === '승인'; }).map(function (q) { return q.id; });
     var used = 0, best = null, ym = ymd(t).slice(0, 7);
     if (leaveIds.length) {
@@ -371,17 +421,17 @@ async function loadMyWork() {
         var e = parse(l.end_date), s = parse(l.start_date); if (e && e >= t) { var when = s >= t ? s : t; if (!best || when < best.d) best = { d: when, what: l.leave_type }; }
       });
     }
-    set('mwMonth', used + '일');
-    hol.forEach(function (h) { var hd = parse(h.date); if (hd && (!best || hd < best.d)) best = { d: hd, what: (h.name || '공휴일') }; });
-    if (best) { set('mwNext', (best.d.getMonth() + 1) + '/' + best.d.getDate()); document.getElementById('mwNextS').textContent = best.what; } else { set('mwNext', '없음', true); }
-  } catch (e) { console.warn('내 업무', e); set('mwRemain', '—', true); set('mwMonth', '—', true); set('mwNext', '—', true); document.getElementById('mwStatus').textContent = '불러오지 못했어요'; }
+    set('mwMonth', used + th('dayU'));
+    hol.forEach(function (h) { var hd = parse(h.date); if (hd && (!best || hd < best.d)) best = { d: hd, what: (h.name || th('holiday')) }; });
+    if (best) { set('mwNext', (best.d.getMonth() + 1) + '/' + best.d.getDate()); document.getElementById('mwNextS').textContent = best.what; } else { set('mwNext', th('none'), true); }
+  } catch (e) { console.warn('내 업무', e); set('mwRemain', '—', true); set('mwMonth', '—', true); set('mwNext', '—', true); document.getElementById('mwStatus').textContent = th('loadFail'); }
 }
 
 function renderQuickLinks() {
   var isAdmin = userInfo && (userInfo.user_type === 'admin' || userInfo.user_type === 'super');
   document.querySelectorAll('#quickLinks a').forEach(function (a) {
     var need = a.dataset.need, ok = isAdmin || need === 'all' || (need !== 'admin' && MY_PROCESSES.indexOf(need) !== -1);
-    a.classList.toggle('off', !ok); if (!ok) a.title = '권한이 있는 사용자만';
+    a.classList.toggle('off', !ok); if (!ok) a.title = th('permOnly');
   });
 }
 
@@ -392,7 +442,7 @@ function renderHeader() {
   } else if (userInfo.user_type === 'admin') {
     roleText = userInfo.department + (userInfo.position ? ' · ' + userInfo.position : '');
   } else {
-    roleText = userInfo.process + ' 작업자';
+    roleText = th('workerOf', { p: procLbl(userInfo.process) });
   }
   document.getElementById('userRole').textContent = userInfo.name + ' · ' + roleText;
 }
@@ -406,9 +456,9 @@ const PROCESS_ICONS = {
 // ── 작업자 화면 (2026-12-16 2차: 큰 카드 격자 → '오늘 내 일지' 목록, 공정 이동은 상단 탭) ──
 let MY_PROCESSES = [];
 async function renderWorkerView() {
-  document.getElementById('welcomeTitle').textContent = `안녕하세요, ${userInfo.name}님!`;
-  document.getElementById('todayTitle').textContent = '오늘 내 일지';
-  document.getElementById('chipCountLabel').textContent = '오늘 내 제출';
+  document.getElementById('welcomeTitle').textContent = th('hello', { n: userInfo.name });
+  document.getElementById('todayTitle').textContent = th('todayTitle');
+  document.getElementById('chipCountLabel').textContent = th('mySubmit');
 
   // workers 테이블에서 이 작업자가 등록된 모든 공정 조회
   const { data: workerEntries } = await db.from('workers')
@@ -421,7 +471,7 @@ async function renderWorkerView() {
   if (userInfo.process) myProcesses.add(userInfo.process);
   if (workerEntries) workerEntries.forEach(w => myProcesses.add(w.process));
   MY_PROCESSES = [...myProcesses];
-  document.getElementById('welcomeMsg').textContent = '오늘도 ' + (MY_PROCESSES.join(' · ') || '현장') + ' 공정 작업 잘 부탁드려요 · 공정 이동은 위 탭';
+  document.getElementById('welcomeMsg').textContent = th('todayHint', { p: MY_PROCESSES.map(procLbl).join(' · ') || '-' });
   loadNotices();
 }
 
@@ -436,7 +486,7 @@ async function loadTodayList() {
   if (isWorker && !procs.length) procs = PROC_ORDER.slice();
   if (!isWorker) procs.push('공정순회');
   if (isWorker && userInfo.use_unified) procs.push('통합');
-  tbody.innerHTML = '<tr><td colspan="4" class="today-empty">불러오는 중...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="4" class="today-empty">' + th('loading') + '</td></tr>';
   const rows = await Promise.all(procs.map(async function (p) {
     const page = p === '통합' ? 'unified.html' : (PROCESS_PAGES[p] || '');
     const out = { p: p, page: page, count: null, last: null, workers: 0 };
@@ -470,15 +520,15 @@ async function loadTodayList() {
   tbody.innerHTML = rows.map(function (r, i) {
     if (r.count != null) total += r.count;
     const last = r.last ? new Date(r.last).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '-';
-    const cnt = r.count == null ? '<span class="cnt zero na">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">건</span></span>' : '<span class="cnt zero">0<span class="u">건</span></span>');
-    const w = (!isWorker && r.workers) ? ' <span style="font-size:12px;color:#64748b">· 작업자 ' + r.workers + '명</span>' : '';
+    const cnt = r.count == null ? '<span class="cnt zero na">-</span>' : (r.count ? '<span class="cnt">' + r.count + '<span class="u">' + th('cnt') + '</span></span>' : '<span class="cnt zero">0<span class="u">' + th('cnt') + '</span></span>');
+    const w = (!isWorker && r.workers) ? ' <span style="font-size:12px;color:#64748b">· ' + th('workers', { n: r.workers }) + '</span>' : '';
     const disabled = (r.p === '혼련(CMB)' || r.p === '재단');
-    const go = r.page ? '<a class="go' + (isWorker && i === 0 ? ' primary' : '') + (disabled ? ' off' : '') + '" href="' + r.page + '">' + (disabled ? 'MES 연동' : (r.p === '공정순회' ? '작성' : '입력')) + '</a>' : '';
-    const label = r.p === '공정순회' ? '공정검사' : (r.p === '통합' ? '통합 일지' : r.p);
-    const tag = r.p === '통합' ? '<span class="tag">사상·조립·검사·포장</span>' : '';
+    const go = r.page ? '<a class="go' + (isWorker && i === 0 ? ' primary' : '') + (disabled ? ' off' : '') + '" href="' + r.page + '">' + (disabled ? th('mes') : (r.p === '공정순회' ? th('write') : th('enter'))) + '</a>' : '';
+    const label = r.p === '공정순회' ? th('pInspRound') : (r.p === '통합' ? th('unified') : procLbl(r.p));
+    const tag = r.p === '통합' ? '<span class="tag">' + th('unifiedTag') + '</span>' : '';
     return '<tr><td><span class="pname">' + label + tag + '</span></td><td>' + cnt + w + '</td><td class="last">' + last + '</td><td class="r">' + go + '</td></tr>';
-  }).join('') || '<tr><td colspan="4" class="today-empty">표시할 공정이 없어요</td></tr>';
-  document.getElementById('chipCount').textContent = total + '건';
+  }).join('') || '<tr><td colspan="4" class="today-empty">' + th('noProc') + '</td></tr>';
+  document.getElementById('chipCount').textContent = cntTxt(total);
 }
 
 // ── 관리자 화면 ──────────────────────────────
@@ -542,9 +592,9 @@ function noticeItemHtml(n) {
   var created = new Date(n.created_at);
   var diffDays = Math.floor((now - created) / (1000 * 60 * 60 * 24));
   var newBadge = diffDays <= 3 ? '<span class="mn-new">NEW</span>' : '';
-  var pinBadge = n.is_pinned ? '<span class="mn-pin">고정</span>' : '<span class="mn-pin ghost">고정</span>';
+  var pinBadge = n.is_pinned ? '<span class="mn-pin">' + th('pinned') + '</span>' : '<span class="mn-pin ghost">' + th('pinned') + '</span>';
   var snip = String(n.content || '').replace(/\s+/g, ' ').trim(); if (snip.length > 120) snip = snip.slice(0, 120) + '…';
-  var targetBadge = (n.target === 'field') ? '<span class="mn-target">현장</span>' : '';
+  var targetBadge = (n.target === 'field') ? '<span class="mn-target">' + th('field') + '</span>' : '';
   var dateStr = String(created.getMonth() + 1).padStart(2, '0') + '.' + String(created.getDate()).padStart(2, '0');
   return '<div class="mn-item">'
     + '<div class="mn-dot ' + dotClass + '"></div>'
@@ -552,7 +602,7 @@ function noticeItemHtml(n) {
     + '<div class="mn-text" onclick="viewNotice(\'' + n.id + '\')"><div class="mn-title">' + (n.title || '') + '</div>' + (snip ? '<div class="mn-snip">' + snip.replace(/</g, '&lt;') + '</div>' : '') + '</div>'
     + targetBadge + newBadge
     + '<div class="mn-date">' + dateStr + '</div>'
-    + '<button class="mn-detail" onclick="viewNotice(\'' + n.id + '\')">자세히</button>'
+    + '<button class="mn-detail" onclick="viewNotice(\'' + n.id + '\')">' + th('detail') + '</button>'
     + '</div>';
 }
 
@@ -565,13 +615,13 @@ async function loadNotices() {
       .limit(100);
     var listEl = document.getElementById('moonNoticeList');
     if (res.error) {
-      listEl.innerHTML = '<div class="today-empty">공지사항을 불러올 수 없습니다 (' + res.error.message + ')</div>';
+      listEl.innerHTML = '<div class="today-empty">' + th('noticeFail') + ' (' + res.error.message + ')</div>';
       return;
     }
     // 작업일지(현장) 대시보드: 전체 + 현장직 + 대상 미지정 공지를 표시 (관리직 전용만 제외)
     var notices = (res.data || []).filter(function(n){ return n.target !== 'office'; });
     if (notices.length === 0) {
-      listEl.innerHTML = '<div class="today-empty">등록된 공지사항이 없습니다</div>';
+      listEl.innerHTML = '<div class="today-empty">' + th('noNotice') + '</div>';
       return;
     }
     _allNotices = notices;
@@ -582,7 +632,7 @@ async function loadNotices() {
     var moreBtn = document.getElementById('moonNoticeMore');
     if (moreBtn) moreBtn.style.display = notices.length > 3 ? '' : 'none';
   } catch(e) {
-    document.getElementById('moonNoticeList').innerHTML = '<div class="today-empty">공지사항을 불러올 수 없습니다</div>';
+    document.getElementById('moonNoticeList').innerHTML = '<div class="today-empty">' + th('noticeFail') + '</div>';
   }
 }
 
@@ -593,7 +643,7 @@ function viewNotice(id) {
   var dateStr = created.getFullYear() + '.' + String(created.getMonth()+1).padStart(2,'0') + '.' + String(created.getDate()).padStart(2,'0');
   document.getElementById('mnDetailTitle').textContent = n.title || '';
   document.getElementById('mnDetailDate').textContent = dateStr;
-  document.getElementById('mnDetailContent').textContent = n.content || '(내용 없음)';
+  document.getElementById('mnDetailContent').textContent = n.content || th('noContent');
   document.getElementById('mnDetailModal').classList.add('show');
 }
 function closeNoticeDetail() { document.getElementById('mnDetailModal').classList.remove('show'); }
@@ -602,7 +652,7 @@ function openAllNotices(e) {
   if (e) e.preventDefault();
   var html = '';
   for (var i = 0; i < _allNotices.length; i++) { html += noticeItemHtml(_allNotices[i]); }
-  document.getElementById('mnAllList').innerHTML = html || '<div class="today-empty">공지사항이 없습니다</div>';
+  document.getElementById('mnAllList').innerHTML = html || '<div class="today-empty">' + th('noNotice') + '</div>';
   document.getElementById('mnAllModal').classList.add('show');
 }
 function closeAllNotices() { document.getElementById('mnAllModal').classList.remove('show'); }
