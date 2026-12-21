@@ -8,9 +8,9 @@
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="safety_items.js"></script><!-- 2026-11-26 점검 항목 공용 -->
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
@@ -339,7 +339,6 @@
   .toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-140px); background: #243bb2; color: #fff; padding: 14px 28px; border-radius: 10px; font-size: 14px; font-weight: 600; z-index: 9999; transition: transform .3s; max-width: calc(100vw - 32px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
   .toast.error { background: #ef4444; }
-  #langSelector select { height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 8px; background: #fff; }
   /* 2026-12-17 사장님: 태블릿(1366 이하)에서 글자·칸이 커 보인다 — 터치 최소 44px 은 지키고 한 단계 촘촘하게 */
   @media (max-width: 1366px) {
     .container { padding: 8px 12px 0; }
@@ -384,7 +383,6 @@
     <span id="editSlot"></span>
     <div class="head-right">
       <span class="user-info" id="userInfo"></span>
-      <div id="langSelector"></div>
       <a class="btn-ghost" href="#myHistorySection">내 제출 내역</a>
     </div>
   </div>
@@ -596,7 +594,6 @@ async function init() {
     if (!myInfo) return;
   }
   if (typeof applyI18N === 'function') applyI18N();
-  if (typeof createLangSelector === 'function') createLangSelector('langSelector');
 
   document.getElementById('userInfo').textContent = myInfo ? `${myInfo.name} (${myInfo.emp_code})` : '';
   document.getElementById('workDate').value = new Date().toISOString().split('T')[0];

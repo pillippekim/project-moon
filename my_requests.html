@@ -8,9 +8,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b">
+<link rel="stylesheet" href="topnav.css?v=20261221a">
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="i18n.js"></script>
 <script src="feedback_widget.js?v=20261109" defer></script>
 <script>
@@ -304,7 +304,7 @@ function tq(key, vars) { var s = t('rq', key); if (vars) Object.keys(vars).forEa
   <div class="page-head">
     <h1 data-i18n="rq.title">전자결재</h1>
     <span class="sub" data-i18n="rq.sub">연차·휴가 · 지출결의 · 구매신청 — 올리고 결재 진행을 봅니다</span>
-    <div class="head-right"><span class="faint" id="userInfo"></span><div id="langSelector"></div><a class="btn-ghost" href="index.html">← 홈</a></div>
+    <div class="head-right"><span class="faint" id="userInfo"></span><a class="btn-ghost" href="index.html">← 홈</a></div>
   </div>
 
   <div id="app" class="hidden">
@@ -422,7 +422,7 @@ function dayU(n) { return getCurrentLang() === 'ko' ? n + '일' : n + ' ' + tq('
 (async function init() {
   me = await checkPageAccess('my_requests.html'); if (!me) return;
   db = agClient();
-  applyI18N(); createLangSelector('langSelector');
+  applyI18N();   // 언어 선택은 상단바 🌐 (12/21 사장님)
   document.getElementById('userInfo').textContent = me.name + ' · ' + me.emp_code;
   document.getElementById('loadingMsg').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');

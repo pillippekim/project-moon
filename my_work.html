@@ -9,9 +9,9 @@
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="vendor/xlsx-0.18.5.full.min.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b">
+<link rel="stylesheet" href="topnav.css?v=20261221a">
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="i18n.js"></script>
 <script src="feedback_widget.js?v=20261109" defer></script>
 <script>
@@ -87,7 +87,7 @@ function tm(k, v) { var s = t('mw', k); if (v) Object.keys(v).forEach(function (
   <div class="page-head">
     <h1 data-i18n="mw.title">내 작업 기록</h1>
     <span class="hint" data-i18n="mw.sub">내가 제출한 모든 공정의 일지·점검·공정검사·전자결재를 날짜별 한 줄로</span>
-    <div class="head-right"><span class="hint" id="userInfo"></span><div id="langSelector"></div><button type="button" class="btn-ghost" onclick="downloadExcel()" data-i18n="mw.excel">엑셀</button></div>
+    <div class="head-right"><span class="hint" id="userInfo"></span><button type="button" class="btn-ghost" onclick="downloadExcel()" data-i18n="mw.excel">엑셀</button></div>
   </div>
   <div class="card"><div class="bar">
     <div class="seg" id="periodSeg">
@@ -135,7 +135,7 @@ function showToast(msg, type) { var el = document.getElementById('toast'); el.te
 (async function init() {
   me = await checkPageAccess('my_work.html'); if (!me) return;
   db = agClient();
-  applyI18N(); createLangSelector('langSelector');
+  applyI18N();   // 언어 선택은 상단바 🌐 (12/21 사장님)
   document.getElementById('userInfo').textContent = me.name + ' · ' + (me.emp_code || '');
   var q = new URLSearchParams(location.search).get('p'); if (q && document.querySelector('#periodSeg [data-p="' + q + '"]')) period = q;
   setPeriod(period);

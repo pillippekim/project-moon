@@ -8,9 +8,9 @@
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
 <script>
@@ -451,7 +451,6 @@ function tf(key, vars) { var s = t('fld', key); if (vars) Object.keys(vars).forE
   /* 스캔 모달 입력칸 (이 페이지 고유 클래스) */
   .scan-input-field { width: 100%; height: 48px; font: inherit; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; outline: none; color: #1e293b; }
   .scan-input-field:focus { border-color: #243bb2; }
-  #langSelector select { height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 8px; background: #fff; }
   /* 2026-12-17 사장님: 태블릿(1366 이하)에서 글자·칸이 커 보인다 — 터치 최소 44px 은 지키고 한 단계 촘촘하게 */
   @media (max-width: 1366px) {
     .container { padding: 8px 12px 0; }
@@ -496,7 +495,6 @@ function tf(key, vars) { var s = t('fld', key); if (vars) Object.keys(vars).forE
     <span class="chip"><span class="k" data-i18n="fld.todaySubmit">오늘 제출</span><b id="headCount">0건</b></span>
     <div class="head-right">
       <span class="user-info" id="userInfo"></span>
-      <div id="langSelector"></div>
       <a class="btn-ghost" href="#myHistorySection" data-i18n="fld.myHistoryBtn">내 제출 내역</a>
     </div>
   </div>
@@ -1069,7 +1067,6 @@ async function init() {
   
   // 다국어 적용 (2026-12-16 2차: i18n.js 의 제목·버튼 문구 앞 이모지는 화면에서 떼어냄 — i18n.js 는 공통 파일이라 손대지 않음)
   applyI18N();
-  createLangSelector('langSelector');
   
   document.getElementById('userInfo').textContent = 
     myInfo ? `${myInfo.name} · ${myInfo.emp_code}` : '';

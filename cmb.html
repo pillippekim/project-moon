@@ -7,9 +7,9 @@
 <title>혼련(CMB) 작업일지 - HKHT</title>
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
 <style>
@@ -618,7 +618,6 @@
     <h1 data-i18n="cmb.title">🔥 혼련(CMB) 작업일지</h1>
     <div style="text-align:right">
       <div class="user-info" id="userInfo">로딩 중...</div>
-      <div id="langSelector" style="margin-top:6px"></div>
     </div>
   </div>
 
@@ -881,7 +880,6 @@ async function init() {
   
   // 다국어 적용
   if (typeof applyI18N === 'function') applyI18N();
-  if (typeof createLangSelector === 'function') createLangSelector('langSelector');
   
   // 사용자 정보 표시
   document.getElementById('userInfo').textContent = 
