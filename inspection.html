@@ -4,12 +4,146 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>검사 작업일지 - HKHT</title>
+<title data-i18n-title="insp.title">검사 작업일지 - HKHT</title>
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
-<link rel="stylesheet" href="topnav.css?v=20261216b"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
+<script src="i18n.js"></script>
+<script>
+/* 2026-12-21 다국어 2묶음(작업일지): 검사 일지 페이지 사전 — 공통 i18n.js 는 포털(크로스) 몫이라 페이지 사전으로 보강. 용어는 hkht-ops/I18N_GLOSSARY.md.
+   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 2차에서 채움. 저장값(DB: 불량유형 이름·공정 '검사')은 한국어 그대로, 화면 글자만 바꿈. */
+I18N.insp = {
+  title:        { ko: '검사 작업일지', en: 'Inspection report' },
+  chipDate:     { ko: '일자', en: 'Date' },
+  todaySubmit:  { ko: '오늘 제출', en: 'Submitted today' },
+  myHistoryBtn: { ko: '내 제출 내역', en: 'My submissions' },
+  authChecking: { ko: '권한 확인 중...', en: 'Checking access...' },
+  workDate:     { ko: '작성일', en: 'Date' },
+  day:          { ko: '요일', en: 'Day' },
+  daySuffix:    { ko: '요일', en: ' ' },
+  sectionTitle: { ko: '검사 내역', en: 'Inspection details' },
+  hint:         { ko: '한 번의 검사가 백 번의 클레임을 막습니다 · 불량 발견 시 즉시 격리 → 사진 촬영 → 관리자 보고 → 기록',
+                  en: 'One inspection prevents a hundred claims · Defect found: isolate → photo → report to supervisor → record' },
+  thPartNo:     { ko: '고객 품번', en: 'Customer part no.' },
+  thPartName:   { ko: '품명', en: 'Product name' },
+  thLot:        { ko: '성형 LOT No.', en: 'Molding LOT No.' },
+  thLotSub:     { ko: '박스 라벨 C… 번호 (날짜 아님)', en: 'C… number on box label (not a date)' },
+  thInspected:  { ko: '검사수량', en: 'Inspected' },
+  thPassed:     { ko: '합격수량', en: 'Passed' },
+  thFailed:     { ko: '불합격', en: 'Failed' },
+  thDefType:    { ko: '불량유형 (유형별 수량)', en: 'Defect type (qty by type)' },
+  thRecheck:    { ko: '재검', en: 'Recheck' },
+  loadingMaster:{ ko: '기준정보 불러오는 중...', en: 'Loading master data...' },
+  remarksLbl:   { ko: '특이사항 (선택)', en: 'Remarks (optional)' },
+  remarksPh:    { ko: '특이사항이 있으면 입력하세요', en: 'Enter remarks if any' },
+  myHistory:    { ko: '내 제출 내역', en: 'My submissions' },
+  stRows:       { ko: '입력', en: 'Rows' },
+  stInspected:  { ko: '검사', en: 'Inspected' },
+  stPassed:     { ko: '합격', en: 'Passed' },
+  stFailed:     { ko: '불합격', en: 'Failed' },
+  rowsUnit:     { ko: '행', en: ' ' },
+  cnt:          { ko: '건', en: ' ' },   // 영어는 건수 단위 생략(용어집 3절)
+  // 불량유형 팝업
+  dmTitle:      { ko: '불량유형별 수량 입력', en: 'Enter qty by defect type' },
+  dmSub:        { ko: '유형을 선택하고 수량을 입력하세요', en: 'Pick a type and enter the qty' },
+  dmTotal:      { ko: '불합격 합계', en: 'Failed total' },
+  apply:        { ko: '적용', en: 'Apply' },
+  // 스캔 팝업
+  scanTitle:    { ko: '성형 LOT No. 스캔', en: 'Scan molding LOT No.' },
+  scanSub:      { ko: '이동전표 하단 바코드를 스캔하세요.', en: 'Scan the barcode at the bottom of the transfer slip.' },
+  modeCamera:   { ko: '카메라 스캔', en: 'Camera' },
+  modeManual:   { ko: '직접 입력', en: 'Type in' },
+  modeCont:     { ko: '연속 스캔', en: 'Continuous' },
+  scanStatus:   { ko: '바코드를 사각형 안에 맞춰주세요', en: 'Fit the barcode inside the frame' },
+  contHead:     { ko: '스캔된 바코드 ({n}개)', en: 'Scanned barcodes ({n})' },
+  clearAll:     { ko: '전체 삭제', en: 'Clear all' },
+  scanPh:       { ko: '예: C260424020', en: 'e.g. C260424020' },
+  scanOk:       { ko: '입력 완료', en: 'Done' },
+  contTitle:    { ko: '연속 스캔 모드', en: 'Continuous scan' },
+  contSub:      { ko: '바코드를 계속 스캔하세요. 자동으로 추가됩니다.\n블루투스 리더기는 아래 입력창에 자동 입력됩니다.',
+                  en: 'Keep scanning — each barcode is added automatically.\nA Bluetooth reader types into the box below.' },
+  contPh:       { ko: '블루투스 리더기 스캔 또는 직접 입력 (Enter로 추가)', en: 'Bluetooth reader or type in (Enter to add)' },
+  contOk:       { ko: '✓ 스캔 완료 (적용)', en: '✓ Done (apply)' },
+  dupScanned:   { ko: '⚠️ 이미 스캔된 바코드: {t}', en: '⚠️ Already scanned: {t}' },
+  nthScan:      { ko: '✓ {n}번째 스캔: {t}', en: '✓ Scan #{n}: {t}' },
+  recognized:   { ko: '✓ 인식 완료: {t}', en: '✓ Recognized: {t}' },
+  recognizedToast:{ ko: '바코드 인식 ✓ {t}', en: 'Barcode read ✓ {t}' },
+  libFail:      { ko: '바코드 라이브러리 로딩 실패', en: 'Barcode library failed to load' },
+  camDenied:    { ko: '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.', en: 'Camera access was denied. Allow it in the browser settings.' },
+  camNotFound:  { ko: '카메라를 찾을 수 없어요.', en: 'No camera found.' },
+  camBusy:      { ko: '카메라가 다른 앱에서 사용 중이에요.', en: 'The camera is in use by another app.' },
+  camFail:      { ko: '카메라를 시작할 수 없어요: {m}', en: 'Could not start the camera: {m}' },
+  camFlipping:  { ko: '🔄 카메라 전환 중...', en: '🔄 Switching camera...' },
+  scanWaiting:  { ko: '스캔 대기 중...', en: 'Waiting for scan...' },
+  noScans:      { ko: '스캔된 바코드가 없어요.', en: 'No barcodes scanned.' },
+  bulkApplied:  { ko: '✓ {n}개 바코드 일괄 적용!', en: '✓ {n} barcodes applied!' },
+  // 입력 행
+  emptyRows:    { ko: '+ 행 추가 버튼을 눌러주세요', en: 'Press "+ Add row" to start' },
+  sabunPh:      { ko: '사번입력', en: 'Product code' },
+  select:       { ko: '선택', en: 'Select' },
+  lotPh:        { ko: '라벨 C… 스캔', en: 'Scan label C…' },
+  scanBtn:      { ko: '스캔', en: 'Scan' },
+  addLot:       { ko: '+ LOT 추가', en: '+ Add LOT' },
+  failTitle:    { ko: '불량유형 수량 합계', en: 'Sum of defect-type qty' },
+  dtPlaceholder:{ ko: '선택하세요', en: 'Select' },
+  userInfo:     { ko: '{name} (입사코드: {code})', en: '{name} (Employee ID: {code})' },
+  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)',
+                  en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)' },
+  // 제출 검증
+  needDate:     { ko: '작성일을 입력해주세요.', en: 'Enter the date.' },
+  needRows:     { ko: '검사 내역을 1건 이상 입력해주세요.', en: 'Enter at least one inspection row.' },
+  needInspect:  { ko: '{n}행: 검사수량을 입력해주세요.', en: 'Row {n}: enter the inspected qty.' },
+  needPassFail: { ko: '{n}행: 합격 또는 불합격 수량을 입력해주세요.', en: 'Row {n}: enter the passed or failed qty.' },
+  mismatch:     { ko: '{n}행: 합격({p}) + 불합격({f}) ≠ 검사수량({i})', en: 'Row {n}: passed ({p}) + failed ({f}) ≠ inspected ({i})' },
+  noSabun:      { ko: '(사번 없음)', en: '(no product code)' },
+  lotDateWarn:  { ko: '⚠ LOT 칸에 날짜나 사번으로 보이는 값이 있어요: {l}\n   → 성형 LOT 은 박스 라벨의 C… 번호예요. 스캔 버튼으로 찍어주세요.\n',
+                  en: '⚠ A LOT field looks like a date or product code: {l}\n   → The molding LOT is the C… number on the box label. Use the Scan button.\n' },
+  lotBadWarn:   { ko: '⚠ 성형 LOT 형식(예 C261102010)이 아닌 값: {l}\n', en: '⚠ Not a molding LOT format (e.g. C261102010): {l}\n' },
+  lotEmptyWarn: { ko: '⚠ LOT 이 비어 있는 행: {l}\n', en: '⚠ Rows with an empty LOT: {l}\n' },
+  lotSaveWarn:  { ko: '\n이대로 저장하면 LOT 추적에서 이 검사 건이 연결되지 않아요.\n\n그래도 저장할까요?',
+                  en: '\nIf saved as is, this inspection will not be linked in LOT tracking.\n\nSave anyway?' },
+  editing:      { ko: '수정 중...', en: 'Updating...' },
+  editSave:     { ko: '수정 저장', en: 'Save changes' },
+  editFail:     { ko: '수정 실패: {m}', en: 'Update failed: {m}' },
+  editDone:     { ko: '✓ 수정 완료!', en: '✓ Updated!' },
+  saveFail:     { ko: '저장 실패: {m}', en: 'Save failed: {m}' },
+  saveDone:     { ko: '✓ 저장 완료! DB에 정상 저장됐어요', en: '✓ Saved to the database' },
+  // 제출 내역
+  checkingLogin:{ ko: '로그인 정보를 확인 중...', en: 'Checking login...' },
+  todayHistory: { ko: '오늘 내 제출 내역', en: 'My submissions today' },
+  dateHistory:  { ko: '{d} 제출 내역', en: 'Submissions on {d}' },
+  queryFail:    { ko: '조회 실패', en: 'Could not load' },
+  noHistory:    { ko: '{d} 제출 내역이 없습니다.', en: 'No submissions on {d}.' },
+  sumTotal:     { ko: '오늘 총', en: 'Total' },
+  thLotNo:      { ko: 'LOT No.', en: 'LOT No.' },
+  thDefTypeS:   { ko: '불량유형', en: 'Defect type' },
+  thRemarks:    { ko: '특이사항', en: 'Remarks' },
+  recheckTag:   { ko: '재검', en: 'Recheck' },
+  edit:         { ko: '수정', en: 'Edit' },
+  loadFail:     { ko: '데이터를 불러올 수 없습니다.', en: 'Could not load the record.' },
+  editMode:     { ko: '수정 모드', en: 'Edit mode' },
+  cancelEdit:   { ko: '수정 취소', en: 'Cancel edit' },
+  editHint:     { ko: '수정할 내용을 변경 후 "수정 저장"을 눌러주세요', en: 'Change the values, then press "Save changes"' },
+  editCancelled:{ ko: '수정이 취소되었습니다.', en: 'Edit cancelled.' },
+  deleteConfirm:{ ko: '이 제출 내역을 삭제할까요?', en: 'Delete this submission?' },
+  deleteFail:   { ko: '삭제 실패: {m}', en: 'Delete failed: {m}' },
+  deleteDone:   { ko: '✓ 삭제 완료', en: '✓ Deleted' },
+};
+/* 불량유형 이름의 화면 표시 — 저장값은 한국어 그대로(DB·조회 호환), 영어 화면에서만 바꿔 보여줌. 영어 이름은 사장님 확인 필요(용어집 2-… 추가 예정) */
+var DEFECT_LABEL = {
+  '기포': { en: 'Air bubble' }, '미성형': { en: 'Short shot' }, '형상불량': { en: 'Shape defect' }, '이물질': { en: 'Foreign matter' },
+  '찢어짐': { en: 'Tear' }, '깨짐': { en: 'Crack' }, '찍힘': { en: 'Dent' }, '뜯김': { en: 'Chip-off' }, '사상': { en: 'Finishing defect' },
+  '미가류': { en: 'Under-cure' }, '접착불량': { en: 'Poor adhesion' }, 'Burr': { en: 'Burr' }, '홀막힘': { en: 'Blocked hole' },
+  '찐드기': { en: 'Mold residue' }, '기타': { en: 'Other' }
+};
+function ti(key, vars) { var s = t('insp', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+function cntTxt(n) { return (n + ti('cnt')).trim(); }
+function dtLabel(type) { var l = getCurrentLang(); var m = DEFECT_LABEL[type]; return (l !== 'ko' && m && m[l]) ? m[l] : type; }
+function dtText(str) { if (getCurrentLang() === 'ko' || !str) return str || ''; Object.keys(DEFECT_LABEL).forEach(function (k) { str = str.split(k).join(dtLabel(k)); }); return str; }
+function dayName(d) { var l = getCurrentLang(); return l === 'ko' ? DAYS[d.getDay()] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
+</script>
+<link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261216b"></script>
+<script src="topnav.js?v=20261221a"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <style>
   /* 2026-12-16 리디자인 2차(현장): 포털 common.css 토큰과 같은 체계 — REDESIGN_PHASE2_FIELD.md 1절 */
@@ -266,7 +400,7 @@
 <!-- 권한 체크 로딩 -->
 <div id="authCheckOverlay" style="position:fixed;inset:0;background:#f5f7fb;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
   <div style="width:36px;height:36px;border:3px solid #e0e4ed;border-top-color:#243bb2;border-radius:50%;animation:authSpin 0.8s linear infinite"></div>
-  <div style="font-size:13px;color:#888;font-family:-apple-system,sans-serif">권한 확인 중...</div>
+  <div style="font-size:13px;color:#888;font-family:-apple-system,sans-serif" data-i18n="insp.authChecking">권한 확인 중...</div>
   <style>@keyframes authSpin{to{transform:rotate(360deg)}}</style>
 </div>
 
@@ -274,13 +408,13 @@
 
   <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계) + 오른쪽 작은 동작 (2026-12-16 2차) -->
   <div class="page-head">
-    <h1>검사 작업일지</h1>
-    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작성일 바꾸기"><span class="k">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <span class="chip"><span class="k">오늘 제출</span><b id="headCount">0건</b></span>
+    <h1 data-i18n="insp.title">검사 작업일지</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작성일 바꾸기"><span class="k" data-i18n="insp.chipDate">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="chip"><span class="k" data-i18n="insp.todaySubmit">오늘 제출</span><b id="headCount">0건</b></span>
     <span id="editSlot"></span>
     <div class="head-right">
-      <span class="user-info" id="userInfo">로딩 중...</span>
-      <a class="btn-ghost" href="#myHistorySection">내 제출 내역</a>
+      <span class="user-info" id="userInfo" data-i18n="common.loading">로딩 중...</span>
+      <a class="btn-ghost" href="#myHistorySection" data-i18n="insp.myHistoryBtn">내 제출 내역</a>
     </div>
   </div>
 
@@ -288,24 +422,24 @@
   <div class="card step1" id="step1">
     <div class="card-body" id="workSection">
       <div class="field">
-        <label for="workDate">작성일</label>
+        <label for="workDate" data-i18n="insp.workDate">작성일</label>
         <input type="date" id="workDate" onchange="onDateChange()" />
       </div>
       <div class="field">
-        <label>요일</label>
+        <label data-i18n="insp.day">요일</label>
         <div class="day-display" id="dayDisplay">-</div>
       </div>
-      <div><button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button></div>
+      <div><button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button></div>
     </div>
   </div>
 
   <!-- 2단계: 검사 내역 -->
   <div class="card">
     <div class="card-head">
-      <h2>검사 내역</h2>
-      <span class="hint">한 번의 검사가 백 번의 클레임을 막습니다 · 불량 발견 시 즉시 격리 → 사진 촬영 → 관리자 보고 → 기록</span>
+      <h2 data-i18n="insp.sectionTitle">검사 내역</h2>
+      <span class="hint" data-i18n="insp.hint">한 번의 검사가 백 번의 클레임을 막습니다 · 불량 발견 시 즉시 격리 → 사진 촬영 → 관리자 보고 → 기록</span>
       <span class="spacer"></span>
-      <button type="button" class="btn sm" onclick="addRow()">+ 행 추가</button>
+      <button type="button" class="btn sm" onclick="addRow()" data-i18n="common.addRow">+ 행 추가</button>
     </div>
     <div class="card-body">
       <div class="table-wrap">
@@ -313,28 +447,28 @@
           <thead>
             <tr>
               <th class="col-no">NO</th>
-              <th class="col-sabun">사번</th>
-              <th class="col-partno">고객 품번</th>
-              <th class="col-partname">품명</th>
-              <th class="col-worker">작업자</th>
-              <th class="col-lot">성형 LOT No.<span class="sub">박스 라벨 C… 번호 (날짜 아님)</span></th><!-- 2026-11-25 -->
-              <th class="col-qty">검사수량</th>
-              <th class="col-qty">합격수량</th>
-              <th class="col-qty">불합격</th>
-              <th class="col-deftype">불량유형 (유형별 수량)</th>
-              <th style="width:48px">재검</th>
-              <th class="col-defmemo">비고</th>
+              <th class="col-sabun" data-i18n="common.sabun">사번</th>
+              <th class="col-partno" data-i18n="insp.thPartNo">고객 품번</th>
+              <th class="col-partname" data-i18n="insp.thPartName">품명</th>
+              <th class="col-worker" data-i18n="common.worker">작업자</th>
+              <th class="col-lot"><span data-i18n="insp.thLot">성형 LOT No.</span><span class="sub" data-i18n="insp.thLotSub">박스 라벨 C… 번호 (날짜 아님)</span></th><!-- 2026-11-25 -->
+              <th class="col-qty" data-i18n="insp.thInspected">검사수량</th>
+              <th class="col-qty" data-i18n="insp.thPassed">합격수량</th>
+              <th class="col-qty" data-i18n="insp.thFailed">불합격</th>
+              <th class="col-deftype" data-i18n="insp.thDefType">불량유형 (유형별 수량)</th>
+              <th style="width:48px" data-i18n="insp.thRecheck">재검</th>
+              <th class="col-defmemo" data-i18n="common.note">비고</th>
               <th class="col-del"></th>
             </tr>
           </thead>
           <tbody id="rowBody">
-            <tr><td colspan="13" class="hist-empty">기준정보 불러오는 중...</td></tr>
+            <tr><td colspan="13" class="hist-empty" data-i18n="insp.loadingMaster">기준정보 불러오는 중...</td></tr>
           </tbody>
         </table>
       </div>
       <div class="field" style="margin-top:12px">
-        <label for="remarks">특이사항 (선택)</label>
-        <textarea id="remarks" rows="1" placeholder="특이사항이 있으면 입력하세요"></textarea>
+        <label for="remarks" data-i18n="insp.remarksLbl">특이사항 (선택)</label>
+        <textarea id="remarks" rows="1" placeholder="특이사항이 있으면 입력하세요" data-i18n="insp.remarksPh"></textarea>
       </div>
     </div>
   </div>
@@ -342,11 +476,11 @@
   <!-- 오늘 내 제출 내역 -->
   <div id="myHistorySection" class="card">
     <div class="card-head">
-      <h2 id="myHistoryTitle">내 제출 내역</h2>
+      <h2 id="myHistoryTitle" data-i18n="insp.myHistory">내 제출 내역</h2>
       <span class="chip" id="myHistoryCount">0건</span>
     </div>
     <div id="myHistoryBody" class="card-body">
-      <div class="hist-empty">로딩 중...</div>
+      <div class="hist-empty" data-i18n="common.loading">로딩 중...</div>
     </div>
   </div>
 
@@ -355,29 +489,29 @@
 <!-- 하단 고정 띠: 합계 + 초기화 + 제출 (첫 화면 720 안) -->
 <div class="action-bar">
   <div class="stats">
-    <span>입력<b class="stat-num" id="cntRows">0</b></span>
-    <span>검사<b class="stat-num blue" id="cntInspect">0</b></span>
-    <span>합격<b class="stat-num pass" id="cntPass">0</b></span>
-    <span>불합격<b class="stat-num red" id="cntFail">0</b></span>
+    <span><span data-i18n="insp.stRows">입력</span><b class="stat-num" id="cntRows">0</b></span>
+    <span><span data-i18n="insp.stInspected">검사</span><b class="stat-num blue" id="cntInspect">0</b></span>
+    <span><span data-i18n="insp.stPassed">합격</span><b class="stat-num pass" id="cntPass">0</b></span>
+    <span><span data-i18n="insp.stFailed">불합격</span><b class="stat-num red" id="cntFail">0</b></span>
   </div>
   <span class="spacer"></span>
-  <button class="btn-secondary" onclick="resetForm()">초기화</button>
-  <button class="btn-primary" id="submitBtn" onclick="submitForm()">제출하기</button>
+  <button class="btn-secondary" onclick="resetForm()" data-i18n="common.reset">초기화</button>
+  <button class="btn-primary" id="submitBtn" onclick="submitForm()" data-i18n="common.submit">제출하기</button>
 </div>
 
 <!-- 불량유형 상세 팝업 -->
 <div class="defect-modal" id="defectModal">
   <div class="defect-modal-box">
-    <div class="defect-modal-title">불량유형별 수량 입력</div>
-    <div class="defect-modal-sub" id="defectModalSub">유형을 선택하고 수량을 입력하세요</div>
+    <div class="defect-modal-title" data-i18n="insp.dmTitle">불량유형별 수량 입력</div>
+    <div class="defect-modal-sub" id="defectModalSub" data-i18n="insp.dmSub">유형을 선택하고 수량을 입력하세요</div>
     <div id="defectModalBody"></div>
     <div class="defect-total">
-      <span>불합격 합계</span>
+      <span data-i18n="insp.dmTotal">불합격 합계</span>
       <span id="defectModalTotal">0</span>
     </div>
     <div class="defect-modal-btns">
-      <button class="dm-cancel" onclick="closeDefectModal()">취소</button>
-      <button class="dm-ok" onclick="applyDefectModal()">적용</button>
+      <button class="dm-cancel" onclick="closeDefectModal()" data-i18n="common.cancel">취소</button>
+      <button class="dm-ok" onclick="applyDefectModal()" data-i18n="insp.apply">적용</button>
     </div>
   </div>
 </div>
@@ -385,33 +519,33 @@
 <!-- 스캔 모달 -->
 <div class="scan-overlay" id="scanModal">
   <div class="scan-box">
-    <div class="scan-title" id="scanTitle">성형 LOT No. 스캔</div>
-    <div class="scan-sub" id="scanSub">이동전표 하단 바코드를 스캔하세요.</div>
+    <div class="scan-title" id="scanTitle" data-i18n="insp.scanTitle">성형 LOT No. 스캔</div>
+    <div class="scan-sub" id="scanSub" data-i18n="insp.scanSub">이동전표 하단 바코드를 스캔하세요.</div>
     <div class="scan-mode-btns">
-      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')">카메라 스캔</button>
-      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')">직접 입력</button>
-      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')">연속 스캔</button>
+      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')" data-i18n="insp.modeCamera">카메라 스캔</button>
+      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')" data-i18n="insp.modeManual">직접 입력</button>
+      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')" data-i18n="insp.modeCont">연속 스캔</button>
     </div>
     <div class="scan-camera-area" id="scanCameraArea">
       <video id="scanVideo" playsinline autoplay muted></video>
       <div class="scan-frame"></div>
-      <div class="scan-status" id="scanStatus">바코드를 사각형 안에 맞춰주세요</div>
+      <div class="scan-status" id="scanStatus" data-i18n="insp.scanStatus">바코드를 사각형 안에 맞춰주세요</div>
       <button class="camera-flip-btn" onclick="flipCamera()" title="카메라 전환" aria-label="카메라 전환"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg></button>
     </div>
     <!-- 연속 스캔 목록 -->
     <div id="continuousList" class="cont-list" style="display:none">
       <div class="cont-head">
-        <span>스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
-        <button class="cont-clear" onclick="clearContinuousList()">전체 삭제</button>
+        <span id="contScanHead">스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
+        <button class="cont-clear" onclick="clearContinuousList()" data-i18n="insp.clearAll">전체 삭제</button>
       </div>
       <div id="contScanItems" style="font-size:12px"></div>
     </div>
     <div class="scan-error" id="scanError"></div>
-    <input class="scan-input" id="scanInput" type="text" placeholder="예: C260424020" style="display:none"
+    <input class="scan-input" id="scanInput" type="text" placeholder="예: C260424020" style="display:none" data-i18n="insp.scanPh"
       onkeydown="if(event.key==='Enter') confirmScan()" />
     <div class="scan-btns">
-      <button class="scan-cancel" onclick="closeModal()">취소</button>
-      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none">입력 완료</button>
+      <button class="scan-cancel" onclick="closeModal()" data-i18n="common.cancel">취소</button>
+      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none" data-i18n="insp.scanOk">입력 완료</button>
     </div>
   </div>
 </div>
@@ -453,9 +587,9 @@ function onDateChange() {
   if (!val) { document.getElementById('dayDisplay').textContent = '-'; return; }
   const parts = val.split('-');
   const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
-  document.getElementById('dayDisplay').textContent = DAYS[d.getDay()] + '요일';
+  document.getElementById('dayDisplay').textContent = (dayName(d) + ti('daySuffix')).trim();
   var chipVal = document.getElementById('chipDateVal');   // 2026-12-16 2차: 접힌 1단계 칩
-  if (chipVal) chipVal.textContent = val + ' (' + DAYS[d.getDay()] + ')';
+  if (chipVal) chipVal.textContent = val + ' (' + dayName(d) + ')';
   loadMyHistory();
 }
 
@@ -473,7 +607,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
   if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
   if (!hasInput()) return;
-  if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+  if (confirm(ti('leaveConfirm'))) { __leaveOk = true; return; }
   e.preventDefault(); e.stopPropagation();
 }, true);
 window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
@@ -510,7 +644,7 @@ async function loadMasterData() {
     if (u) {
       MY_NAME = u.name;
       MY_EMP_CODE = u.emp_code;
-      document.getElementById('userInfo').textContent = `${u.name} (입사코드: ${u.emp_code})`;
+      document.getElementById('userInfo').textContent = ti('userInfo', { name: u.name, code: u.emp_code });
       if (MY_NAME && !WORKERS.includes(MY_NAME)) {
         WORKERS.unshift(MY_NAME);
       }
@@ -570,7 +704,7 @@ function renderDefectModal() {
     total += d.qty;
     var active = d.qty > 0 ? ' active' : '';
     return '<div class="defect-row' + active + '" onclick="focusDefectQty(' + i + ')">' +
-      '<span class="defect-row-name">' + d.type + '</span>' +
+      '<span class="defect-row-name">' + dtLabel(d.type) + '</span>' +
       '<input class="defect-row-qty" type="number" min="0" value="' + (d.qty||'') + '" placeholder="0" ' +
       'id="dq_' + i + '" oninput="updateDefectQty(' + i + ',this.value)" onclick="event.stopPropagation()" />' +
       '</div>';
@@ -695,7 +829,7 @@ function removeLot(id, idx) {
 function renderRows() {
   const tbody = document.getElementById('rowBody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="13" class="hist-empty">+ 행 추가 버튼을 눌러주세요</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="13" class="hist-empty">' + ti('emptyRows') + '</td></tr>';
     updateSummary();
     return;
   }
@@ -703,7 +837,7 @@ function renderRows() {
     <tr data-row-id="${r.id}">
       <td><strong>${i+1}</strong></td>
       <td>
-        <input type="text" value="${r.sabun}" placeholder="사번입력"
+        <input type="text" value="${r.sabun}" placeholder="${ti('sabunPh')}"
           oninput="setSabunText(${r.id},this.value)" onblur="applySabun(${r.id},this.value)"
           onkeydown="if(event.key==='Enter'||event.key==='Tab') applySabun(${r.id},this.value)" />
       </td>
@@ -711,7 +845,7 @@ function renderRows() {
       <td class="txt${r.partName?'':' empty'}">${r.partName||'-'}</td>
       <td>
         <select onchange="setField(${r.id},'worker',this.value)">
-          <option value="" ${!r.worker?'selected':''}>선택</option>
+          <option value="" ${!r.worker?'selected':''}>${ti('select')}</option>
           ${WORKERS.map(w => `<option value="${w}" ${r.worker===w?'selected':''}>${w}</option>`).join('')}
         </select>
       </td>
@@ -720,13 +854,13 @@ function renderRows() {
           ${r.lots.map((l, li) => `
             <div class="lot-item">
               <span class="lot-num">${li+1}</span>
-              <input type="text" value="${l}" placeholder="라벨 C… 스캔" class="${lotClass(l)}"
+              <input type="text" value="${l}" placeholder="${ti('lotPh')}" class="${lotClass(l)}"
                 oninput="setLot(${r.id},${li},this.value,this)" />
-              <button class="scan-btn" onclick="openModal(${r.id},${li})">스캔</button>
+              <button class="scan-btn" onclick="openModal(${r.id},${li})">${ti('scanBtn')}</button>
               ${li>0 ? `<button class="lot-del" onclick="removeLot(${r.id},${li})">×</button>` : ''}
             </div>
           `).join('')}
-          <button class="lot-add" onclick="addLot(${r.id})">+ LOT 추가</button>
+          <button class="lot-add" onclick="addLot(${r.id})">${ti('addLot')}</button>
         </div>
       </td>
       <td><input type="number" data-field="inspect" value="${r.inspect}" placeholder="0" min="0"
@@ -734,10 +868,10 @@ function renderRows() {
       <td><input type="number" data-field="pass" value="${r.pass}" placeholder="0" min="0"
         oninput="setField(${r.id},'pass',this.value)" /></td>
       <td><input type="number" data-field="fail" value="${r.fail}" placeholder="0" min="0"
-        readonly title="불량유형 수량 합계" /></td>
+        readonly title="${ti('failTitle')}" /></td>
       <td>
         <div class="defect-btn" onclick="openDefectModal(${r.id})">
-          ${(r.defectType && r.defectType.length > 0) ? r.defectType.map(function(d){ return '<span class="dt-tag">' + d.type + '(' + (d.qty||0) + ')</span>'; }).join('') : '<span class="dt-placeholder">선택하세요</span>'}
+          ${(r.defectType && r.defectType.length > 0) ? r.defectType.map(function(d){ return '<span class="dt-tag">' + dtLabel(d.type) + '(' + (d.qty||0) + ')</span>'; }).join('') : '<span class="dt-placeholder">' + ti('dtPlaceholder') + '</span>'}
         </div>
       </td>
       <td style="text-align:center">
@@ -755,7 +889,7 @@ function updateSummary() {
   const totalInspect = rows.reduce((s,r) => s+(parseInt(r.inspect)||0), 0);
   const totalPass    = rows.reduce((s,r) => s+(parseInt(r.pass)||0), 0);
   const totalFail    = rows.reduce((s,r) => s+(parseInt(r.fail)||0), 0);
-  document.getElementById('cntRows').innerHTML    = rows.length+' <span class="stat-unit">행</span>';
+  document.getElementById('cntRows').innerHTML    = rows.length+' <span class="stat-unit">' + ti('rowsUnit') + '</span>';
   document.getElementById('cntInspect').innerHTML = totalInspect.toLocaleString()+' <span class="stat-unit">EA</span>';
   document.getElementById('cntPass').innerHTML    = totalPass.toLocaleString()+' <span class="stat-unit">EA</span>';
   document.getElementById('cntFail').innerHTML    = totalFail.toLocaleString()+' <span class="stat-unit">EA</span>';
@@ -788,10 +922,10 @@ function switchScanMode(mode) {
     if (mode === 'continuous') {
       continuousScans = [];
       renderContinuousList();
-      document.getElementById('scanTitle').textContent = '연속 스캔 모드';
-      document.getElementById('scanSub').textContent = '바코드를 계속 스캔하세요. 자동으로 추가됩니다.\n블루투스 리더기는 아래 입력창에 자동 입력됩니다.';
+      document.getElementById('scanTitle').textContent = ti('contTitle');
+      document.getElementById('scanSub').textContent = ti('contSub');
       inputArea.style.display = 'block';
-      inputArea.placeholder = '블루투스 리더기 스캔 또는 직접 입력 (Enter로 추가)';
+      inputArea.placeholder = ti('contPh');
       inputArea.value = '';
       inputArea.onkeydown = function(e) {
         if (e.key === 'Enter') {
@@ -799,7 +933,7 @@ function switchScanMode(mode) {
           var val = inputArea.value.trim();
           if (!val) return;
           if (continuousScans.includes(val)) {
-            document.getElementById('scanError').textContent = '⚠️ 이미 스캔된 바코드: ' + val;
+            document.getElementById('scanError').textContent = ti('dupScanned', { t: val });
             document.getElementById('scanError').style.display = 'block';
             inputArea.value = '';
             setTimeout(function() { document.getElementById('scanError').style.display = 'none'; }, 2000);
@@ -813,12 +947,12 @@ function switchScanMode(mode) {
       };
       setTimeout(function() { inputArea.focus(); }, 200);
       okBtn.style.display = 'block';
-      okBtn.textContent = '✓ 스캔 완료 (적용)';
+      okBtn.textContent = ti('contOk');
       okBtn.onclick = applyContinuousScans;
     } else {
       inputArea.style.display = 'none';
-      document.getElementById('scanTitle').textContent = '성형 LOT No. 스캔';
-      document.getElementById('scanSub').textContent = '이동전표 하단 바코드를 스캔하세요.';
+      document.getElementById('scanTitle').textContent = ti('scanTitle');
+      document.getElementById('scanSub').textContent = ti('scanSub');
     }
     startCamera();
   } else {
@@ -827,7 +961,7 @@ function switchScanMode(mode) {
     inputArea.placeholder = '';
     inputArea.onkeydown = function(e) { if(e.key==='Enter') confirmScan(); };
     okBtn.style.display = 'block';
-    okBtn.textContent = '입력 완료';
+    okBtn.textContent = ti('scanOk');
     okBtn.onclick = function() { confirmScan(); };
     contList.style.display = 'none';
     stopCamera();
@@ -836,12 +970,12 @@ function switchScanMode(mode) {
 }
 
 async function startCamera() {
-  if (!window.ZXing) { showCameraError('바코드 라이브러리 로딩 실패'); return; }
+  if (!window.ZXing) { showCameraError(ti('libFail')); return; }
   try {
     stopCamera();
     codeReader = new ZXing.BrowserMultiFormatReader();
     const video = document.getElementById('scanVideo');
-    document.getElementById('scanStatus').textContent = '바코드를 사각형 안에 맞춰주세요';
+    document.getElementById('scanStatus').textContent = ti('scanStatus');
     const constraints = { video: { facingMode: { ideal: currentFacingMode } } };
     codeReader.decodeFromConstraints(constraints, video, (result, err) => {
       if (result) {
@@ -855,12 +989,12 @@ async function startCamera() {
           lastScannedTime = now;
           // 이미 있는 코드인지 확인
           if (continuousScans.includes(text)) {
-            document.getElementById('scanStatus').textContent = '⚠️ 이미 스캔됨: ' + text;
+            document.getElementById('scanStatus').textContent = ti('dupScanned', { t: text });
             return;
           }
           continuousScans.push(text);
           renderContinuousList();
-          document.getElementById('scanStatus').textContent = '✓ ' + continuousScans.length + '번째 스캔: ' + text;
+          document.getElementById('scanStatus').textContent = ti('nthScan', { n: continuousScans.length, t: text });
           // 비프음 + 진동
           try { navigator.vibrate && navigator.vibrate(100); } catch(e) {}
           try {
@@ -874,12 +1008,12 @@ async function startCamera() {
         }
 
         // 단일 스캔 모드
-        document.getElementById('scanStatus').textContent = '✓ 인식 완료: ' + text;
+        document.getElementById('scanStatus').textContent = ti('recognized', { t: text });
         setTimeout(() => {
           setLot(scanTarget, scanLotIdx, text);
           closeModal();
           renderRows();
-          showToast('바코드 인식 ✓ ' + text);
+          showToast(ti('recognizedToast', { t: text }));
         }, 300);
       }
     });
@@ -906,15 +1040,15 @@ function showCameraError(msg) {
 }
 
 function getCameraErrorMsg(e) {
-  if (e.name === 'NotAllowedError') return '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.';
-  if (e.name === 'NotFoundError') return '카메라를 찾을 수 없어요.';
-  if (e.name === 'NotReadableError') return '카메라가 다른 앱에서 사용 중이에요.';
-  return '카메라를 시작할 수 없어요: ' + (e.message || e.name);
+  if (e.name === 'NotAllowedError') return ti('camDenied');
+  if (e.name === 'NotFoundError') return ti('camNotFound');
+  if (e.name === 'NotReadableError') return ti('camBusy');
+  return ti('camFail', { m: (e.message || e.name) });
 }
 
 function flipCamera() {
   currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-  document.getElementById('scanStatus').textContent = '🔄 카메라 전환 중...';
+  document.getElementById('scanStatus').textContent = ti('camFlipping');
   stopCamera();
   setTimeout(() => startCamera(), 500);
 }
@@ -922,10 +1056,10 @@ function flipCamera() {
 // ── 연속 스캔 관련 ──
 function renderContinuousList() {
   const items = document.getElementById('contScanItems');
-  const count = document.getElementById('contScanCount');
-  count.textContent = continuousScans.length;
+  var head = document.getElementById('contScanHead');
+  if (head) head.innerHTML = ti('contHead', { n: '<span id="contScanCount">' + continuousScans.length + '</span>' });
   if (continuousScans.length === 0) {
-    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">스캔 대기 중...</div>';
+    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">' + ti('scanWaiting') + '</div>';
     return;
   }
   items.innerHTML = continuousScans.map((code, i) =>
@@ -948,7 +1082,7 @@ function clearContinuousList() {
 
 function applyContinuousScans() {
   if (continuousScans.length === 0) {
-    showToast('스캔된 바코드가 없어요.', 'error');
+    showToast(ti('noScans'), 'error');
     return;
   }
   // 현재 행의 LOT에 연속 스캔 결과 적용
@@ -959,7 +1093,7 @@ function applyContinuousScans() {
   }
   closeModal();
   renderRows();
-  showToast('✓ ' + continuousScans.length + '개 바코드 일괄 적용!');
+  showToast(ti('bulkApplied', { n: continuousScans.length }));
   continuousScans = [];
 }
 
@@ -982,8 +1116,8 @@ async function submitForm() {
   const workDate = document.getElementById('workDate').value;
   const remarks  = document.getElementById('remarks').value;
   const valid = rows.filter(r => r.sabun || r.lots.some(l=>l) || r.inspect);
-  if (!workDate) { showToast('작성일을 입력해주세요.', 'error'); return; }
-  if (valid.length === 0) { showToast('검사 내역을 1건 이상 입력해주세요.', 'error'); return; }
+  if (!workDate) { showToast(ti('needDate'), 'error'); return; }
+  if (valid.length === 0) { showToast(ti('needRows'), 'error'); return; }
 
   // 검사수량/합격/불합격 검증
   for (let i = 0; i < valid.length; i++) {
@@ -994,19 +1128,19 @@ async function submitForm() {
     const rowNum = rows.indexOf(r) + 1;
 
     if (ins <= 0) {
-      showToast(`${rowNum}행: 검사수량을 입력해주세요.`, 'error');
+      showToast(ti('needInspect', { n: rowNum }), 'error');
       return;
     }
     // 합격 또는 불합격 중 하나라도 입력 필수
     if (pas === null && fai === null) {
-      showToast(`${rowNum}행: 합격 또는 불합격 수량을 입력해주세요.`, 'error');
+      showToast(ti('needPassFail', { n: rowNum }), 'error');
       return;
     }
     // 수량 일치 검증
     const passQty = pas || 0;
     const failQty = fai || 0;
     if (passQty + failQty !== ins) {
-      showToast(`${rowNum}행: 합격(${passQty}) + 불합격(${failQty}) ≠ 검사수량(${ins})`, 'error');
+      showToast(ti('mismatch', { n: rowNum, p: passQty, f: failQty, i: ins }), 'error');
       return;
     }
   }
@@ -1015,20 +1149,20 @@ async function submitForm() {
   var lotEmpty = [], lotDate = [], lotBad = [];
   valid.forEach(function(r) {
     var ls = (r.lots || []).map(function(l) { return String(l || '').trim(); }).filter(Boolean);
-    if (!ls.length) { lotEmpty.push(r.sabun || '(사번 없음)'); return; }
+    if (!ls.length) { lotEmpty.push(r.sabun || ti('noSabun')); return; }
     ls.forEach(function(l) { var w = lotLooksWrong(l); if (w === '날짜/사번') lotDate.push((r.sabun || '') + ' ' + l); else if (w) lotBad.push((r.sabun || '') + ' ' + l); });
   });
   if (lotEmpty.length || lotDate.length || lotBad.length) {
     var m = '';
-    if (lotDate.length) m += '⚠ LOT 칸에 날짜나 사번으로 보이는 값이 있어요: ' + lotDate.join(', ') + '\n   → 성형 LOT 은 박스 라벨의 C… 번호예요. 스캔 버튼으로 찍어주세요.\n';
-    if (lotBad.length) m += '⚠ 성형 LOT 형식(예 C261102010)이 아닌 값: ' + lotBad.join(', ') + '\n';
-    if (lotEmpty.length) m += '⚠ LOT 이 비어 있는 행: ' + lotEmpty.join(', ') + '\n';
-    m += '\n이대로 저장하면 LOT 추적에서 이 검사 건이 연결되지 않아요.\n\n그래도 저장할까요?';
+    if (lotDate.length) m += ti('lotDateWarn', { l: lotDate.join(', ') });
+    if (lotBad.length) m += ti('lotBadWarn', { l: lotBad.join(', ') });
+    if (lotEmpty.length) m += ti('lotEmptyWarn', { l: lotEmpty.join(', ') });
+    m += ti('lotSaveWarn');
     if (!confirm(m)) return;
   }
 
   const btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = editingRecordId ? '수정 중...' : '제출 중...';
+  btn.disabled = true; btn.textContent = editingRecordId ? ti('editing') : t('common', 'submitting');
 
   // 수정 모드: update
   if (editingRecordId) {
@@ -1052,8 +1186,8 @@ async function submitForm() {
       .eq('created_by_name', MY_NAME);
 
     if (error) {
-      showToast('수정 실패: ' + error.message, 'error');
-      btn.disabled = false; btn.textContent = '수정 저장';
+      showToast(ti('editFail', { m: error.message }), 'error');
+      btn.disabled = false; btn.textContent = ti('editSave');
       return;
     }
 
@@ -1067,9 +1201,9 @@ async function submitForm() {
       });
     } catch(e) {}
 
-    showToast('✓ 수정 완료!');
+    showToast(ti('editDone'));
     editingRecordId = null;
-    btn.textContent = '제출하기';
+    btn.textContent = t('common', 'submit');
     btn.style.background = ''; btn.style.borderColor = '';
     btn.disabled = false;
     const editBadge = document.getElementById('editModeBadge');
@@ -1096,10 +1230,10 @@ async function submitForm() {
 
   const { error } = await db.from('inspection_reports').insert(records);
   if (error) {
-    showToast('저장 실패: ' + error.message, 'error');
-    btn.disabled = false; btn.textContent = '제출하기';
+    showToast(ti('saveFail', { m: error.message }), 'error');
+    btn.disabled = false; btn.textContent = t('common', 'submit');
   } else {
-    showToast('✓ 저장 완료! DB에 정상 저장됐어요');
+    showToast(ti('saveDone'));
     setTimeout(() => { resetForm(); loadMyHistory(); }, 1800);
   }
 }
@@ -1109,7 +1243,7 @@ function resetForm() {
   editingRecordId = null;
   document.getElementById('remarks').value = '';
   const btn = document.getElementById('submitBtn');
-  btn.disabled = false; btn.textContent = '제출하기';
+  btn.disabled = false; btn.textContent = t('common', 'submit');
   btn.style.background = ''; btn.style.borderColor = '';
   const editBadge = document.getElementById('editModeBadge');
   if (editBadge) editBadge.style.display = 'none';
@@ -1127,7 +1261,7 @@ function showToast(msg, type) {
 async function loadMyHistory() {
   const workDate = document.getElementById('workDate').value;
   if (!workDate || !MY_NAME) {
-    document.getElementById('myHistoryBody').innerHTML = '<div class="hist-empty">로그인 정보를 확인 중...</div>';
+    document.getElementById('myHistoryBody').innerHTML = '<div class="hist-empty">' + ti('checkingLogin') + '</div>';
     return;
   }
 
@@ -1135,7 +1269,7 @@ async function loadMyHistory() {
   var titleEl = document.getElementById('myHistoryTitle');
   if (titleEl) {
     var isToday = workDate === todayStr();
-    titleEl.textContent = isToday ? '오늘 내 제출 내역' : workDate + ' 제출 내역';
+    titleEl.textContent = isToday ? ti('todayHistory') : ti('dateHistory', { d: workDate });
   }
 
   const { data, error } = await db.from('inspection_reports')
@@ -1149,17 +1283,17 @@ async function loadMyHistory() {
   const countEl = document.getElementById('myHistoryCount');
 
   if (error) {
-    body.innerHTML = '<div class="hist-empty" style="color:#ef4444">조회 실패</div>';
-    countEl.textContent = '0건';
+    body.innerHTML = '<div class="hist-empty" style="color:#ef4444">' + ti('queryFail') + '</div>';
+    countEl.textContent = cntTxt(0);
     return;
   }
 
   const list = data || [];
-  countEl.textContent = list.length + '건';
-  var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = list.length + '건';   // 2026-12-16 2차 머리 칩
+  countEl.textContent = cntTxt(list.length);
+  var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = cntTxt(list.length);   // 2026-12-16 2차 머리 칩
 
   if (list.length === 0) {
-    body.innerHTML = '<div class="hist-empty">' + workDate + ' 제출 내역이 없습니다.</div>';
+    body.innerHTML = '<div class="hist-empty">' + ti('noHistory', { d: workDate }) + '</div>';
     return;
   }
 
@@ -1169,34 +1303,34 @@ async function loadMyHistory() {
 
   body.innerHTML = `
     <div class="hist-sum">
-      오늘 총 <b class="blue">${list.length}건</b> ·
-      검사 <b class="blue">${totalInspect.toLocaleString()} EA</b> /
-      합격 <b class="pass">${totalPass.toLocaleString()} EA</b> /
-      불합격 <b class="red">${totalFail.toLocaleString()} EA</b>
+      ${ti('sumTotal')} <b class="blue">${cntTxt(list.length)}</b> ·
+      ${ti('stInspected')} <b class="blue">${totalInspect.toLocaleString()} EA</b> /
+      ${ti('stPassed')} <b class="pass">${totalPass.toLocaleString()} EA</b> /
+      ${ti('stFailed')} <b class="red">${totalFail.toLocaleString()} EA</b>
     </div>
     <div class="table-wrap">
       <table class="hist-table">
         <thead>
           <tr>
             <th class="c">NO</th>
-            <th>사번</th>
-            <th>작업자</th>
-            <th>LOT No.</th>
-            <th class="r">검사</th>
-            <th class="r">합격</th>
-            <th class="r">불합격</th>
-            <th>불량유형</th>
-            <th>비고</th>
-            <th class="c">재검</th>
-            <th>특이사항</th>
-            <th>제출시간</th>
-            <th class="c">작업</th>
+            <th>${t('common','sabun')}</th>
+            <th>${t('common','worker')}</th>
+            <th>${ti('thLotNo')}</th>
+            <th class="r">${ti('stInspected')}</th>
+            <th class="r">${ti('stPassed')}</th>
+            <th class="r">${ti('stFailed')}</th>
+            <th>${ti('thDefTypeS')}</th>
+            <th>${t('common','note')}</th>
+            <th class="c">${ti('thRecheck')}</th>
+            <th>${ti('thRemarks')}</th>
+            <th>${t('common','submitTime')}</th>
+            <th class="c">${t('common','action')}</th>
           </tr>
         </thead>
         <tbody>
           ${list.map((r, i) => {
             const lots = (r.lot_nos || []).join(', ');
-            const time = r.created_at ? new Date(r.created_at).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) : '';
+            const time = r.created_at ? (getCurrentLang() === 'ko' ? new Date(r.created_at).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) : new Date(r.created_at).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false})) : '';
             const isEditing = editingRecordId === r.id;
             return `<tr class="${isEditing ? 'editing' : ''}">
               <td class="c">${i+1}</td>
@@ -1206,15 +1340,15 @@ async function loadMyHistory() {
               <td class="r" style="font-weight:600">${(r.inspect_qty||0).toLocaleString()}</td>
               <td class="r pass">${(r.pass_qty||0).toLocaleString()}</td>
               <td class="r red">${(r.fail_qty||0).toLocaleString()}</td>
-              <td class="muted">${r.defect_type||''}</td>
+              <td class="muted">${dtText(r.defect_type)}</td>
               <td class="muted">${r.defect_memo||'-'}</td>
-              <td class="c">${r.recheck ? '<span style="color:#243bb2;font-weight:700">재검</span>' : '-'}</td>
+              <td class="c">${r.recheck ? '<span style="color:#243bb2;font-weight:700">' + ti('recheckTag') + '</span>' : '-'}</td>
               <td class="muted">${r.remarks||'-'}</td>
               <td class="muted">${time}</td>
               <td class="c" style="white-space:nowrap">
                 ${isEditing
-                  ? '<span style="color:#b45309;font-size:11px;font-weight:600">수정 중...</span>'
-                  : `<button class="row-btn" onclick="editMyRecord('${r.id}')">수정</button><button class="row-btn danger" onclick="deleteMyRecord('${r.id}')">삭제</button>`
+                  ? '<span style="color:#b45309;font-size:11px;font-weight:600">' + ti('editing') + '</span>'
+                  : `<button class="row-btn" onclick="editMyRecord('${r.id}')">${ti('edit')}</button><button class="row-btn danger" onclick="deleteMyRecord('${r.id}')">${t('common','delete')}</button>`
                 }
               </td>
             </tr>`;
@@ -1233,7 +1367,7 @@ async function editMyRecord(id) {
     .single();
   
   if (error || !data) {
-    showToast('데이터를 불러올 수 없습니다.', 'error');
+    showToast(ti('loadFail'), 'error');
     return;
   }
   
@@ -1265,7 +1399,7 @@ async function editMyRecord(id) {
   
   // 수정 모드 UI 표시
   const submitBtn = document.getElementById('submitBtn');
-  submitBtn.textContent = '수정 저장';
+  submitBtn.textContent = ti('editSave');
   submitBtn.style.background = '#b45309'; submitBtn.style.borderColor = '#b45309';
   
   // 수정 중 배지 표시
@@ -1276,7 +1410,7 @@ async function editMyRecord(id) {
     editBadge.className = 'chip edit';   // 2026-12-16 2차: 페이지 머리의 칩으로
     document.getElementById('editSlot').appendChild(editBadge);
   }
-  editBadge.innerHTML = '수정 모드 <button type="button" onclick="cancelEdit()">수정 취소</button>';
+  editBadge.innerHTML = ti('editMode') + ' <button type="button" onclick="cancelEdit()">' + ti('cancelEdit') + '</button>';
   editBadge.style.display = 'inline-flex';
   
   // 내역 테이블 갱신 (수정 중 행 강조)
@@ -1284,14 +1418,14 @@ async function editMyRecord(id) {
   
   // 입력 영역(맨 위)으로 스크롤
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  showToast('수정할 내용을 변경 후 "수정 저장"을 눌러주세요');
+  showToast(ti('editHint'));
 }
 
 function cancelEdit() {
   editingRecordId = null;
   
   const submitBtn = document.getElementById('submitBtn');
-  submitBtn.textContent = '제출하기';
+  submitBtn.textContent = t('common', 'submit');
   submitBtn.style.background = ''; submitBtn.style.borderColor = '';
   
   const editBadge = document.getElementById('editModeBadge');
@@ -1299,11 +1433,11 @@ function cancelEdit() {
   
   resetForm();
   loadMyHistory();
-  showToast('수정이 취소되었습니다.');
+  showToast(ti('editCancelled'));
 }
 
 async function deleteMyRecord(id) {
-  if (!confirm('이 제출 내역을 삭제할까요?')) return;
+  if (!confirm(ti('deleteConfirm'))) return;
   
   const { error } = await db.from('inspection_reports')
     .update({ deleted_at: new Date().toISOString() })
@@ -1311,7 +1445,7 @@ async function deleteMyRecord(id) {
     .eq('created_by_name', MY_NAME);
   
   if (error) {
-    showToast('삭제 실패: ' + error.message, 'error');
+    showToast(ti('deleteFail', { m: error.message }), 'error');
     return;
   }
   
@@ -1325,7 +1459,7 @@ async function deleteMyRecord(id) {
     });
   } catch(e) {}
   
-  showToast('✓ 삭제 완료');
+  showToast(ti('deleteDone'));
   loadMyHistory();
 }
 
@@ -1336,7 +1470,9 @@ async function deleteMyRecord(id) {
     if (!user) return;
   }
   document.getElementById('authCheckOverlay').style.display = 'none';
-  
+  applyI18N();   // 2026-12-21 다국어 2묶음 — 언어 선택은 상단 메뉴(크로스, FIELD_TOPNAV_PLAN_D 6절) 몫이라 페이지 안에 두지 않음
+  ['headCount', 'myHistoryCount'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = cntTxt(0); });
+  renderContinuousList();
   document.getElementById('workDate').value = todayStr();
   onDateChange();
   await loadMasterData();
