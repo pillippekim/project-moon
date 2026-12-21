@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════════
 // i18n.js — Project Moon 다국어 지원 모듈
-// 지원 언어: ko(한국어), id(인도네시아어), en(영어)
+// 지원 언어: ko(한국어), id(인도네시아어), en(영어) · vi(베트남어)는 사전이 갖춰지면 window.HKHT_LANG_VI = true 로 켠다(topnav.js 언어 칸)
+// 2026-12-21(크로스, 사장님 12/18 지시): 빈 번역은 한국어가 아니라 **영어**로 떨어진다 — 외국인 담당자가 한국어를 만나지 않게. 규칙: 고른 언어 → en → ko.
 // ═══════════════════════════════════════════════
 
 const I18N = {
@@ -196,11 +197,18 @@ function getCurrentLang() {
 }
 
 // 번역 텍스트 가져오기: t('common', 'submit') → '제출하기' / 'Kirim' / 'Submit'
+// 빈 번역 폴백 한 벌: 고른 언어 → en → ko (2026-12-21). 한국어를 골랐으면 ko 그대로.
+function i18nPick(obj, lang) {
+  if (!obj) return '';
+  if (lang === 'ko') return obj.ko || '';
+  return obj[lang] || obj.en || obj.ko || '';
+}
+
 function t(section, key) {
   const lang = getCurrentLang();
   try {
-    const text = I18N[section][key][lang];
-    return text || I18N[section][key]['ko'] || key;
+    const text = i18nPick(I18N[section][key], lang);
+    return text || key;
   } catch(e) {
     return key;
   }
@@ -465,10 +473,10 @@ function autoTranslatePage() {
     if (!text || text.length > 80) return;
     
     // 정확히 매칭
-    if (AUTO_TRANSLATE[text] && AUTO_TRANSLATE[text][lang]) {
+    if (AUTO_TRANSLATE[text] && i18nPick(AUTO_TRANSLATE[text], lang)) {
       const before = el.textContent.match(/^(\s*)/)[0];
       const after = el.textContent.match(/(\s*)$/)[0];
-      el.textContent = before + AUTO_TRANSLATE[text][lang] + after;
+      el.textContent = before + i18nPick(AUTO_TRANSLATE[text], lang) + after;
       return;
     }
     
@@ -476,8 +484,8 @@ function autoTranslatePage() {
     if (el.children.length === 0 && el.tagName !== 'OPTION') {
       let changed = text;
       for (const [ko, trans] of Object.entries(AUTO_TRANSLATE)) {
-        if (trans[lang] && ko.length >= 2 && changed.includes(ko)) {
-          changed = changed.replace(ko, trans[lang]);
+        if (i18nPick(trans, lang) && ko.length >= 2 && changed.includes(ko)) {
+          changed = changed.replace(ko, i18nPick(trans, lang));
         }
       }
       if (changed !== text) {
@@ -492,8 +500,8 @@ function autoTranslatePage() {
     if (el.children.length > 0) return;
     const text = el.textContent.trim();
     if (!text || text.length > 80) return;
-    if (AUTO_TRANSLATE[text] && AUTO_TRANSLATE[text][lang]) {
-      el.textContent = AUTO_TRANSLATE[text][lang];
+    if (AUTO_TRANSLATE[text] && i18nPick(AUTO_TRANSLATE[text], lang)) {
+      el.textContent = i18nPick(AUTO_TRANSLATE[text], lang);
     }
   });
   
@@ -515,8 +523,8 @@ function autoTranslatePage() {
   document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(el => {
     const ph = el.placeholder;
     for (const [ko, trans] of Object.entries(placeholderMap)) {
-      if (ph.includes(ko) && trans[lang]) {
-        el.placeholder = el.placeholder.replace(ko, trans[lang]);
+      if (ph.includes(ko) && i18nPick(trans, lang)) {
+        el.placeholder = el.placeholder.replace(ko, i18nPick(trans, lang));
       }
     }
   });
@@ -526,8 +534,8 @@ function autoTranslatePage() {
     if (sel.closest('#langSelector')) return;
     sel.querySelectorAll('option').forEach(opt => {
       const text = opt.textContent.trim();
-      if (AUTO_TRANSLATE[text] && AUTO_TRANSLATE[text][lang]) {
-        opt.textContent = AUTO_TRANSLATE[text][lang];
+      if (AUTO_TRANSLATE[text] && i18nPick(AUTO_TRANSLATE[text], lang)) {
+        opt.textContent = i18nPick(AUTO_TRANSLATE[text], lang);
       }
     });
   });
