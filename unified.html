@@ -10,146 +10,160 @@
 <script src="i18n.js"></script>
 <script>
 /* 2026-12-21 다국어 2묶음(작업일지): 통합 작업일지 페이지 사전 — 공통 i18n.js 는 포털(크로스) 몫이라 페이지 사전으로 보강. 용어는 hkht-ops/I18N_GLOSSARY.md.
-   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 2차에서 채움. 저장값(DB: 근무 주간/야간, 사상·조립 방식 data-v, 불량유형 이름, 점검 판정 ○△×│, 입고대기 note, unified_group)은 한국어 그대로, 화면 글자만 바꿈.
+   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 12/22 채움(사장님 적용 대상: 통합 = 인니·베트남·영, 현지 검토 전). 저장값(DB: 근무 주간/야간, 사상·조립 방식 data-v, 불량유형 이름, 점검 판정 ○△×│, 입고대기 note, unified_group)은 한국어 그대로, 화면 글자만 바꿈.
    점검 상태 판정은 글자 정규식 대신 #safetyStatus 의 data-mode/data-sub 로 (영어에서도 safety_collapse.js 의 /Completed/ 와 맞음). 언어 선택은 상단바 🌐. */
 I18N.uni = {
-  title:        { ko: '통합 작업일지', en: 'Combined report' },
-  siteTitle:    { ko: '통합 작업일지 | 한국하이테크', en: 'Combined report | HKHT' },
-  authChecking: { ko: '권한 확인 중...', en: 'Checking access...' },
-  chipDate:     { ko: '일자', en: 'Date' }, chipShift: { ko: '근무', en: 'Shift' }, chipEquip: { ko: '설비', en: 'Machine' }, chipSafety: { ko: '설비점검', en: 'Check' },
-  na:           { ko: '해당 없음', en: 'N/A' }, needSelect: { ko: '선택 필요', en: 'Select' }, none: { ko: '없음', en: 'None' },
-  todaySubmit:  { ko: '오늘 제출', en: 'Submitted today' }, cnt: { ko: '건', en: ' ' },
-  myHistoryBtn: { ko: '내 통합 일지', en: 'My combined reports' },
-  editBarText:  { ko: '제출 내역을 수정하고 있어요', en: 'Editing a submission' }, cancelEdit: { ko: '수정 취소', en: 'Cancel edit' },
-  workDate:     { ko: '작업일', en: 'Work date' }, shift: { ko: '근무', en: 'Shift' }, shiftDay: { ko: '주간', en: 'Day' }, shiftNight: { ko: '야간', en: 'Night' },
-  workerPh:     { ko: '작업자명', en: 'Worker name' }, equipment: { ko: '설비', en: 'Machine' }, equipHint: { ko: '(조립·사상 시 선택)', en: '(for assembly · finishing)' },
-  startTime:    { ko: '시작 시간', en: 'Start time' }, endTime: { ko: '종료 시간', en: 'End time' },
-  procTitle:    { ko: '진행한 공정', en: 'Processes done' },
-  procHint:     { ko: '누른 공정의 입력칸만 아래에 보여요 · 저장하면 공정마다 일지 한 건씩 같은 LOT 로 연결', en: 'Only the selected processes show below · each process is saved as its own report linked by the same LOT' },
-  pSasang:      { ko: '사상', en: 'Finishing' }, pAssembly: { ko: '조립', en: 'Assembly' }, pInspect: { ko: '검사', en: 'Inspection' }, pPack: { ko: '포장', en: 'Packaging' },
-  sasangMethod: { ko: '사상 방식', en: 'Finishing method' }, mHand: { ko: '수사상', en: 'Hand finishing' }, mMachine: { ko: '기계사상', en: 'Machine finishing' },
-  assemblyMethod:{ ko: '조립 방식', en: 'Assembly method' }, mManual: { ko: '수동조립', en: 'Manual assembly' }, mAuto: { ko: '자동조립', en: 'Auto assembly' }, mHandwork: { ko: '수작업', en: 'Hand work' },
-  safetyTitle:  { ko: '일일 설비 점검', en: 'Daily machine check' }, safetySub: { ko: '— 조립·사상 일지와 같은 점검표', en: '— same check sheet as assembly · finishing' },
-  safetyNoteNone:{ ko: '조립 또는 사상을 체크하고 설비를 고르면 그 설비의 오늘 점검 여부를 확인해요. 검사·포장만 하는 경우에는 점검이 필요 없어요.', en: 'Tick assembly or finishing and pick a machine to check whether it was inspected today. Inspection · packaging only needs no check.' },
-  lockMsg:      { ko: '설비 점검 완료 후 입력·제출 가능', en: 'Complete the machine check first' },
-  lockMsgSubmit:{ ko: '설비 점검 완료 후 제출 가능', en: 'Complete the machine check before submitting' },
-  qtyTitle:     { ko: '제품 · LOT · 수량', en: 'Product · LOT · qty' },
-  qtyHint:      { ko: '앞 공정 수량을 넣으면 뒤 공정 수량이 같은 값으로 따라와요 (수정 가능)', en: 'Later processes follow the earlier qty automatically (editable)' },
-  sabun:        { ko: '사번 / 품번', en: 'Product code / part no.' }, sabunPh: { ko: '예) 502209', en: 'e.g. 502209' },
-  productName:  { ko: '제품명', en: 'Product name' }, optional: { ko: '(선택)', en: '(optional)' },
-  lot:          { ko: '성형 LOT', en: 'Molding LOT' }, lotPh: { ko: 'LOT 번호 (스캔 또는 입력)', en: 'LOT No. (scan or type)' }, scan: { ko: '스캔', en: 'Scan' }, addLot: { ko: '+ LOT 추가', en: '+ Add LOT' }, lotLinePh: { ko: 'LOT 번호', en: 'LOT No.' },
-  prodQty:      { ko: '생산 수량', en: 'Production qty' }, defectQty: { ko: '불량 수량', en: 'Defect qty' },
-  inspQty:      { ko: '검사 수량', en: 'Inspected' }, passQty: { ko: '합격', en: 'Passed' }, failQty: { ko: '불량', en: 'Failed' },
-  defType:      { ko: '불량유형 (유형별 수량)', en: 'Defect type (qty by type)' }, defPh: { ko: '불량 발생 시 선택', en: 'Select if defects' },
-  defectMemo:   { ko: '비고(검사)', en: 'Note (inspection)' }, recheckLbl: { ko: '재검사', en: 'Recheck' }, recheck: { ko: '재검', en: 'Recheck' },
-  packQty:      { ko: '포장 수량', en: 'Packed qty' },
-  qtyNote:      { ko: '사상·조립 생산수량을 넣으면 검사·포장 수량이 같은 값으로 따라오고, 불량 입력 시 포장은 합격 수량으로 제안됩니다.', en: 'Finishing/assembly qty flows into inspection and packaging; with defects, packing is suggested as the passed qty.' },
-  noteLbl:      { ko: '비고 (공통)', en: 'Note (all processes)' }, notePh: { ko: '(선택) 사상·조립·포장 일지에 함께 기록됩니다', en: '(optional) saved to the finishing · assembly · packaging reports' },
-  histToday:    { ko: '오늘 내 통합 일지', en: 'My combined reports today' }, histDate: { ko: '{d} 내 통합 일지', en: 'My combined reports on {d}' },
-  histNote:     { ko: '이 화면에서 제출한 건만 보여요. 각 공정 화면에서 직접 쓴 일지는 그 화면에서 관리해 주세요. 삭제하면 사상·조립·검사·포장 일지에서 함께 삭제돼요.', en: 'Only submissions from this screen are listed. Reports written on a process screen are managed there. Deleting removes the finishing · assembly · inspection · packaging reports together.' },
-  selProc:      { ko: '선택 공정', en: 'Processes' },
-  dmTitle:      { ko: '불량유형별 수량 입력', en: 'Enter qty by defect type' }, dmSub: { ko: '유형을 선택하고 수량을 입력하세요', en: 'Pick a type and enter the qty' }, dmTotal: { ko: '합계 (불량 수량)', en: 'Total (defect qty)' }, apply: { ko: '적용', en: 'Apply' },
+  title: { ko: '통합 작업일지', en: 'Combined report', id: 'Laporan gabungan', vi: 'Báo cáo tổng hợp' },
+  siteTitle: { ko: '통합 작업일지 | 한국하이테크', en: 'Combined report | HKHT', id: 'Laporan gabungan | HKHT', vi: 'Báo cáo tổng hợp | HKHT' },
+  authChecking: { ko: '권한 확인 중...', en: 'Checking access...', id: 'Memeriksa akses...', vi: 'Đang kiểm tra quyền...' },
+  chipDate: { ko: '일자', en: 'Date', id: 'Tanggal', vi: 'Ngày' }, chipShift: { ko: '근무', en: 'Shift', id: 'Shift', vi: 'Ca' }, chipEquip: { ko: '설비', en: 'Machine', id: 'Mesin', vi: 'Máy' }, chipSafety: { ko: '설비점검', en: 'Check', id: 'Periksa', vi: 'Kiểm tra' },
+  na: { ko: '해당 없음', en: 'N/A', id: 'Tidak ada', vi: 'Không áp dụng' }, needSelect: { ko: '선택 필요', en: 'Select', id: 'Pilih', vi: 'Chọn' }, none: { ko: '없음', en: 'None', id: 'Tidak ada', vi: 'Không có' },
+  todaySubmit: { ko: '오늘 제출', en: 'Submitted today', id: 'Dikirim hari ini', vi: 'Đã gửi hôm nay' }, cnt: { ko: '건', en: ' ', id: ' ', vi: ' ' },
+  myHistoryBtn: { ko: '내 통합 일지', en: 'My combined reports', id: 'Laporan gabungan saya', vi: 'Báo cáo tổng hợp của tôi' },
+  editBarText: { ko: '제출 내역을 수정하고 있어요', en: 'Editing a submission', id: 'Sedang mengubah kiriman', vi: 'Đang sửa bản đã gửi' }, cancelEdit: { ko: '수정 취소', en: 'Cancel edit', id: 'Batal ubah', vi: 'Hủy sửa' },
+  workDate: { ko: '작업일', en: 'Work date', id: 'Tanggal kerja', vi: 'Ngày làm việc' }, shift: { ko: '근무', en: 'Shift', id: 'Shift', vi: 'Ca' }, shiftDay: { ko: '주간', en: 'Day', id: 'Siang', vi: 'Ca ngày' }, shiftNight: { ko: '야간', en: 'Night', id: 'Malam', vi: 'Ca đêm' },
+  workerPh: { ko: '작업자명', en: 'Worker name', id: 'Nama pekerja', vi: 'Tên công nhân' }, equipment: { ko: '설비', en: 'Machine', id: 'Mesin', vi: 'Máy' }, equipHint: { ko: '(조립·사상 시 선택)', en: '(for assembly · finishing)', id: '(untuk perakitan · finishing)', vi: '(cho lắp ráp · mài bavia)' },
+  startTime: { ko: '시작 시간', en: 'Start time', id: 'Waktu mulai', vi: 'Giờ bắt đầu' }, endTime: { ko: '종료 시간', en: 'End time', id: 'Waktu selesai', vi: 'Giờ kết thúc' },
+  procTitle: { ko: '진행한 공정', en: 'Processes done', id: 'Proses yang dikerjakan', vi: 'Công đoạn đã làm' },
+  procHint: { ko: '누른 공정의 입력칸만 아래에 보여요 · 저장하면 공정마다 일지 한 건씩 같은 LOT 로 연결', en: 'Only the selected processes show below · each process is saved as its own report linked by the same LOT', id: 'Hanya proses yang dipilih tampil di bawah · tiap proses disimpan sebagai laporan sendiri dengan LOT yang sama', vi: 'Chỉ công đoạn đã chọn hiện bên dưới · mỗi công đoạn lưu thành một báo cáo riêng, cùng LOT' },
+  pSasang: { ko: '사상', en: 'Finishing', id: 'Finishing', vi: 'Mài bavia' }, pAssembly: { ko: '조립', en: 'Assembly', id: 'Perakitan', vi: 'Lắp ráp' }, pInspect: { ko: '검사', en: 'Inspection', id: 'Inspeksi', vi: 'Kiểm tra' }, pPack: { ko: '포장', en: 'Packaging', id: 'Pengemasan', vi: 'Đóng gói' },
+  sasangMethod: { ko: '사상 방식', en: 'Finishing method', id: 'Metode finishing', vi: 'Cách mài bavia' }, mHand: { ko: '수사상', en: 'Hand finishing', id: 'Finishing tangan', vi: 'Mài tay' }, mMachine: { ko: '기계사상', en: 'Machine finishing', id: 'Finishing mesin', vi: 'Mài máy' },
+  assemblyMethod: { ko: '조립 방식', en: 'Assembly method', id: 'Metode perakitan', vi: 'Cách lắp ráp' }, mManual: { ko: '수동조립', en: 'Manual assembly', id: 'Rakit manual', vi: 'Lắp thủ công' }, mAuto: { ko: '자동조립', en: 'Auto assembly', id: 'Rakit otomatis', vi: 'Lắp tự động' }, mHandwork: { ko: '수작업', en: 'Hand work', id: 'Kerja tangan', vi: 'Làm bằng tay' },
+  safetyTitle: { ko: '일일 설비 점검', en: 'Daily machine check', id: 'Pemeriksaan mesin harian', vi: 'Kiểm tra máy hàng ngày' }, safetySub: { ko: '— 조립·사상 일지와 같은 점검표', en: '— same check sheet as assembly · finishing', id: '— lembar periksa sama dengan laporan perakitan · finishing', vi: '— cùng phiếu kiểm tra với lắp ráp · mài bavia' },
+  safetyNoteNone: { ko: '조립 또는 사상을 체크하고 설비를 고르면 그 설비의 오늘 점검 여부를 확인해요. 검사·포장만 하는 경우에는 점검이 필요 없어요.', en: 'Tick assembly or finishing and pick a machine to check whether it was inspected today. Inspection · packaging only needs no check.', id: 'Centang perakitan atau finishing lalu pilih mesin untuk melihat apakah sudah diperiksa hari ini. Hanya inspeksi · pengemasan tidak perlu pemeriksaan.', vi: 'Tích lắp ráp hoặc mài bavia rồi chọn máy để xem máy đã được kiểm tra hôm nay chưa. Chỉ kiểm tra · đóng gói thì không cần.' },
+  lockMsg: { ko: '설비 점검 완료 후 입력·제출 가능', en: 'Complete the machine check first', id: 'Selesaikan pemeriksaan mesin dulu', vi: 'Hoàn thành kiểm tra máy trước' },
+  lockMsgSubmit: { ko: '설비 점검 완료 후 제출 가능', en: 'Complete the machine check before submitting', id: 'Selesaikan pemeriksaan mesin sebelum mengirim', vi: 'Hoàn thành kiểm tra máy trước khi gửi' },
+  qtyTitle: { ko: '제품 · LOT · 수량', en: 'Product · LOT · qty', id: 'Produk · LOT · jumlah', vi: 'Sản phẩm · LOT · số lượng' },
+  qtyHint: { ko: '앞 공정 수량을 넣으면 뒤 공정 수량이 같은 값으로 따라와요 (수정 가능)', en: 'Later processes follow the earlier qty automatically (editable)', id: 'Jumlah proses berikutnya mengikuti proses sebelumnya secara otomatis (bisa diubah)', vi: 'Số lượng công đoạn sau tự theo công đoạn trước (có thể sửa)' },
+  sabun: { ko: '사번 / 품번', en: 'Product code / part no.', id: 'Kode produk / no. part', vi: 'Mã sản phẩm / mã part' }, sabunPh: { ko: '예) 502209', en: 'e.g. 502209', id: 'cth) 502209', vi: 'VD) 502209' },
+  productName: { ko: '제품명', en: 'Product name', id: 'Nama produk', vi: 'Tên sản phẩm' }, optional: { ko: '(선택)', en: '(optional)', id: '(opsional)', vi: '(tùy chọn)' },
+  lot: { ko: '성형 LOT', en: 'Molding LOT', id: 'LOT molding', vi: 'LOT ép khuôn' }, lotPh: { ko: 'LOT 번호 (스캔 또는 입력)', en: 'LOT No. (scan or type)', id: 'No. LOT (pindai atau ketik)', vi: 'Số LOT (quét hoặc nhập)' }, scan: { ko: '스캔', en: 'Scan', id: 'Pindai', vi: 'Quét' }, addLot: { ko: '+ LOT 추가', en: '+ Add LOT', id: '+ Tambah LOT', vi: '+ Thêm LOT' }, lotLinePh: { ko: 'LOT 번호', en: 'LOT No.', id: 'No. LOT', vi: 'Số LOT' },
+  prodQty: { ko: '생산 수량', en: 'Production qty', id: 'Jumlah produksi', vi: 'Số lượng sản xuất' }, defectQty: { ko: '불량 수량', en: 'Defect qty', id: 'Jumlah cacat', vi: 'Số lỗi' },
+  inspQty: { ko: '검사 수량', en: 'Inspected', id: 'Diperiksa', vi: 'Đã kiểm' }, passQty: { ko: '합격', en: 'Passed', id: 'Lulus', vi: 'Đạt' }, failQty: { ko: '불량', en: 'Failed', id: 'Cacat', vi: 'Lỗi' },
+  defType: { ko: '불량유형 (유형별 수량)', en: 'Defect type (qty by type)', id: 'Jenis cacat (jumlah per jenis)', vi: 'Loại lỗi (số lượng theo loại)' }, defPh: { ko: '불량 발생 시 선택', en: 'Select if defects', id: 'Pilih jika ada cacat', vi: 'Chọn nếu có lỗi' },
+  defectMemo: { ko: '비고(검사)', en: 'Note (inspection)', id: 'Catatan (inspeksi)', vi: 'Ghi chú (kiểm tra)' }, recheckLbl: { ko: '재검사', en: 'Recheck', id: 'Periksa ulang', vi: 'Kiểm tra lại' }, recheck: { ko: '재검', en: 'Recheck', id: 'Ulang', vi: 'Kiểm lại' },
+  packQty: { ko: '포장 수량', en: 'Packed qty', id: 'Jumlah dikemas', vi: 'Số lượng đóng gói' },
+  qtyNote: { ko: '사상·조립 생산수량을 넣으면 검사·포장 수량이 같은 값으로 따라오고, 불량 입력 시 포장은 합격 수량으로 제안됩니다.', en: 'Finishing/assembly qty flows into inspection and packaging; with defects, packing is suggested as the passed qty.', id: 'Jumlah finishing/perakitan mengalir ke inspeksi dan pengemasan; jika ada cacat, pengemasan disarankan = jumlah lulus.', vi: 'Số lượng mài bavia/lắp ráp tự chuyển sang kiểm tra và đóng gói; nếu có lỗi, đóng gói được gợi ý = số đạt.' },
+  noteLbl: { ko: '비고 (공통)', en: 'Note (all processes)', id: 'Catatan (semua proses)', vi: 'Ghi chú (chung)' }, notePh: { ko: '(선택) 사상·조립·포장 일지에 함께 기록됩니다', en: '(optional) saved to the finishing · assembly · packaging reports', id: '(opsional) disimpan ke laporan finishing · perakitan · pengemasan', vi: '(tùy chọn) lưu vào báo cáo mài bavia · lắp ráp · đóng gói' },
+  histToday: { ko: '오늘 내 통합 일지', en: 'My combined reports today', id: 'Laporan gabungan saya hari ini', vi: 'Báo cáo tổng hợp của tôi hôm nay' }, histDate: { ko: '{d} 내 통합 일지', en: 'My combined reports on {d}', id: 'Laporan gabungan saya {d}', vi: 'Báo cáo tổng hợp của tôi ngày {d}' },
+  histNote: { ko: '이 화면에서 제출한 건만 보여요. 각 공정 화면에서 직접 쓴 일지는 그 화면에서 관리해 주세요. 삭제하면 사상·조립·검사·포장 일지에서 함께 삭제돼요.', en: 'Only submissions from this screen are listed. Reports written on a process screen are managed there. Deleting removes the finishing · assembly · inspection · packaging reports together.', id: 'Hanya kiriman dari layar ini yang tampil. Laporan yang ditulis di layar proses dikelola di sana. Menghapus akan menghapus laporan finishing · perakitan · inspeksi · pengemasan sekaligus.', vi: 'Chỉ hiện bản gửi từ màn hình này. Báo cáo viết ở màn hình công đoạn thì quản lý ở đó. Xóa sẽ xóa cả báo cáo mài bavia · lắp ráp · kiểm tra · đóng gói.' },
+  selProc: { ko: '선택 공정', en: 'Processes', id: 'Proses', vi: 'Công đoạn' },
+  dmTitle: { ko: '불량유형별 수량 입력', en: 'Enter qty by defect type', id: 'Isi jumlah per jenis cacat', vi: 'Nhập số lượng theo loại lỗi' }, dmSub: { ko: '유형을 선택하고 수량을 입력하세요', en: 'Pick a type and enter the qty', id: 'Pilih jenis lalu isi jumlah', vi: 'Chọn loại rồi nhập số lượng' }, dmTotal: { ko: '합계 (불량 수량)', en: 'Total (defect qty)', id: 'Total (jumlah cacat)', vi: 'Tổng (số lỗi)' }, apply: { ko: '적용', en: 'Apply', id: 'Terapkan', vi: 'Áp dụng' },
   // 동적 — 머리 칩 · 점검
-  checkDone:    { ko: '점검 완료', en: 'Completed' }, checkDoneShort: { ko: '완료', en: 'Done' }, notChecked: { ko: '점검 전', en: 'Not checked' }, inProgress: { ko: '점검 진행 중', en: 'In progress' }, checking: { ko: '확인 중…', en: 'Checking…' },
-  notTarget:    { ko: '점검 대상 아님', en: 'Not applicable' },
-  notTargetNote:{ ko: '"{e}"은(는) 설비 목록에 없는 과거 입력값이라 점검을 확인하지 않아요. 필요하면 목록에서 설비를 다시 골라 주세요.', en: '"{e}" is an old value not in the machine list, so no check is looked up. Pick a machine from the list if needed.' },
-  needEquip:    { ko: '설비 선택 필요', en: 'Select a machine' },
-  needEquipNote:{ ko: '조립·사상을 체크한 경우 <b>설비</b>를 골라야 해요. 위 설비 칸에서 사용 설비를 선택하면 오늘 점검 여부를 확인합니다. (설비 없이 손으로만 작업한 경우 → "수작업" 선택 시 점검 생략)', en: 'With assembly · finishing ticked, pick a <b>machine</b>. Selecting it above looks up today\'s check. (Hand work without a machine → choose "Hand work" to skip the check)' },
-  lockEquip:    { ko: '🔒 설비(또는 수작업)를 선택하면 입력·제출 가능', en: '🔒 Select a machine (or hand work) to enter and submit' },
-  manualSkip:   { ko: '수작업 — 점검 생략', en: 'Hand work — no check' },
-  manualNote:   { ko: '수작업(설비 없음)은 조립·사상 일지와 같이 설비 점검 없이 바로 작성할 수 있어요.', en: 'Hand work (no machine) can be entered without a machine check, as on the assembly · finishing reports.' },
-  needDate:     { ko: '작업일 필요', en: 'Work date needed' }, needDateNote: { ko: '작업일을 먼저 입력해 주세요.', en: 'Enter the work date first.' }, lockDate: { ko: '🔒 작업일을 입력해 주세요', en: '🔒 Enter the work date' },
-  checkingNote: { ko: '{e} 의 {d} 점검 기록을 확인하는 중…', en: 'Looking up the {d} check record for {e}…' },
-  sumOk:        { ko: '정상', en: 'OK' }, sumRepair: { ko: '수리요망', en: 'Needs repair' }, sumUnusable: { ko: '사용불가', en: 'Unusable' }, sumNotRun: { ko: '미가동', en: 'Not running' },
-  sheetSasang:  { ko: '사상 점검표', en: 'Finishing sheet' }, sheetAssembly: { ko: '조립 점검표', en: 'Assembly sheet' },
-  checkItem:    { ko: '점검항목', en: 'Check item' }, verdict: { ko: '판정', en: 'Result' }, itemN: { ko: '항목 {n}', en: 'Item {n}' },
-  applyAll:     { ko: '전체 적용:', en: 'Apply to all:' },
-  safetyRemarksPh: { ko: '설비점검 시 발견한 특이사항을 입력하세요', en: 'Enter anything found during the machine check' },
-  alreadyChecked: { ko: '이미 점검된 내용이에요. 고칠 게 있으면 바꾸고 다시 "점검 완료"를 누르세요.', en: 'Already checked. Change anything if needed and press "Complete check" again.' },
-  presetNormal: { ko: '모든 항목이 정상(○)으로 미리 설정돼 있어요 · 다르면 눌러서 바꾸세요', en: 'All items are preset to OK (○) · tap to change' },
-  completeBtn:  { ko: '점검 완료', en: 'Complete check' },
-  allSet:       { ko: '✓ 전체 항목 "{v}"로 설정됨', en: '✓ All items set to "{v}"' },
-  selEquipFirst:{ ko: '설비를 먼저 선택하세요.', en: 'Select a machine first.' }, enterDate: { ko: '작업일을 입력하세요.', en: 'Enter the work date.' },
-  zeroRows:     { ko: '반영 0건(권한 확인)', en: '0 rows affected (check permissions)' },
-  safetySaveFail:{ ko: '설비 점검 저장 실패 — 관리자에게 알려주세요.\n{m}', en: 'Could not save the machine check — tell your supervisor.\n{m}' },
-  safetyDone:   { ko: '✓ 설비 점검 완료! 수량을 입력하세요.', en: '✓ Machine check done! Enter the quantities.' },
+  checkDone: { ko: '점검 완료', en: 'Completed', id: 'Selesai', vi: 'Đã kiểm tra (Completed)' }, checkDoneShort: { ko: '완료', en: 'Done', id: 'Selesai', vi: 'Xong' }, notChecked: { ko: '점검 전', en: 'Not checked', id: 'Belum diperiksa', vi: 'Chưa kiểm tra' }, inProgress: { ko: '점검 진행 중', en: 'In progress', id: 'Sedang diperiksa', vi: 'Đang kiểm tra' }, checking: { ko: '확인 중…', en: 'Checking…', id: 'Memeriksa…', vi: 'Đang xác nhận…' },
+  notTarget: { ko: '점검 대상 아님', en: 'Not applicable', id: 'Tidak perlu diperiksa', vi: 'Không cần kiểm tra' },
+  notTargetNote: { ko: '"{e}"은(는) 설비 목록에 없는 과거 입력값이라 점검을 확인하지 않아요. 필요하면 목록에서 설비를 다시 골라 주세요.', en: '"{e}" is an old value not in the machine list, so no check is looked up. Pick a machine from the list if needed.', id: '"{e}" adalah nilai lama yang tidak ada di daftar mesin, jadi pemeriksaan tidak dicek. Pilih mesin dari daftar jika perlu.', vi: '"{e}" là giá trị cũ không có trong danh sách máy nên không tra kiểm tra. Nếu cần hãy chọn lại máy trong danh sách.' },
+  needEquip: { ko: '설비 선택 필요', en: 'Select a machine', id: 'Pilih mesin', vi: 'Chọn máy' },
+  needEquipNote: { ko: '조립·사상을 체크한 경우 <b>설비</b>를 골라야 해요. 위 설비 칸에서 사용 설비를 선택하면 오늘 점검 여부를 확인합니다. (설비 없이 손으로만 작업한 경우 → "수작업" 선택 시 점검 생략)', en: 'With assembly · finishing ticked, pick a <b>machine</b>. Selecting it above looks up today\'s check. (Hand work without a machine → choose "Hand work" to skip the check)', id: 'Jika perakitan · finishing dicentang, pilih <b>mesin</b>. Memilih mesin di atas akan mengecek pemeriksaan hari ini. (Kerja tangan tanpa mesin → pilih "Kerja tangan", pemeriksaan dilewati)', vi: 'Nếu tích lắp ráp · mài bavia, hãy chọn <b>máy</b>. Chọn máy ở trên sẽ tra kiểm tra hôm nay. (Làm bằng tay không dùng máy → chọn "Làm bằng tay", bỏ qua kiểm tra)' },
+  lockEquip: { ko: '🔒 설비(또는 수작업)를 선택하면 입력·제출 가능', en: '🔒 Select a machine (or hand work) to enter and submit', id: '🔒 Pilih mesin (atau kerja tangan) untuk mengisi dan mengirim', vi: '🔒 Chọn máy (hoặc làm bằng tay) để nhập và gửi' },
+  manualSkip: { ko: '수작업 — 점검 생략', en: 'Hand work — no check', id: 'Kerja tangan — tanpa pemeriksaan', vi: 'Làm bằng tay — không kiểm tra' },
+  manualNote: { ko: '수작업(설비 없음)은 조립·사상 일지와 같이 설비 점검 없이 바로 작성할 수 있어요.', en: 'Hand work (no machine) can be entered without a machine check, as on the assembly · finishing reports.', id: 'Kerja tangan (tanpa mesin) bisa langsung diisi tanpa pemeriksaan mesin, sama seperti laporan perakitan · finishing.', vi: 'Làm bằng tay (không máy) có thể nhập ngay không cần kiểm tra máy, như báo cáo lắp ráp · mài bavia.' },
+  needDate: { ko: '작업일 필요', en: 'Work date needed', id: 'Tanggal kerja diperlukan', vi: 'Cần ngày làm việc' }, needDateNote: { ko: '작업일을 먼저 입력해 주세요.', en: 'Enter the work date first.', id: 'Isi tanggal kerja dulu.', vi: 'Nhập ngày làm việc trước.' }, lockDate: { ko: '🔒 작업일을 입력해 주세요', en: '🔒 Enter the work date', id: '🔒 Isi tanggal kerja', vi: '🔒 Nhập ngày làm việc' },
+  checkingNote: { ko: '{e} 의 {d} 점검 기록을 확인하는 중…', en: 'Looking up the {d} check record for {e}…', id: 'Memeriksa catatan pemeriksaan {e} tanggal {d}…', vi: 'Đang tra kiểm tra ngày {d} của {e}…' },
+  sumOk: { ko: '정상', en: 'OK', id: 'Normal', vi: 'Bình thường' }, sumRepair: { ko: '수리요망', en: 'Needs repair', id: 'Perlu perbaikan', vi: 'Cần sửa' }, sumUnusable: { ko: '사용불가', en: 'Unusable', id: 'Tidak bisa dipakai', vi: 'Không dùng được' }, sumNotRun: { ko: '미가동', en: 'Not running', id: 'Tidak jalan', vi: 'Không chạy' },
+  sheetSasang: { ko: '사상 점검표', en: 'Finishing sheet', id: 'Lembar finishing', vi: 'Phiếu mài bavia' }, sheetAssembly: { ko: '조립 점검표', en: 'Assembly sheet', id: 'Lembar perakitan', vi: 'Phiếu lắp ráp' },
+  checkItem: { ko: '점검항목', en: 'Check item', id: 'Item periksa', vi: 'Hạng mục kiểm tra' }, verdict: { ko: '판정', en: 'Result', id: 'Hasil', vi: 'Kết quả' }, itemN: { ko: '항목 {n}', en: 'Item {n}', id: 'Item {n}', vi: 'Mục {n}' },
+  applyAll: { ko: '전체 적용:', en: 'Apply to all:', id: 'Terapkan semua:', vi: 'Áp dụng tất cả:' },
+  safetyRemarksPh: { ko: '설비점검 시 발견한 특이사항을 입력하세요', en: 'Enter anything found during the machine check', id: 'Tulis temuan saat pemeriksaan mesin', vi: 'Ghi điều phát hiện khi kiểm tra máy' },
+  alreadyChecked: { ko: '이미 점검된 내용이에요. 고칠 게 있으면 바꾸고 다시 "점검 완료"를 누르세요.', en: 'Already checked. Change anything if needed and press "Complete check" again.', id: 'Sudah diperiksa. Ubah jika perlu lalu tekan "Selesai" lagi.', vi: 'Đã kiểm tra rồi. Nếu cần sửa thì đổi rồi bấm "Hoàn thành kiểm tra" lại.' },
+  presetNormal: { ko: '모든 항목이 정상(○)으로 미리 설정돼 있어요 · 다르면 눌러서 바꾸세요', en: 'All items are preset to OK (○) · tap to change', id: 'Semua item sudah diset normal (○) · ketuk untuk mengubah', vi: 'Tất cả mục đã đặt sẵn bình thường (○) · chạm để đổi' },
+  completeBtn: { ko: '점검 완료', en: 'Complete check', id: 'Selesai', vi: 'Hoàn thành kiểm tra' },
+  allSet: { ko: '✓ 전체 항목 "{v}"로 설정됨', en: '✓ All items set to "{v}"', id: '✓ Semua item diset "{v}"', vi: '✓ Tất cả mục đặt thành "{v}"' },
+  selEquipFirst: { ko: '설비를 먼저 선택하세요.', en: 'Select a machine first.', id: 'Pilih mesin dulu.', vi: 'Chọn máy trước.' }, enterDate: { ko: '작업일을 입력하세요.', en: 'Enter the work date.', id: 'Isi tanggal kerja.', vi: 'Nhập ngày làm việc.' },
+  zeroRows: { ko: '반영 0건(권한 확인)', en: '0 rows affected (check permissions)', id: '0 baris tersimpan (cek akses)', vi: '0 dòng được lưu (kiểm tra quyền)' },
+  safetySaveFail: { ko: '설비 점검 저장 실패 — 관리자에게 알려주세요.\n{m}', en: 'Could not save the machine check — tell your supervisor.\n{m}', id: 'Gagal menyimpan pemeriksaan mesin — beri tahu pengawas.\n{m}', vi: 'Không lưu được kiểm tra máy — báo quản lý.\n{m}' },
+  safetyDone: { ko: '✓ 설비 점검 완료! 수량을 입력하세요.', en: '✓ Machine check done! Enter the quantities.', id: '✓ Pemeriksaan mesin selesai! Isi jumlahnya.', vi: '✓ Kiểm tra máy xong! Nhập số lượng.' },
   // 방식 자동 설정 힌트
-  autoHand:     { ko: '수작업 선택 → 자동 설정', en: 'Hand work selected → set automatically' },
-  autoBom:      { ko: '사번 {s} BOM 기준 자동 설정', en: 'Set from BOM of product {s}' },
-  autoEquip:    { ko: '{e} 선택 → 자동 설정', en: '{e} selected → set automatically' },
-  autoTail:     { ko: ' · 다르면 눌러서 변경', en: ' · tap to change' },
-  handWork:     { ko: '수작업', en: 'Hand work' },
+  autoHand: { ko: '수작업 선택 → 자동 설정', en: 'Hand work selected → set automatically', id: 'Kerja tangan dipilih → diset otomatis', vi: 'Đã chọn làm bằng tay → tự đặt' },
+  autoBom: { ko: '사번 {s} BOM 기준 자동 설정', en: 'Set from BOM of product {s}', id: 'Diset dari BOM produk {s}', vi: 'Tự đặt theo BOM sản phẩm {s}' },
+  autoEquip: { ko: '{e} 선택 → 자동 설정', en: '{e} selected → set automatically', id: '{e} dipilih → diset otomatis', vi: 'Đã chọn {e} → tự đặt' },
+  autoTail: { ko: ' · 다르면 눌러서 변경', en: ' · tap to change', id: ' · ketuk untuk mengubah', vi: ' · chạm để đổi' },
+  handWork: { ko: '수작업', en: 'Hand work', id: 'Kerja tangan', vi: 'Làm bằng tay' },
   // 제출
-  noSabun:      { ko: '(사번 없음)', en: '(no product code)' },
-  lotEmptyWarn: { ko: 'LOT 이 비어 있는 행: {l}\n', en: 'Rows with an empty LOT: {l}\n' },
-  lotBadWarn:   { ko: '성형 LOT 형식(예 C261102010)이 아닌 값: {l}\n', en: 'Not a molding LOT format (e.g. C261102010): {l}\n' },
-  lotSaveWarn:  { ko: '\n이대로 저장하면 LOT 추적에서 이 건이 연결되지 않아요.\n박스 라벨의 LOT 을 찍거나 입력하는 게 좋아요.\n\n그래도 저장할까요?', en: '\nIf saved as is, this record will not be linked in LOT tracking.\nBetter to scan or type the LOT on the box label.\n\nSave anyway?' },
-  needProc:     { ko: '진행한 공정을 1개 이상 선택하세요.', en: 'Select at least one process.' },
-  needSafety:   { ko: '설비 점검을 먼저 완료해 주세요.', en: 'Complete the machine check first.' },
-  needSabun:    { ko: '사번/품번을 입력하세요.', en: 'Enter the product code / part no.' },
-  saving:       { ko: '저장 중...', en: 'Saving...' }, editSave: { ko: '수정 저장', en: 'Save changes' },
-  editFailP:    { ko: '수정 실패 ({p}): {m}', en: 'Update failed ({p}): {m}' }, saveFailP: { ko: '저장 실패 ({p}): {m}', en: 'Save failed ({p}): {m}' },
-  delFailP:     { ko: '{p} 일지 삭제 실패: {m}', en: 'Could not delete the {p} report: {m}' },
-  editDoneP:    { ko: '수정 완료 ({p})', en: 'Updated ({p})' }, savedN: { ko: '{n}개 공정 일지에 저장 완료!', en: 'Saved to {n} process report(s)!' },
-  wlFail:       { ko: ' · (물류 입고대기 등록 실패: {m})', en: ' · (inbound-waiting lot registration failed: {m})' },
-  wlAdded:      { ko: ' · 물류 입고대기 1건 자동 등록', en: ' · 1 inbound-waiting lot registered' }, wlUpdated: { ko: ' · 물류 입고대기 갱신', en: ' · inbound-waiting lot updated' }, wlRemoved: { ko: ' · 물류 입고대기 삭제', en: ' · inbound-waiting lot removed' },
+  noSabun: { ko: '(사번 없음)', en: '(no product code)', id: '(tanpa kode produk)', vi: '(không có mã sản phẩm)' },
+  lotEmptyWarn: { ko: 'LOT 이 비어 있는 행: {l}\n', en: 'Rows with an empty LOT: {l}\n', id: 'Baris dengan LOT kosong: {l}\n', vi: 'Dòng chưa có LOT: {l}\n' },
+  lotBadWarn: { ko: '성형 LOT 형식(예 C261102010)이 아닌 값: {l}\n', en: 'Not a molding LOT format (e.g. C261102010): {l}\n', id: 'Bukan format LOT molding (cth C261102010): {l}\n', vi: 'Không đúng định dạng LOT ép khuôn (VD C261102010): {l}\n' },
+  lotSaveWarn: { ko: '\n이대로 저장하면 LOT 추적에서 이 건이 연결되지 않아요.\n박스 라벨의 LOT 을 찍거나 입력하는 게 좋아요.\n\n그래도 저장할까요?', en: '\nIf saved as is, this record will not be linked in LOT tracking.\nBetter to scan or type the LOT on the box label.\n\nSave anyway?', id: '\nJika disimpan begini, data ini tidak terhubung di pelacakan LOT.\nSebaiknya pindai atau ketik LOT pada label boks.\n\nTetap simpan?', vi: '\nNếu lưu như vậy, bản này sẽ không liên kết trong truy vết LOT.\nNên quét hoặc nhập LOT trên nhãn thùng.\n\nVẫn lưu?' },
+  needProc: { ko: '진행한 공정을 1개 이상 선택하세요.', en: 'Select at least one process.', id: 'Pilih minimal satu proses.', vi: 'Chọn ít nhất một công đoạn.' },
+  needSafety: { ko: '설비 점검을 먼저 완료해 주세요.', en: 'Complete the machine check first.', id: 'Selesaikan pemeriksaan mesin dulu.', vi: 'Hoàn thành kiểm tra máy trước.' },
+  needSabun: { ko: '사번/품번을 입력하세요.', en: 'Enter the product code / part no.', id: 'Isi kode produk / no. part.', vi: 'Nhập mã sản phẩm / mã part.' },
+  saving: { ko: '저장 중...', en: 'Saving...', id: 'Menyimpan...', vi: 'Đang lưu...' }, editSave: { ko: '수정 저장', en: 'Save changes', id: 'Simpan perubahan', vi: 'Lưu thay đổi' },
+  editFailP: { ko: '수정 실패 ({p}): {m}', en: 'Update failed ({p}): {m}', id: 'Gagal mengubah ({p}): {m}', vi: 'Sửa thất bại ({p}): {m}' }, saveFailP: { ko: '저장 실패 ({p}): {m}', en: 'Save failed ({p}): {m}', id: 'Gagal menyimpan ({p}): {m}', vi: 'Lưu thất bại ({p}): {m}' },
+  delFailP: { ko: '{p} 일지 삭제 실패: {m}', en: 'Could not delete the {p} report: {m}', id: 'Gagal menghapus laporan {p}: {m}', vi: 'Không xóa được báo cáo {p}: {m}' },
+  editDoneP: { ko: '수정 완료 ({p})', en: 'Updated ({p})', id: 'Diubah ({p})', vi: 'Đã sửa ({p})' }, savedN: { ko: '{n}개 공정 일지에 저장 완료!', en: 'Saved to {n} process report(s)!', id: 'Tersimpan ke {n} laporan proses!', vi: 'Đã lưu vào {n} báo cáo công đoạn!' },
+  wlFail: { ko: ' · (물류 입고대기 등록 실패: {m})', en: ' · (inbound-waiting lot registration failed: {m})', id: ' · (gagal mendaftar lot tunggu masuk: {m})', vi: ' · (đăng ký lô chờ nhập kho thất bại: {m})' },
+  wlAdded: { ko: ' · 물류 입고대기 1건 자동 등록', en: ' · 1 inbound-waiting lot registered', id: ' · 1 lot tunggu masuk didaftarkan', vi: ' · đã đăng ký 1 lô chờ nhập kho' }, wlUpdated: { ko: ' · 물류 입고대기 갱신', en: ' · inbound-waiting lot updated', id: ' · lot tunggu masuk diperbarui', vi: ' · đã cập nhật lô chờ nhập kho' }, wlRemoved: { ko: ' · 물류 입고대기 삭제', en: ' · inbound-waiting lot removed', id: ' · lot tunggu masuk dihapus', vi: ' · đã xóa lô chờ nhập kho' },
   // 내역
-  histFail:     { ko: '조회 실패: {m}', en: 'Could not load: {m}' },
-  histEmpty:    { ko: '이 날짜에 통합일지로 제출한 내역이 없어요', en: 'No combined reports submitted on this date' },
-  hDefect:      { ko: '불량', en: 'defects' }, hPass: { ko: '합격', en: 'passed' }, hSubmitted: { ko: '{t} 제출', en: 'Submitted {t}' }, hNoLot: { ko: 'LOT 없음', en: 'no LOT' },
-  edit:         { ko: '수정', en: 'Edit' }, del: { ko: '삭제', en: 'Delete' },   // loadHistory 안에서 지역변수 t(시각)가 t() 를 가려서 tu 로
-  delConfirm:   { ko: '이 제출 내역을 삭제할까요?\n{p} 일지에서 함께 삭제돼요.', en: 'Delete this submission?\nThe {p} reports will be deleted together.' },
-  delPackNote:  { ko: '\n(물류 입고대기에 올라간 건은 아직 입고 전이면 같이 삭제돼요)', en: '\n(Its inbound-waiting lot is removed too if not yet received)' },
-  delPartFail:  { ko: '일부 삭제 실패: {p} — 다시 시도해 주세요', en: 'Some could not be deleted: {p} — try again' },
-  delDone:      { ko: '✓ 삭제 완료 ({p})', en: '✓ Deleted ({p})' },
-  editingText:  { ko: '제출 내역 수정 중 — {w} (저장하면 사상·조립·검사·포장 일지에 함께 반영, 체크 해제한 공정은 삭제)', en: 'Editing — {w} (saving updates the finishing · assembly · inspection · packaging reports; unticked processes are deleted)' },
-  editCancelled:{ ko: '수정을 취소했어요', en: 'Edit cancelled' },
-  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)', en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)' },
-  leaveHome:    { ko: '작성 중인 내용이 있어요.\n제출하지 않고 메인으로 이동할까요?', en: 'You have unsaved input.\nGo to the home screen without submitting?' },
+  histFail: { ko: '조회 실패: {m}', en: 'Could not load: {m}', id: 'Gagal memuat: {m}', vi: 'Không tải được: {m}' },
+  histEmpty: { ko: '이 날짜에 통합일지로 제출한 내역이 없어요', en: 'No combined reports submitted on this date', id: 'Tidak ada laporan gabungan pada tanggal ini', vi: 'Không có báo cáo tổng hợp ngày này' },
+  hDefect: { ko: '불량', en: 'defects', id: 'cacat', vi: 'lỗi' }, hPass: { ko: '합격', en: 'passed', id: 'lulus', vi: 'đạt' }, hSubmitted: { ko: '{t} 제출', en: 'Submitted {t}', id: 'Dikirim {t}', vi: 'Đã gửi {t}' }, hNoLot: { ko: 'LOT 없음', en: 'no LOT', id: 'tanpa LOT', vi: 'không có LOT' },
+  edit: { ko: '수정', en: 'Edit', id: 'Ubah', vi: 'Sửa' }, del: { ko: '삭제', en: 'Delete', id: 'Hapus', vi: 'Xóa' },   // loadHistory 안에서 지역변수 t(시각)가 t() 를 가려서 tu 로
+  delConfirm: { ko: '이 제출 내역을 삭제할까요?\n{p} 일지에서 함께 삭제돼요.', en: 'Delete this submission?\nThe {p} reports will be deleted together.', id: 'Hapus kiriman ini?\nLaporan {p} akan ikut terhapus.', vi: 'Xóa bản gửi này?\nBáo cáo {p} sẽ bị xóa cùng.' },
+  delPackNote: { ko: '\n(물류 입고대기에 올라간 건은 아직 입고 전이면 같이 삭제돼요)', en: '\n(Its inbound-waiting lot is removed too if not yet received)', id: '\n(Lot tunggu masuknya juga dihapus jika belum diterima)', vi: '\n(Lô chờ nhập kho cũng bị xóa nếu chưa nhập)' },
+  delPartFail: { ko: '일부 삭제 실패: {p} — 다시 시도해 주세요', en: 'Some could not be deleted: {p} — try again', id: 'Sebagian gagal dihapus: {p} — coba lagi', vi: 'Một phần chưa xóa được: {p} — thử lại' },
+  delDone: { ko: '✓ 삭제 완료 ({p})', en: '✓ Deleted ({p})', id: '✓ Terhapus ({p})', vi: '✓ Đã xóa ({p})' },
+  editingText: { ko: '제출 내역 수정 중 — {w} (저장하면 사상·조립·검사·포장 일지에 함께 반영, 체크 해제한 공정은 삭제)', en: 'Editing — {w} (saving updates the finishing · assembly · inspection · packaging reports; unticked processes are deleted)', id: 'Mengubah — {w} (menyimpan memperbarui laporan finishing · perakitan · inspeksi · pengemasan; proses yang tidak dicentang dihapus)', vi: 'Đang sửa — {w} (lưu sẽ cập nhật báo cáo mài bavia · lắp ráp · kiểm tra · đóng gói; công đoạn bỏ tích sẽ bị xóa)' },
+  editCancelled: { ko: '수정을 취소했어요', en: 'Edit cancelled', id: 'Perubahan dibatalkan', vi: 'Đã hủy sửa' },
+  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)', en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)', id: 'Ada isian yang belum disimpan.\nKeluar tanpa menyimpan?\n(Isian akan hilang)', vi: 'Có nội dung chưa lưu.\nRời đi mà không lưu?\n(Nội dung sẽ mất)' },
+  leaveHome: { ko: '작성 중인 내용이 있어요.\n제출하지 않고 메인으로 이동할까요?', en: 'You have unsaved input.\nGo to the home screen without submitting?', id: 'Ada isian yang belum disimpan.\nKe layar utama tanpa mengirim?', vi: 'Có nội dung chưa lưu.\nVề trang chủ mà không gửi?' },
   // 스캐너
-  scanTitle:    { ko: 'LOT 바코드 스캔', en: 'Scan LOT barcode' }, modeCamera: { ko: '카메라 스캔', en: 'Camera' }, modeManual: { ko: '직접 입력', en: 'Type in' }, modeCont: { ko: '연속 스캔', en: 'Continuous' },
-  camSwitch:    { ko: '카메라 전환', en: 'Switch camera' }, camSwitchHint: { ko: '— 화면이 까맣게 보일 때 눌러주세요', en: '— tap if the screen is black' },
-  contHead:     { ko: '📋 스캔된 LOT ({n}개)', en: '📋 Scanned LOTs ({n})' },
-  scanHint:     { ko: '바코드나 QR을 화면 안에 맞춰주세요', en: 'Fit the barcode or QR inside the frame' },
-  contHint:     { ko: '바코드를 계속 스캔하세요. 리더기는 아래 입력창에 자동 입력됩니다.', en: 'Keep scanning. A reader types into the box below.' },
-  scanWaiting:  { ko: '스캔 대기 중...', en: 'Waiting for scan...' },
-  dupScanned:   { ko: '⚠️ 이미 스캔된 바코드: {t}', en: '⚠️ Already scanned: {t}' }, nthScan: { ko: '✓ {n}번째 스캔: {t}', en: '✓ Scan #{n}: {t}' }, recognizedToast: { ko: '바코드 인식 ✓ {t}', en: 'Barcode read ✓ {t}' },
-  camDenied:    { ko: '카메라 권한이 차단되어 있어요. 주소창 자물쇠(🔒) → 권한 → 카메라 [허용] 후 새로고침해주세요.', en: 'Camera access is blocked. Address bar lock (🔒) → Permissions → Camera [Allow], then reload.' },
-  camNotFound:  { ko: '사용 가능한 카메라를 찾지 못했어요. 태블릿 카메라 상태를 확인해주세요.', en: 'No usable camera found. Check the tablet camera.' },
-  camBusy:      { ko: '다른 앱이 카메라를 사용 중이에요. 열려 있는 앱을 모두 종료한 뒤 다시 시도해주세요.', en: 'Another app is using the camera. Close other apps and try again.' },
-  camUnsupported:{ ko: '이 카메라가 요청을 지원하지 않아요. 아래 [카메라 전환]을 눌러보세요.', en: 'This camera does not support the request. Try [Switch camera] below.' },
-  camFail:      { ko: '카메라를 열 수 없어요 ({m}). 아래 [카메라 전환] 또는 직접 입력 모드를 이용해주세요.', en: 'Could not open the camera ({m}). Use [Switch camera] or Type in.' },
-  scannerFail:  { ko: '스캐너를 불러오지 못했어요. 인터넷 연결을 확인해주세요.', en: 'Could not load the scanner. Check the internet connection.' },
-  camOpening:   { ko: '카메라 여는 중...', en: 'Opening camera...' },
-  camNoResp:    { ko: '카메라 응답이 없습니다. 아래 [카메라 전환]을 눌러보세요. (안 되면 직접 입력 모드 이용)', en: 'No response from the camera. Try [Switch camera] (or Type in).' },
-  camListFail:  { ko: '카메라 목록을 가져올 수 없어요. 카메라 권한을 확인해주세요.', en: 'Could not list cameras. Check the camera permission.' },
-  camN:         { ko: '카메라 {n}', en: 'Camera {n}' }, camSwitched: { ko: '카메라 전환: {i}/{n} · {l}', en: 'Camera {i}/{n} · {l}' }, camSwitchFail: { ko: '카메라 전환 실패: {m}', en: 'Could not switch camera: {m}' },
-  scanPh:       { ko: '예: C260424020', en: 'e.g. C260424020' }, scanOk: { ko: '입력 완료', en: 'Done' }, typeLot: { ko: 'LOT 번호를 직접 입력하세요.', en: 'Type the LOT number.' },
-  readerPh:     { ko: '리더기로 스캔하세요 (LOT 완성 시 자동 추가)', en: 'Scan with the reader (added when a LOT is complete)' }, contOk: { ko: '✓ 스캔 완료 (적용)', en: '✓ Done (apply)' },
-  needLot:      { ko: 'LOT 번호를 입력해주세요.', en: 'Enter the LOT number.' }, lotEntered: { ko: 'LOT 입력 완료: {t}', en: 'LOT entered: {t}' },
-  noScans:      { ko: '스캔된 바코드가 없어요.', en: 'No barcodes scanned.' }, lotsApplied: { ko: '✓ {n}개 LOT 적용 완료!', en: '✓ {n} LOT(s) applied!' },
+  scanTitle: { ko: 'LOT 바코드 스캔', en: 'Scan LOT barcode', id: 'Pindai barcode LOT', vi: 'Quét mã vạch LOT' }, modeCamera: { ko: '카메라 스캔', en: 'Camera', id: 'Kamera', vi: 'Camera' }, modeManual: { ko: '직접 입력', en: 'Type in', id: 'Ketik', vi: 'Nhập tay' }, modeCont: { ko: '연속 스캔', en: 'Continuous', id: 'Pindai terus', vi: 'Quét liên tục' },
+  camSwitch: { ko: '카메라 전환', en: 'Switch camera', id: 'Ganti kamera', vi: 'Đổi camera' }, camSwitchHint: { ko: '— 화면이 까맣게 보일 때 눌러주세요', en: '— tap if the screen is black', id: '— ketuk jika layar hitam', vi: '— chạm nếu màn hình đen' },
+  contHead: { ko: '📋 스캔된 LOT ({n}개)', en: '📋 Scanned LOTs ({n})', id: '📋 LOT terpindai ({n})', vi: '📋 LOT đã quét ({n})' },
+  scanHint: { ko: '바코드나 QR을 화면 안에 맞춰주세요', en: 'Fit the barcode or QR inside the frame', id: 'Arahkan barcode atau QR ke dalam bingkai', vi: 'Đưa mã vạch hoặc QR vào trong khung' },
+  contHint: { ko: '바코드를 계속 스캔하세요. 리더기는 아래 입력창에 자동 입력됩니다.', en: 'Keep scanning. A reader types into the box below.', id: 'Terus pindai. Alat pembaca mengetik ke kotak di bawah.', vi: 'Tiếp tục quét. Máy đọc sẽ nhập vào ô bên dưới.' },
+  scanWaiting: { ko: '스캔 대기 중...', en: 'Waiting for scan...', id: 'Menunggu pindaian...', vi: 'Đang chờ quét...' },
+  dupScanned: { ko: '⚠️ 이미 스캔된 바코드: {t}', en: '⚠️ Already scanned: {t}', id: '⚠️ Sudah dipindai: {t}', vi: '⚠️ Đã quét rồi: {t}' }, nthScan: { ko: '✓ {n}번째 스캔: {t}', en: '✓ Scan #{n}: {t}', id: '✓ Pindaian ke-{n}: {t}', vi: '✓ Lần quét {n}: {t}' }, recognizedToast: { ko: '바코드 인식 ✓ {t}', en: 'Barcode read ✓ {t}', id: 'Barcode terbaca ✓ {t}', vi: 'Đã đọc mã vạch ✓ {t}' },
+  camDenied: { ko: '카메라 권한이 차단되어 있어요. 주소창 자물쇠(🔒) → 권한 → 카메라 [허용] 후 새로고침해주세요.', en: 'Camera access is blocked. Address bar lock (🔒) → Permissions → Camera [Allow], then reload.', id: 'Akses kamera diblokir. Gembok di bilah alamat (🔒) → Izin → Kamera [Izinkan], lalu muat ulang.', vi: 'Camera bị chặn. Ổ khóa trên thanh địa chỉ (🔒) → Quyền → Camera [Cho phép], rồi tải lại.' },
+  camNotFound: { ko: '사용 가능한 카메라를 찾지 못했어요. 태블릿 카메라 상태를 확인해주세요.', en: 'No usable camera found. Check the tablet camera.', id: 'Kamera tidak ditemukan. Periksa kamera tablet.', vi: 'Không tìm thấy camera. Kiểm tra camera máy tính bảng.' },
+  camBusy: { ko: '다른 앱이 카메라를 사용 중이에요. 열려 있는 앱을 모두 종료한 뒤 다시 시도해주세요.', en: 'Another app is using the camera. Close other apps and try again.', id: 'Aplikasi lain sedang memakai kamera. Tutup aplikasi lain lalu coba lagi.', vi: 'Ứng dụng khác đang dùng camera. Đóng các ứng dụng khác rồi thử lại.' },
+  camUnsupported: { ko: '이 카메라가 요청을 지원하지 않아요. 아래 [카메라 전환]을 눌러보세요.', en: 'This camera does not support the request. Try [Switch camera] below.', id: 'Kamera ini tidak mendukung permintaan. Coba [Ganti kamera] di bawah.', vi: 'Camera này không hỗ trợ. Thử [Đổi camera] bên dưới.' },
+  camFail: { ko: '카메라를 열 수 없어요 ({m}). 아래 [카메라 전환] 또는 직접 입력 모드를 이용해주세요.', en: 'Could not open the camera ({m}). Use [Switch camera] or Type in.', id: 'Kamera tidak bisa dibuka ({m}). Gunakan [Ganti kamera] atau mode Ketik.', vi: 'Không mở được camera ({m}). Dùng [Đổi camera] hoặc Nhập tay.' },
+  scannerFail: { ko: '스캐너를 불러오지 못했어요. 인터넷 연결을 확인해주세요.', en: 'Could not load the scanner. Check the internet connection.', id: 'Pemindai tidak bisa dimuat. Periksa koneksi internet.', vi: 'Không tải được trình quét. Kiểm tra kết nối mạng.' },
+  camOpening: { ko: '카메라 여는 중...', en: 'Opening camera...', id: 'Membuka kamera...', vi: 'Đang mở camera...' },
+  camNoResp: { ko: '카메라 응답이 없습니다. 아래 [카메라 전환]을 눌러보세요. (안 되면 직접 입력 모드 이용)', en: 'No response from the camera. Try [Switch camera] (or Type in).', id: 'Kamera tidak merespons. Coba [Ganti kamera] (atau mode Ketik).', vi: 'Camera không phản hồi. Thử [Đổi camera] (hoặc Nhập tay).' },
+  camListFail: { ko: '카메라 목록을 가져올 수 없어요. 카메라 권한을 확인해주세요.', en: 'Could not list cameras. Check the camera permission.', id: 'Daftar kamera tidak bisa diambil. Periksa izin kamera.', vi: 'Không lấy được danh sách camera. Kiểm tra quyền camera.' },
+  camN: { ko: '카메라 {n}', en: 'Camera {n}', id: 'Kamera {n}', vi: 'Camera {n}' }, camSwitched: { ko: '카메라 전환: {i}/{n} · {l}', en: 'Camera {i}/{n} · {l}', id: 'Kamera {i}/{n} · {l}', vi: 'Camera {i}/{n} · {l}' }, camSwitchFail: { ko: '카메라 전환 실패: {m}', en: 'Could not switch camera: {m}', id: 'Gagal ganti kamera: {m}', vi: 'Đổi camera thất bại: {m}' },
+  scanPh: { ko: '예: C260424020', en: 'e.g. C260424020', id: 'cth: C260424020', vi: 'VD: C260424020' }, scanOk: { ko: '입력 완료', en: 'Done', id: 'Selesai', vi: 'Xong' }, typeLot: { ko: 'LOT 번호를 직접 입력하세요.', en: 'Type the LOT number.', id: 'Ketik nomor LOT.', vi: 'Nhập số LOT.' },
+  readerPh: { ko: '리더기로 스캔하세요 (LOT 완성 시 자동 추가)', en: 'Scan with the reader (added when a LOT is complete)', id: 'Pindai dengan alat pembaca (otomatis ditambah saat LOT lengkap)', vi: 'Quét bằng máy đọc (tự thêm khi đủ LOT)' }, contOk: { ko: '✓ 스캔 완료 (적용)', en: '✓ Done (apply)', id: '✓ Selesai (terapkan)', vi: '✓ Xong (áp dụng)' },
+  needLot: { ko: 'LOT 번호를 입력해주세요.', en: 'Enter the LOT number.', id: 'Isi nomor LOT.', vi: 'Nhập số LOT.' }, lotEntered: { ko: 'LOT 입력 완료: {t}', en: 'LOT entered: {t}', id: 'LOT terisi: {t}', vi: 'Đã nhập LOT: {t}' },
+  noScans: { ko: '스캔된 바코드가 없어요.', en: 'No barcodes scanned.', id: 'Belum ada barcode terpindai.', vi: 'Chưa quét mã vạch nào.' }, lotsApplied: { ko: '✓ {n}개 LOT 적용 완료!', en: '✓ {n} LOT(s) applied!', id: '✓ {n} LOT diterapkan!', vi: '✓ Đã áp dụng {n} LOT!' },
+  // 공통(i18n.js common.*) 대체 — vi 가 공통 파일에 없어 한국어로 떨어지는 6개, 크로스가 i18n.js 에 vi 를 넣으면 지워도 됨
+  submit: { ko: '제출하기', en: 'Submit', id: 'Kirim', vi: 'Gửi' },
+  reset: { ko: '초기화', en: 'Reset', id: 'Reset', vi: 'Đặt lại' },
+  cancel: { ko: '취소', en: 'Cancel', id: 'Batal', vi: 'Hủy' },
+  confirm: { ko: '확인', en: 'Confirm', id: 'Konfirmasi', vi: 'Xác nhận' },
+  loading: { ko: '로딩 중...', en: 'Loading...', id: 'Memuat...', vi: 'Đang tải...' },
+  worker: { ko: '작업자', en: 'Worker', id: 'Pekerja', vi: 'Công nhân' }
 };
 /* 불량유형 이름의 화면 표시 — 저장값은 한국어 그대로(검사 일지와 같은 DEFECT_LABEL). 영어 이름은 사장님 확인 대기 */
-var DEFECT_LABEL = {
-  '기포': { en: 'Air bubble' }, '미성형': { en: 'Short shot' }, '형상불량': { en: 'Shape defect' }, '이물질': { en: 'Foreign matter' },
-  '찢어짐': { en: 'Tear' }, '깨짐': { en: 'Crack' }, '찍힘': { en: 'Dent' }, '뜯김': { en: 'Chip-off' }, '사상': { en: 'Finishing defect' },
-  '미가류': { en: 'Under-cure' }, '접착불량': { en: 'Poor adhesion' }, 'Burr': { en: 'Burr' }, '홀막힘': { en: 'Blocked hole' },
-  '찐드기': { en: 'Mold residue' }, '기타': { en: 'Other' }
+var DEFECT_LABEL = {   // 용어집 2-1절 (인니·베트남 12/22, 현지 검토 전)
+  '기포': { en: 'Air bubble', id: 'Gelembung udara', vi: 'Bọt khí' }, '미성형': { en: 'Short shot', id: 'Tidak terisi penuh', vi: 'Thiếu keo' }, '형상불량': { en: 'Shape defect', id: 'Cacat bentuk', vi: 'Lỗi hình dạng' }, '이물질': { en: 'Foreign matter', id: 'Benda asing', vi: 'Tạp chất' },
+  '찢어짐': { en: 'Tear', id: 'Sobek', vi: 'Rách' }, '깨짐': { en: 'Crack', id: 'Pecah', vi: 'Nứt vỡ' }, '찍힘': { en: 'Dent', id: 'Penyok', vi: 'Móp' }, '뜯김': { en: 'Chip-off', id: 'Tercabik', vi: 'Bong tróc' }, '사상': { en: 'Finishing defect', id: 'Cacat finishing', vi: 'Lỗi mài bavia' },
+  '미가류': { en: 'Under-cure', id: 'Kurang matang', vi: 'Chưa lưu hóa đủ' }, '접착불량': { en: 'Poor adhesion', id: 'Lem tidak lengket', vi: 'Dính kém' }, 'Burr': { en: 'Burr', id: 'Burr', vi: 'Bavia' }, '홀막힘': { en: 'Blocked hole', id: 'Lubang tersumbat', vi: 'Tắc lỗ' },
+  '찐드기': { en: 'Mold residue', id: 'Sisa cetakan', vi: 'Cặn khuôn' }, '기타': { en: 'Other', id: 'Lainnya', vi: 'Khác' }
 };
 /* 설비 점검 항목(safety_items.js SAFETY_ALL_ITEMS 번호) 화면 표시 — 저장은 번호 키. ★ 영어 이름 사장님 확인 */
 var SAFETY_ITEM_EN = { 1: 'Switch operates smoothly', 2: 'Cylinder / press-fit cylinder works', 3: 'Air supply / air pressure OK', 4: 'Lighting OK', 5: 'Cleanliness (3-jeong 5S)', 6: 'Emergency stop works',
   7: 'Air drain works', 8: 'Boot seating pin height', 9: 'Control box OK', 10: 'Pressure gauge OK (0.4~0.8 MPa)', 11: 'Two-hand button works', 12: 'Blade / shearing blade condition', 13: 'Hose holder condition', 14: 'Clamp works' };
+/* 12/22 인니·베트남 (현지 검토 전) — safety_items.js 는 한국어만이라 페이지에서 표시 */
+var SAFETY_ITEM_L = {
+  id: { 1: 'Sakelar berfungsi baik', 2: 'Silinder / silinder press-fit berfungsi', 3: 'Suplai udara / tekanan udara OK', 4: 'Penerangan OK', 5: 'Kebersihan (3-jeong 5S)', 6: 'Tombol darurat berfungsi',
+    7: 'Air drain berfungsi', 8: 'Tinggi pin dudukan boot', 9: 'Panel kontrol OK', 10: 'Pengukur tekanan OK (0.4~0.8 MPa)', 11: 'Tombol dua tangan berfungsi', 12: 'Kondisi pisau / pisau shearing', 13: 'Kondisi dudukan selang', 14: 'Klem berfungsi' },
+  vi: { 1: 'Công tắc hoạt động trơn', 2: 'Xi lanh / xi lanh ép hoạt động', 3: 'Cấp khí / áp suất khí OK', 4: 'Chiếu sáng OK', 5: 'Vệ sinh (3 định 5S)', 6: 'Nút dừng khẩn hoạt động',
+    7: 'Xả khí hoạt động', 8: 'Chiều cao chốt đặt boot', 9: 'Hộp điều khiển OK', 10: 'Đồng hồ áp suất OK (0.4~0.8 MPa)', 11: 'Nút hai tay hoạt động', 12: 'Tình trạng lưỡi dao / dao cắt', 13: 'Tình trạng giá treo ống', 14: 'Kẹp hoạt động' }
+};
 function tu(key, vars) { var s = t('uni', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
 function cntTxt(n) { return (n + tu('cnt')).trim(); }
 function dtLabel(type) { var l = getCurrentLang(); var m = DEFECT_LABEL[type]; return (l !== 'ko' && m && m[l]) ? m[l] : type; }
-function safetyItemLbl(num) { return (getCurrentLang() !== 'ko' && SAFETY_ITEM_EN[num]) ? SAFETY_ITEM_EN[num] : (SAFETY_ALL_ITEMS[num] || tu('itemN', { n: num })); }
+function safetyItemLbl(num) { var l = getCurrentLang(); if (l === 'ko') return SAFETY_ALL_ITEMS[num] || tu('itemN', { n: num }); var m = SAFETY_ITEM_L[l]; return (m && m[num]) || SAFETY_ITEM_EN[num] || SAFETY_ALL_ITEMS[num] || tu('itemN', { n: num }); }
 function procLbl(p) { return tu({ sasang: 'pSasang', assembly: 'pAssembly', inspect: 'pInspect', pack: 'pPack' }[p] || p); }
-function dayName(d) { return getCurrentLang() === 'ko' ? ['일','월','화','수','목','금','토'][d.getDay()] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
+function dayName(d) { var D = { ko: ['일','월','화','수','목','금','토'], id: ['Min','Sen','Sel','Rab','Kam','Jum','Sab'], vi: ['CN','T2','T3','T4','T5','T6','T7'] }; return (D[getCurrentLang()] || ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[d.getDay()]; }
 function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) : new Date(iso).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false}); }
 </script>
 <link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261221a"></script>
+<script src="topnav.js?v=20261222a"></script>
 <script src="safety_items.js"></script><!-- 2026-11-26 점검 항목 공용 -->
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="vendor/html5-qrcode-2.3.8.min.js"></script>
@@ -531,13 +545,13 @@ function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocal
     <div class="card-body">
       <div class="field"><label for="workDate"><span data-i18n="uni.workDate">작업일</span> <span class="req">*</span></label><input type="date" id="workDate" onchange="loadHistory(); refreshSafety()"></div>
       <div class="field"><label for="shiftType" data-i18n="uni.shift">근무</label><select id="shiftType"><option value="주간" data-i18n="uni.shiftDay">주간</option><option value="야간" data-i18n="uni.shiftNight">야간</option></select></div>
-      <div class="field"><label for="workerName" data-i18n="common.worker">작업자</label><input type="text" id="workerName" placeholder="작업자명" data-i18n="uni.workerPh"></div>
+      <div class="field"><label for="workerName" data-i18n="uni.worker">작업자</label><input type="text" id="workerName" placeholder="작업자명" data-i18n="uni.workerPh"></div>
       <div class="field"><label for="equipment"><span data-i18n="uni.equipment">설비</span> <span class="req" id="equipmentReq" style="display:none">*</span> <span style="font-weight:500;color:#94a3b8" data-i18n="uni.equipHint">(조립·사상 시 선택)</span></label>
         <select id="equipment" onchange="refreshSafety(); autoMethods()"><!-- 2026-11-26 목록 선택 (조립 일지와 같은 설비 목록) --></select>
       </div>
       <div class="field"><label for="startTime" data-i18n="uni.startTime">시작 시간</label><input type="time" id="startTime"></div>
       <div class="field"><label for="endTime" data-i18n="uni.endTime">종료 시간</label><input type="time" id="endTime"></div>
-      <div><button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button></div>
+      <div><button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="uni.confirm">확인</button></div>
     </div>
   </div>
 
@@ -650,7 +664,7 @@ function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocal
   <div class="card" id="histCard">
     <div class="card-head"><h2 id="histTitle" data-i18n="uni.histToday">오늘 내 통합 일지</h2><span class="chip" id="histCount"></span></div>
     <div class="card-body">
-      <div id="histBody" class="hist-empty" data-i18n="common.loading">불러오는 중...</div>
+      <div id="histBody" class="hist-empty" data-i18n="uni.loading">불러오는 중...</div>
       <div class="hist-note" data-i18n="uni.histNote">이 화면에서 제출한 건만 보여요. 각 공정 화면에서 직접 쓴 일지는 그 화면에서 관리해 주세요. 삭제하면 사상·조립·검사·포장 일지에서 함께 삭제돼요.</div>
     </div>
   </div>
@@ -661,8 +675,8 @@ function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocal
 <div class="action-bar">
   <div class="stats"><span><span data-i18n="uni.selProc">선택 공정</span><b class="stat-num" id="procSummary" style="font-size:14px">검사 · 포장</b></span><span id="lockHint" style="font-size:12px;color:#b91c1c"></span></div>
   <span class="spacer"></span>
-  <button class="btn-secondary" onclick="resetForm()" data-i18n="common.reset">초기화</button>
-  <button class="btn-primary" id="submitBtn" onclick="submitAll()" data-i18n="common.submit">제출하기</button>
+  <button class="btn-secondary" onclick="resetForm()" data-i18n="uni.reset">초기화</button>
+  <button class="btn-primary" id="submitBtn" onclick="submitAll()" data-i18n="uni.submit">제출하기</button>
 </div>
 
 <!-- 불량유형 팝업 -->
@@ -673,7 +687,7 @@ function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocal
     <div id="defectModalBody"></div>
     <div class="defect-total"><span data-i18n="uni.dmTotal">합계 (불량 수량)</span><span id="defectModalTotal">0</span></div>
     <div class="defect-modal-btns">
-      <button class="dm-cancel" onclick="closeDefectModal()" data-i18n="common.cancel">취소</button>
+      <button class="dm-cancel" onclick="closeDefectModal()" data-i18n="uni.cancel">취소</button>
       <button class="dm-ok" onclick="applyDefectModal()" data-i18n="uni.apply">적용</button>
     </div>
   </div>
@@ -1175,7 +1189,7 @@ async function submitAll() {
       const upd = Object.assign({}, t.record); delete upd.created_by_emp_code; delete upd.created_by_name;
       const { data, error } = await db.from(t.table).update(upd).eq('id', existingId).select('id');
       if (error || !data || !data.length) {
-        btn.disabled = false; btn.textContent = editingGroup ? tu('editSave') : t('common', 'submit');
+        btn.disabled = false; btn.textContent = editingGroup ? tu('editSave') : tu('submit');
         showToast(tu('editFailP', { p: procLbl(t.proc), m: (error ? error.message : tu('zeroRows')) }), 'error');
         return;
       }
@@ -1183,7 +1197,7 @@ async function submitAll() {
     } else {
       const { data, error } = await db.from(t.table).insert([t.record]).select('id');
       if (error) {
-        btn.disabled = false; btn.textContent = editingGroup ? tu('editSave') : t('common', 'submit');
+        btn.disabled = false; btn.textContent = editingGroup ? tu('editSave') : tu('submit');
         showToast(tu('saveFailP', { p: procLbl(t.proc), m: error.message }), 'error');
         return;
       }
@@ -1202,7 +1216,7 @@ async function submitAll() {
     }
   }
 
-  btn.disabled = false; btn.textContent = t('common', 'submit');
+  btn.disabled = false; btn.textContent = tu('submit');
   showToast('✓ ' + (wasEditing ? tu('editDoneP', { p: done.map(function(p){ return procLbl(p); }).join('·') }) : tu('savedN', { n: done.length })) + extra);
   editingGroup = null; document.getElementById('editBar').classList.remove('on');
   setTimeout(function(){ resetForm(true); loadHistory(); }, 1400);
@@ -1353,7 +1367,7 @@ function setSeg(segId, v) {
 function cancelEdit(silent) {
   editingGroup = null;
   document.getElementById('editBar').classList.remove('on');
-  document.getElementById('submitBtn').textContent = t('common', 'submit');
+  document.getElementById('submitBtn').textContent = tu('submit');
   resetForm(true);
   refreshSafety();   // 2026-11-26
   toggleStep1(false);   // 2026-12-16 2차
@@ -1767,7 +1781,7 @@ async function closeScanner() {
       style="display:none;width:100%;font-size:14px;border:1px solid #e0e4ed;border-radius:8px;padding:10px 12px;outline:none;font-family:inherit;color:#1a1a2e;margin-top:12px;box-sizing:border-box" />
     <div id="scanHint" style="font-size:12px;color:#888;margin-top:10px;text-align:center" data-i18n="uni.scanHint">바코드나 QR을 화면 안에 맞춰주세요</div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" onclick="closeScanner()" style="font-size:13px;padding:10px 18px;border-radius:8px;background:#f0f3f9;color:#555;border:none;cursor:pointer;font-family:inherit" data-i18n="common.cancel">취소</button>
+      <button type="button" onclick="closeScanner()" style="font-size:13px;padding:10px 18px;border-radius:8px;background:#f0f3f9;color:#555;border:none;cursor:pointer;font-family:inherit" data-i18n="uni.cancel">취소</button>
       <button type="button" id="scanOkBtn" onclick="applyScans()" style="display:none;flex:1;font-size:13px;padding:10px;border-radius:8px;background:#243bb2;color:white;border:none;cursor:pointer;font-weight:600;font-family:inherit" data-i18n="uni.apply">적용</button>
     </div>
   </div>

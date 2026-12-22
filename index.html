@@ -9,66 +9,66 @@
 <script src="vendor/supabase-2.119.0.js"></script>
 <link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
-<script src="topnav.js?v=20261221a"></script>
+<script src="topnav.js?v=20261222a"></script>
 <script src="feedback_widget.js?v=20261109" defer></script><!-- 2026-11-04 개선 요청 위젯 -->
 <script src="i18n.js"></script>
 <script>
-/* 2026-12-18 사장님: 현장 전 페이지 다국어(영어 먼저) — 홈. i18n.js 는 공통 파일 → 페이지 사전 I18N.home (용어: hkht-ops/I18N_GLOSSARY.md). 관리자 전용 칸(오늘 생산 현황·관리)도 12/21 사장님 지시로 번역 */
+/* 2026-12-18 사장님: 현장 전 페이지 다국어(영어 먼저) — 홈. i18n.js 는 공통 파일 → 페이지 사전 I18N.home (용어: hkht-ops/I18N_GLOSSARY.md). 관리자 전용 칸(오늘 생산 현황·관리)도 12/21 사장님 지시로 번역. 12/22 사장님: 베트남어(vi) 전 항목 추가 — 공통 i18n.js 의 vi 는 크로스 몫 */
 I18N.home = {
-  hello:      { ko: '안녕하세요, {n}님!', id: 'Halo, {n}!', en: 'Hello, {n}!' },
-  today:      { ko: '오늘', id: 'Hari ini', en: 'Today' },
-  mySubmit:   { ko: '오늘 내 제출', id: 'Dikirim hari ini', en: 'Submitted today' },
-  allSubmit:  { ko: '오늘 전체 제출', id: 'Semua hari ini', en: 'All submitted today' },
-  workerOf:   { ko: '{p} 작업자', id: 'Pekerja {p}', en: '{p} worker' },
-  todayTitle: { ko: '오늘 내 일지', id: 'Laporan saya hari ini', en: 'My reports today' },
-  todayTitleA:{ ko: '오늘 일지 현황', id: 'Laporan hari ini', en: 'Reports today' },
-  todayHint:  { ko: '오늘도 {p} 공정 작업 잘 부탁드려요 · 공정 이동은 위 탭', id: 'Semangat kerja di proses {p} · pindah proses lewat tab atas', en: 'Have a good day on {p} · switch process with the tabs above' },
-  todayHintA: { ko: '전 공정 제출 건수 · 마지막 제출 시각 · 작업자 수 — 공정 이동은 위 탭', id: 'Semua proses: jumlah · terakhir · pekerja', en: 'All processes: count · last submitted · workers' },
-  viewAll:    { ko: '전체 보기 →', id: 'Lihat semua →', en: 'View all →' },
-  refresh:    { ko: '새로고침', id: 'Segarkan', en: 'Refresh' },
-  thProc:     { ko: '공정', id: 'Proses', en: 'Process' }, thCount: { ko: '오늘 제출', id: 'Dikirim', en: 'Submitted' }, thLast: { ko: '마지막 제출', id: 'Terakhir', en: 'Last' },
-  loading:    { ko: '불러오는 중...', id: 'Memuat...', en: 'Loading...' },
-  noProc:     { ko: '표시할 공정이 없어요', id: 'Tidak ada proses', en: 'No processes to show' },
-  cnt:        { ko: '건', id: ' ', en: ' ' },   // 빈 글자는 i18n.js 가 한국어로 떨어뜨려서 공백 한 칸
-  workers:    { ko: '작업자 {n}명', id: '{n} pekerja', en: '{n} workers' },   // 12/21 사장님 발견: 주석 뒤에 묻혀 '· workers' 로 나오던 것
+  hello:      { ko: '안녕하세요, {n}님!', id: 'Halo, {n}!', en: 'Hello, {n}!', vi: 'Xin chào, {n}!' },
+  today:      { ko: '오늘', id: 'Hari ini', en: 'Today', vi: 'Hôm nay' },
+  mySubmit:   { ko: '오늘 내 제출', id: 'Dikirim hari ini', en: 'Submitted today', vi: 'Tôi đã gửi hôm nay' },
+  allSubmit:  { ko: '오늘 전체 제출', id: 'Semua hari ini', en: 'All submitted today', vi: 'Tất cả gửi hôm nay' },
+  workerOf:   { ko: '{p} 작업자', id: 'Pekerja {p}', en: '{p} worker', vi: 'Công nhân {p}' },
+  todayTitle: { ko: '오늘 내 일지', id: 'Laporan saya hari ini', en: 'My reports today', vi: 'Báo cáo của tôi hôm nay' },
+  todayTitleA:{ ko: '오늘 일지 현황', id: 'Laporan hari ini', en: 'Reports today', vi: 'Báo cáo hôm nay' },
+  todayHint:  { ko: '오늘도 {p} 공정 작업 잘 부탁드려요 · 공정 이동은 위 탭', id: 'Semangat kerja di proses {p} · pindah proses lewat tab atas', en: 'Have a good day on {p} · switch process with the tabs above', vi: 'Chúc {p} làm việc tốt · chuyển công đoạn bằng tab phía trên' },
+  todayHintA: { ko: '전 공정 제출 건수 · 마지막 제출 시각 · 작업자 수 — 공정 이동은 위 탭', id: 'Semua proses: jumlah · terakhir · pekerja', en: 'All processes: count · last submitted · workers', vi: 'Tất cả công đoạn: số lượng · gửi lần cuối · công nhân' },
+  viewAll:    { ko: '전체 보기 →', id: 'Lihat semua →', en: 'View all →', vi: 'Xem tất cả →' },
+  refresh:    { ko: '새로고침', id: 'Segarkan', en: 'Refresh', vi: 'Làm mới' },
+  thProc:     { ko: '공정', id: 'Proses', en: 'Process', vi: 'Công đoạn' }, thCount: { ko: '오늘 제출', id: 'Dikirim', en: 'Submitted', vi: 'Đã gửi' }, thLast: { ko: '마지막 제출', id: 'Terakhir', en: 'Last', vi: 'Lần cuối' },
+  loading:    { ko: '불러오는 중...', id: 'Memuat...', en: 'Loading...', vi: 'Đang tải...' },
+  noProc:     { ko: '표시할 공정이 없어요', id: 'Tidak ada proses', en: 'No processes to show', vi: 'Không có công đoạn để hiển thị' },
+  cnt:        { ko: '건', id: ' ', en: ' ', vi: ' ' },   // 빈 글자는 i18n.js 가 한국어로 떨어뜨려서 공백 한 칸
+  workers:    { ko: '작업자 {n}명', id: '{n} pekerja', en: '{n} workers', vi: '{n} công nhân' },   // 12/21 사장님 발견: 주석 뒤에 묻혀 '· workers' 로 나오던 것
   // 12/21 사장님: 관리자 칸도 번역 (오늘 일지 현황 · 오늘 생산 현황 · 관리)
-  helloA:     { ko: '{p} {n}님 환영합니다.', id: 'Selamat datang, {p} {n}.', en: 'Welcome, {p} {n}.' }, ceo: { ko: '대표이사', id: 'Direktur', en: 'CEO' }, master: { ko: '마스터', id: 'Master', en: 'Master' },
-  chipAll:    { ko: '오늘 전체 제출', id: 'Semua dikirim hari ini', en: 'Submitted today (all)' },
-  siteTitle:  { ko: '작업일보 시스템', id: 'Sistem laporan kerja', en: 'Work reports' },
-  prodTitle:  { ko: '오늘 생산 현황', id: 'Produksi hari ini', en: "Today's production" }, prodHint: { ko: '전 공정 합계', id: 'Total semua proses', en: 'All processes total' },
-  sTotal:     { ko: '오늘 전체 작업일지', id: 'Semua laporan hari ini', en: 'Reports today' }, sPack: { ko: '오늘 포장수량', id: 'Dikemas hari ini', en: 'Packed today' }, sInsp: { ko: '오늘 검사수량', id: 'Diperiksa hari ini', en: 'Inspected today' }, sPass: { ko: '오늘 합격수량', id: 'Lulus hari ini', en: 'Passed today' },
-  sCmb:       { ko: '혼련 사용량', id: 'Pemakaian CMB', en: 'Mixing used' }, sCut: { ko: '재단 박스', id: 'Boks potong', en: 'Cutting boxes' }, sMold: { ko: '성형 생산', id: 'Produksi molding', en: 'Molding output' }, sWorkers: { ko: '오늘 작업자', id: 'Pekerja hari ini', en: 'Workers today' },
-  uBox:       { ko: '개', id: ' ', en: ' ' }, uPpl: { ko: '명', id: ' ', en: ' ' },
-  mgmt:       { ko: '관리', id: 'Kelola', en: 'Manage' }, mgmtHint: { ko: '작성·관리 화면 (조회는 위 칸)', id: 'Layar input & kelola (lihat: kotak di atas)', en: 'Entry & admin screens (lookups above)' },
-  gDaily:     { ko: '일상', id: 'Harian', en: 'Daily' }, gQuality: { ko: '품질', id: 'Mutu', en: 'Quality' }, gData: { ko: '데이터', id: 'Data', en: 'Data' }, gDoc: { ko: '문서', id: 'Dokumen', en: 'Documents' }, gMaster: { ko: '기준정보', id: 'Data induk', en: 'Master data' }, gSystem: { ko: '시스템', id: 'Sistem', en: 'System' },
-  lUnified:   { ko: '통합 작업일지', id: 'Laporan gabungan', en: 'Combined report' }, lRound: { ko: '공정검사 작성', id: 'Isi CHECK SHEET', en: 'Patrol check sheet' }, lData: { ko: '데이터 추출(포털)', id: 'Ekspor data (portal)', en: 'Data export (portal)' },
-  lDocs:      { ko: '문서 관리', id: 'Kelola dokumen', en: 'Document management' }, lMaster: { ko: '기준정보 관리', id: 'Kelola data induk', en: 'Master data management' }, lUsers: { ko: '사용자 관리', id: 'Kelola pengguna', en: 'User management' }, lAudit: { ko: '변경 이력', id: 'Riwayat perubahan', en: 'Change log' },
-  mesNote:    { ko: "혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)", id: "Laporan CMB & potong terhubung MES, tidak diisi manual — lihat 'Data MES' di portal", en: "Mixing (CMB) and cutting reports come from MES, not manual entry — see 'MES data' in the portal (cmb.html · cutting.html still exist)" },
-  enter:      { ko: '입력', id: 'Isi', en: 'Open' }, write: { ko: '작성', id: 'Isi', en: 'Open' }, mes: { ko: 'MES 연동', id: 'Via MES', en: 'Via MES' },
-  unified:    { ko: '통합 일지', id: 'Laporan gabungan', en: 'Combined report' }, unifiedTag: { ko: '사상·조립·검사·포장', id: 'Finishing·Rakit·Periksa·Kemas', en: 'Finishing·Assembly·Inspection·Packaging' },
-  pInspRound: { ko: '공정검사', id: 'Inspeksi proses', en: 'Process inspection' },
+  helloA:     { ko: '{p} {n}님 환영합니다.', id: 'Selamat datang, {p} {n}.', en: 'Welcome, {p} {n}.', vi: 'Chào mừng {p} {n}.' }, ceo: { ko: '대표이사', id: 'Direktur', en: 'CEO', vi: 'Giám đốc' }, master: { ko: '마스터', id: 'Master', en: 'Master', vi: 'Master' },
+  chipAll:    { ko: '오늘 전체 제출', id: 'Semua dikirim hari ini', en: 'Submitted today (all)', vi: 'Tất cả gửi hôm nay' },
+  siteTitle:  { ko: '작업일보 시스템', id: 'Sistem laporan kerja', en: 'Work reports', vi: 'Hệ thống báo cáo công việc' },
+  prodTitle:  { ko: '오늘 생산 현황', id: 'Produksi hari ini', en: "Today's production", vi: 'Sản xuất hôm nay' }, prodHint: { ko: '전 공정 합계', id: 'Total semua proses', en: 'All processes total', vi: 'Tổng tất cả công đoạn' },
+  sTotal:     { ko: '오늘 전체 작업일지', id: 'Semua laporan hari ini', en: 'Reports today', vi: 'Báo cáo hôm nay' }, sPack: { ko: '오늘 포장수량', id: 'Dikemas hari ini', en: 'Packed today', vi: 'Đóng gói hôm nay' }, sInsp: { ko: '오늘 검사수량', id: 'Diperiksa hari ini', en: 'Inspected today', vi: 'Đã kiểm hôm nay' }, sPass: { ko: '오늘 합격수량', id: 'Lulus hari ini', en: 'Passed today', vi: 'Đạt hôm nay' },
+  sCmb:       { ko: '혼련 사용량', id: 'Pemakaian CMB', en: 'Mixing used', vi: 'CMB đã dùng' }, sCut: { ko: '재단 박스', id: 'Boks potong', en: 'Cutting boxes', vi: 'Thùng cắt' }, sMold: { ko: '성형 생산', id: 'Produksi molding', en: 'Molding output', vi: 'Sản lượng ép' }, sWorkers: { ko: '오늘 작업자', id: 'Pekerja hari ini', en: 'Workers today', vi: 'Công nhân hôm nay' },
+  uBox:       { ko: '개', id: ' ', en: ' ', vi: ' ' }, uPpl: { ko: '명', id: ' ', en: ' ', vi: ' ' },
+  mgmt:       { ko: '관리', id: 'Kelola', en: 'Manage', vi: 'Quản lý' }, mgmtHint: { ko: '작성·관리 화면 (조회는 위 칸)', id: 'Layar input & kelola (lihat: kotak di atas)', en: 'Entry & admin screens (lookups above)', vi: 'Màn hình nhập & quản lý (tra cứu: ô phía trên)' },
+  gDaily:     { ko: '일상', id: 'Harian', en: 'Daily', vi: 'Hằng ngày' }, gQuality: { ko: '품질', id: 'Mutu', en: 'Quality', vi: 'Chất lượng' }, gData: { ko: '데이터', id: 'Data', en: 'Data', vi: 'Dữ liệu' }, gDoc: { ko: '문서', id: 'Dokumen', en: 'Documents', vi: 'Tài liệu' }, gMaster: { ko: '기준정보', id: 'Data induk', en: 'Master data', vi: 'Dữ liệu gốc' }, gSystem: { ko: '시스템', id: 'Sistem', en: 'System', vi: 'Hệ thống' },
+  lUnified:   { ko: '통합 작업일지', id: 'Laporan gabungan', en: 'Combined report', vi: 'Báo cáo tổng hợp' }, lRound: { ko: '공정검사 작성', id: 'Isi CHECK SHEET', en: 'Patrol check sheet', vi: 'Nhập CHECK SHEET' }, lData: { ko: '데이터 추출(포털)', id: 'Ekspor data (portal)', en: 'Data export (portal)', vi: 'Xuất dữ liệu (cổng)' },
+  lDocs:      { ko: '문서 관리', id: 'Kelola dokumen', en: 'Document management', vi: 'Quản lý tài liệu' }, lMaster: { ko: '기준정보 관리', id: 'Kelola data induk', en: 'Master data management', vi: 'Quản lý dữ liệu gốc' }, lUsers: { ko: '사용자 관리', id: 'Kelola pengguna', en: 'User management', vi: 'Quản lý người dùng' }, lAudit: { ko: '변경 이력', id: 'Riwayat perubahan', en: 'Change log', vi: 'Lịch sử thay đổi' },
+  mesNote:    { ko: "혼련(CMB)·재단 작업일지는 MES 연동으로 직접 입력을 쓰지 않아요 — 포털 'MES 자료'에서 조회 (주소 cmb.html · cutting.html 은 유지)", id: "Laporan CMB & potong terhubung MES, tidak diisi manual — lihat 'Data MES' di portal", en: "Mixing (CMB) and cutting reports come from MES, not manual entry — see 'MES data' in the portal (cmb.html · cutting.html still exist)", vi: 'Báo cáo trộn (CMB) & cắt lấy từ MES, không nhập tay — xem \'Dữ liệu MES\' trên cổng' },
+  enter:      { ko: '입력', id: 'Isi', en: 'Open', vi: 'Mở' }, write: { ko: '작성', id: 'Isi', en: 'Open', vi: 'Mở' }, mes: { ko: 'MES 연동', id: 'Via MES', en: 'Via MES', vi: 'Qua MES' },
+  unified:    { ko: '통합 일지', id: 'Laporan gabungan', en: 'Combined report', vi: 'Báo cáo tổng hợp' }, unifiedTag: { ko: '사상·조립·검사·포장', id: 'Finishing·Rakit·Periksa·Kemas', en: 'Finishing·Assembly·Inspection·Packaging', vi: 'Mài bavia·Lắp ráp·Kiểm tra·Đóng gói' },
+  pInspRound: { ko: '공정검사', id: 'Inspeksi proses', en: 'Process inspection', vi: 'Kiểm tra công đoạn' },
   // 공정 이름 (저장값은 한국어 그대로, 화면만)
-  p성형: { ko: '성형', id: 'Molding', en: 'Molding' }, p검사: { ko: '검사', id: 'Inspeksi', en: 'Inspection' }, p포장: { ko: '포장', id: 'Pengemasan', en: 'Packaging' }, p사상: { ko: '사상', id: 'Finishing', en: 'Finishing' }, p조립: { ko: '조립', id: 'Perakitan', en: 'Assembly' }, p쇼트: { ko: '쇼트', id: 'Shot blasting', en: 'Shot blasting' }, p2차가류: { ko: '2차가류', id: 'Post-cure', en: 'Post-cure' }, p도포: { ko: '도포', id: 'Coating', en: 'Coating' }, 'p혼련(CMB)': { ko: '혼련(CMB)', id: 'Mixing (CMB)', en: 'Mixing (CMB)' }, p재단: { ko: '재단', id: 'Pemotongan', en: 'Cutting' }, p공정순회: { ko: '공정순회', id: 'Inspeksi proses', en: 'Process inspection' },
+  p성형: { ko: '성형', id: 'Molding', en: 'Molding', vi: 'Ép khuôn' }, p검사: { ko: '검사', id: 'Inspeksi', en: 'Inspection', vi: 'Kiểm tra' }, p포장: { ko: '포장', id: 'Pengemasan', en: 'Packaging', vi: 'Đóng gói' }, p사상: { ko: '사상', id: 'Finishing', en: 'Finishing', vi: 'Mài bavia' }, p조립: { ko: '조립', id: 'Perakitan', en: 'Assembly', vi: 'Lắp ráp' }, p쇼트: { ko: '쇼트', id: 'Shot blasting', en: 'Shot blasting', vi: 'Phun bi' }, p2차가류: { ko: '2차가류', id: 'Post-cure', en: 'Post-cure', vi: 'Lưu hóa lần 2' }, p도포: { ko: '도포', id: 'Coating', en: 'Coating', vi: 'Phủ keo' }, 'p혼련(CMB)': { ko: '혼련(CMB)', id: 'Mixing (CMB)', en: 'Mixing (CMB)', vi: 'Trộn (CMB)' }, p재단: { ko: '재단', id: 'Pemotongan', en: 'Cutting', vi: 'Cắt' }, p공정순회: { ko: '공정순회', id: 'Inspeksi proses', en: 'Process inspection', vi: 'Kiểm tra công đoạn' },
   // 전자결재 카드
-  approvals:  { ko: '전자결재', id: 'Persetujuan', en: 'Approvals' }, approvalsHint: { ko: '휴가 · 지출 · 구매 · 증명서', id: 'Cuti · pengeluaran · pembelian · surat', en: 'Leave · expense · purchase · certificate' },
-  remain:     { ko: '잔여 연차', id: 'Sisa cuti', en: 'Leave left' }, month: { ko: '이번 달 사용', id: 'Dipakai bulan ini', en: 'Used this month' }, next: { ko: '다음 휴무', id: 'Libur berikutnya', en: 'Next day off' },
-  noLedger:   { ko: '장부 없음', id: 'Belum ada', en: 'No ledger' }, ledgerLine: { ko: '{y}년 부여 {g} · 사용 {u}', id: '{y}: jatah {g} · dipakai {u}', en: '{y}: granted {g} · used {u}' }, none: { ko: '없음', id: 'Tidak ada', en: 'None' }, dayU: { ko: '일', id: ' hari', en: ' d' }, holiday: { ko: '공휴일', id: 'Hari libur', en: 'Holiday' },
-  waitN:      { ko: '대기 {n}', id: 'Menunggu {n}', en: '{n} pending' }, waitNone: { ko: '대기 없음', id: 'Tidak ada', en: 'None pending' },
-  statusLine: { ko: '대기 {w} · 승인 {a} · 반려 {r}', id: 'Menunggu {w} · Disetujui {a} · Ditolak {r}', en: 'Pending {w} · Approved {a} · Rejected {r}' }, noReq: { ko: '아직 신청 없음', id: 'Belum ada pengajuan', en: 'No requests yet' }, loadFail: { ko: '불러오지 못했어요', id: 'Gagal memuat', en: 'Could not load' },
-  btnLeave:   { ko: '연차·휴가 신청', id: 'Ajukan cuti', en: 'Request leave' }, btnLeaveS: { ko: '연차 · 반차 · 경조 · 병가', id: 'Tahunan · setengah hari · keluarga · sakit', en: 'Annual · half-day · family · sick' },
-  btnStatus:  { ko: '결재 진행 보기', id: 'Lihat persetujuan', en: 'Approval status' },
-  btnExp:     { ko: '지출결의 · 구매신청', id: 'Pengeluaran · pembelian', en: 'Expense · purchase' }, btnExpS: { ko: '영수증 사진 · 품목', id: 'Foto struk · barang', en: 'Receipt photo · items' },
-  btnCert:    { ko: '증명서 · 급여명세', id: 'Surat · slip gaji', en: 'Certificate · payslip' }, soon: { ko: '준비 중', id: 'Segera', en: 'Coming soon' },
+  approvals:  { ko: '전자결재', id: 'Persetujuan', en: 'Approvals', vi: 'Phê duyệt' }, approvalsHint: { ko: '휴가 · 지출 · 구매 · 증명서', id: 'Cuti · pengeluaran · pembelian · surat', en: 'Leave · expense · purchase · certificate', vi: 'Nghỉ phép · chi phí · mua hàng · giấy xác nhận' },
+  remain:     { ko: '잔여 연차', id: 'Sisa cuti', en: 'Leave left', vi: 'Phép còn lại' }, month: { ko: '이번 달 사용', id: 'Dipakai bulan ini', en: 'Used this month', vi: 'Đã dùng tháng này' }, next: { ko: '다음 휴무', id: 'Libur berikutnya', en: 'Next day off', vi: 'Ngày nghỉ tới' },
+  noLedger:   { ko: '장부 없음', id: 'Belum ada', en: 'No ledger', vi: 'Chưa có sổ' }, ledgerLine: { ko: '{y}년 부여 {g} · 사용 {u}', id: '{y}: jatah {g} · dipakai {u}', en: '{y}: granted {g} · used {u}', vi: '{y}: cấp {g} · đã dùng {u}' }, none: { ko: '없음', id: 'Tidak ada', en: 'None', vi: 'Không có' }, dayU: { ko: '일', id: ' hari', en: ' d', vi: ' ngày' }, holiday: { ko: '공휴일', id: 'Hari libur', en: 'Holiday', vi: 'Ngày lễ' },
+  waitN:      { ko: '대기 {n}', id: 'Menunggu {n}', en: '{n} pending', vi: 'Chờ duyệt {n}' }, waitNone: { ko: '대기 없음', id: 'Tidak ada', en: 'None pending', vi: 'Không có chờ duyệt' },
+  statusLine: { ko: '대기 {w} · 승인 {a} · 반려 {r}', id: 'Menunggu {w} · Disetujui {a} · Ditolak {r}', en: 'Pending {w} · Approved {a} · Rejected {r}', vi: 'Chờ duyệt {w} · Đã duyệt {a} · Từ chối {r}' }, noReq: { ko: '아직 신청 없음', id: 'Belum ada pengajuan', en: 'No requests yet', vi: 'Chưa có đơn' }, loadFail: { ko: '불러오지 못했어요', id: 'Gagal memuat', en: 'Could not load', vi: 'Không tải được' },
+  btnLeave:   { ko: '연차·휴가 신청', id: 'Ajukan cuti', en: 'Request leave', vi: 'Xin nghỉ phép' }, btnLeaveS: { ko: '연차 · 반차 · 경조 · 병가', id: 'Tahunan · setengah hari · keluarga · sakit', en: 'Annual · half-day · family · sick', vi: 'Phép năm · nửa ngày · hiếu hỉ · ốm' },
+  btnStatus:  { ko: '결재 진행 보기', id: 'Lihat persetujuan', en: 'Approval status', vi: 'Xem tiến trình duyệt' },
+  btnExp:     { ko: '지출결의 · 구매신청', id: 'Pengeluaran · pembelian', en: 'Expense · purchase', vi: 'Chi phí · mua hàng' }, btnExpS: { ko: '영수증 사진 · 품목', id: 'Foto struk · barang', en: 'Receipt photo · items', vi: 'Ảnh hóa đơn · hạng mục' },
+  btnCert:    { ko: '증명서 · 급여명세', id: 'Surat · slip gaji', en: 'Certificate · payslip', vi: 'Giấy xác nhận · phiếu lương' }, soon: { ko: '준비 중', id: 'Segera', en: 'Coming soon', vi: 'Sắp có' },
   // 조회 카드
-  view:       { ko: '조회', id: 'Lihat', en: 'View' }, viewHint: { ko: '보기 전용', id: 'Hanya lihat', en: 'Read-only' },
-  vDocs:      { ko: '문서 조회', id: 'Dokumen', en: 'Documents' }, vSafety: { ko: '설비점검 조회', id: 'Catatan periksa mesin', en: 'Machine check records' }, vData: { ko: '데이터 조회', id: 'Data', en: 'Data lookup' }, vRound: { ko: '공정검사 조회', id: 'Catatan inspeksi', en: 'Inspection records' },
-  permOnly:   { ko: '권한이 있는 사용자만', id: 'Hanya pengguna berwenang', en: 'Authorized users only' },
+  view:       { ko: '조회', id: 'Lihat', en: 'View', vi: 'Tra cứu' }, viewHint: { ko: '보기 전용', id: 'Hanya lihat', en: 'Read-only', vi: 'Chỉ xem' },
+  vDocs:      { ko: '문서 조회', id: 'Dokumen', en: 'Documents', vi: 'Tài liệu' }, vSafety: { ko: '설비점검 조회', id: 'Catatan periksa mesin', en: 'Machine check records', vi: 'Lịch sử kiểm tra máy' }, vData: { ko: '데이터 조회', id: 'Data', en: 'Data lookup', vi: 'Tra cứu dữ liệu' }, vRound: { ko: '공정검사 조회', id: 'Catatan inspeksi', en: 'Inspection records', vi: 'Lịch sử kiểm tra' },
+  permOnly:   { ko: '권한이 있는 사용자만', id: 'Hanya pengguna berwenang', en: 'Authorized users only', vi: 'Chỉ người có quyền' },
   // 공지
-  notices:    { ko: '공지사항', id: 'Pengumuman', en: 'Notices' }, noticeHint: { ko: '고정 공지 먼저 · 최근 3건', id: 'Disematkan dulu · 3 terbaru', en: 'Pinned first · latest 3' },
-  pinned:     { ko: '고정', id: 'Tetap', en: 'Pinned' }, field: { ko: '현장', id: 'Lapangan', en: 'Field' }, detail: { ko: '자세히', id: 'Detail', en: 'Details' },
-  noNotice:   { ko: '등록된 공지사항이 없습니다', id: 'Belum ada pengumuman', en: 'No notices' }, noticeFail: { ko: '공지사항을 불러올 수 없습니다', id: 'Gagal memuat pengumuman', en: 'Could not load notices' }, noContent: { ko: '(내용 없음)', id: '(tanpa isi)', en: '(no content)' },
-  allNotices: { ko: '전체 공지사항', id: 'Semua pengumuman', en: 'All notices' },
-  days:       { ko: '일,월,화,수,목,금,토', id: 'Min,Sen,Sel,Rab,Kam,Jum,Sab', en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat' }
+  notices:    { ko: '공지사항', id: 'Pengumuman', en: 'Notices', vi: 'Thông báo' }, noticeHint: { ko: '고정 공지 먼저 · 최근 3건', id: 'Disematkan dulu · 3 terbaru', en: 'Pinned first · latest 3', vi: 'Ghim trước · 3 mới nhất' },
+  pinned:     { ko: '고정', id: 'Tetap', en: 'Pinned', vi: 'Ghim' }, field: { ko: '현장', id: 'Lapangan', en: 'Field', vi: 'Hiện trường' }, detail: { ko: '자세히', id: 'Detail', en: 'Details', vi: 'Chi tiết' },
+  noNotice:   { ko: '등록된 공지사항이 없습니다', id: 'Belum ada pengumuman', en: 'No notices', vi: 'Chưa có thông báo' }, noticeFail: { ko: '공지사항을 불러올 수 없습니다', id: 'Gagal memuat pengumuman', en: 'Could not load notices', vi: 'Không tải được thông báo' }, noContent: { ko: '(내용 없음)', id: '(tanpa isi)', en: '(no content)', vi: '(không có nội dung)' },
+  allNotices: { ko: '전체 공지사항', id: 'Semua pengumuman', en: 'All notices', vi: 'Tất cả thông báo' },
+  days:       { ko: '일,월,화,수,목,금,토', id: 'Min,Sen,Sel,Rab,Kam,Jum,Sab', en: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat', vi: 'CN,T2,T3,T4,T5,T6,T7' }
 };
 function th(k, v) { var s = t('home', k); if (v) Object.keys(v).forEach(function (x) { s = s.split('{' + x + '}').join(v[x]); }); return s; }
 function procLbl(p) { var k = 'p' + p; return (I18N.home[k] ? t('home', k) : p); }
