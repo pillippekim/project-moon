@@ -4,9 +4,140 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>포장 작업일지 - HKHT</title>
+<title data-i18n-title="pkg.title">포장 작업일지 - HKHT</title>
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* 2026-12-21 다국어 2묶음(작업일지): 포장 일지 페이지 사전 — 공통 i18n.js 는 포털(크로스) 몫이라 페이지 사전으로 보강. 용어는 hkht-ops/I18N_GLOSSARY.md.
+   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 2차에서 채움. 저장값(DB: 공정 '포장', inventory_lots note)은 한국어 그대로, 화면 글자만 바꿈. 언어 선택은 상단바 🌐. */
+I18N.pkg = {
+  title:        { ko: '포장 작업일지', en: 'Packaging report' },
+  chipDate:     { ko: '일자', en: 'Date' },
+  todaySubmit:  { ko: '오늘 제출', en: 'Submitted today' },
+  myHistoryBtn: { ko: '내 제출 내역', en: 'My submissions' },
+  authChecking: { ko: '권한 확인 중...', en: 'Checking access...' },
+  workDate:     { ko: '작성일', en: 'Date' },
+  day:          { ko: '요일', en: 'Day' },
+  daySuffix:    { ko: '요일', en: ' ' },
+  cnt:          { ko: '건', en: ' ' },   // 영어는 건수 단위 생략(용어집 3절)
+  rowsUnit:     { ko: '행', en: ' ' },
+  pplUnit:      { ko: '명', en: ' ' },
+  sectionTitle: { ko: '작업 내역', en: 'Work details' },
+  hint:         { ko: '수량 · LOT No. · 포장상태 · 라벨 — 확인 또 확인', en: 'Qty · LOT No. · packing condition · label — check, then check again' },
+  quickLotLbl:  { ko: 'LOT 라벨 스캔', en: 'Scan LOT label' },
+  quickLotPh:   { ko: '박스 라벨의 LOT 바코드를 찍거나 입력 후 Enter (예 C261102010)', en: 'Scan the LOT barcode on the box label or type it and press Enter (e.g. C261102010)' },
+  camera:       { ko: '카메라', en: 'Camera' },
+  quickTarget:  { ko: '넣을 곳:', en: 'Goes to:' },
+  quickTargetHint: { ko: '(행을 누르면 바뀜)', en: '(tap a row to change)' },
+  rowN:         { ko: '{n}행', en: 'Row {n}' },
+  lotPlaced:    { ko: 'LOT {l} → {n}행에 넣었어요', en: 'LOT {l} → placed in row {n}' },
+  thPartNo:     { ko: '고객 품번', en: 'Customer part no.' },
+  thPartName:   { ko: '품명', en: 'Product name' },
+  thLot:        { ko: '성형 LOT No.', en: 'Molding LOT No.' },
+  thQty:        { ko: '포장수량', en: 'Packed qty' },
+  loadingMaster:{ ko: '기준정보 불러오는 중...', en: 'Loading master data...' },
+  remarksLbl:   { ko: '특이사항 / 비고 (선택)', en: 'Remarks / note (optional)' },
+  remarksPh:    { ko: '특이사항이 있으면 입력하세요', en: 'Enter remarks if any' },
+  myHistory:    { ko: '오늘 내 제출 내역', en: 'My submissions today' },
+  stRows:       { ko: '입력', en: 'Rows' },
+  stQty:        { ko: '포장수량', en: 'Packed' },
+  stWorkers:    { ko: '작업자', en: 'Workers' },
+  // 스캔 팝업
+  scanTitle:    { ko: '바코드 입력', en: 'Enter barcode' },
+  scanSub:      { ko: '바코드를 스캔하거나 직접 입력하세요.', en: 'Scan the barcode or type it in.' },
+  scanLotTitle: { ko: '성형 LOT No. 스캔', en: 'Scan molding LOT No.' },
+  scanLotSub:   { ko: '이동전표 하단 바코드를 스캔하세요.', en: 'Scan the barcode at the bottom of the transfer slip.' },
+  scanBadgeTitle:{ ko: '뱃지 NO. 입력', en: 'Enter badge No.' },
+  scanBadgeSub: { ko: '뱃지 번호를 직접 입력하세요.', en: 'Type the badge number.' },
+  scanLotPh:    { ko: '예: C260424020', en: 'e.g. C260424020' },
+  scanBadgePh:  { ko: '예: M260420020', en: 'e.g. M260420020' },
+  modeCamera:   { ko: '카메라 스캔', en: 'Camera' },
+  modeManual:   { ko: '직접 입력', en: 'Type in' },
+  modeCont:     { ko: '연속 스캔', en: 'Continuous' },
+  scanStatus:   { ko: '바코드를 사각형 안에 맞춰주세요', en: 'Fit the barcode inside the frame' },
+  contHead:     { ko: '스캔된 바코드 ({n}개)', en: 'Scanned barcodes ({n})' },
+  clearAll:     { ko: '전체 삭제', en: 'Clear all' },
+  scanOk:       { ko: '입력 완료', en: 'Done' },
+  contTitle:    { ko: '연속 스캔 모드', en: 'Continuous scan' },
+  contSub:      { ko: '바코드를 계속 스캔하세요. 자동으로 추가됩니다.\n블루투스 리더기는 아래 입력창에 자동 입력됩니다.',
+                  en: 'Keep scanning — each barcode is added automatically.\nA Bluetooth reader types into the box below.' },
+  contPh:       { ko: '블루투스 리더기 스캔 또는 직접 입력 (Enter로 추가)', en: 'Bluetooth reader or type in (Enter to add)' },
+  contOk:       { ko: '✓ 스캔 완료 (적용)', en: '✓ Done (apply)' },
+  dupScanned:   { ko: '⚠️ 이미 스캔된 바코드: {t}', en: '⚠️ Already scanned: {t}' },
+  nthScan:      { ko: '✓ {n}번째 스캔: {t}', en: '✓ Scan #{n}: {t}' },
+  recognized:   { ko: '✓ 인식 완료: {t}', en: '✓ Recognized: {t}' },
+  recognizedToast:{ ko: '바코드 인식 ✓ {t}', en: 'Barcode read ✓ {t}' },
+  libFail:      { ko: '바코드 라이브러리 로딩 실패', en: 'Barcode library failed to load' },
+  camDenied:    { ko: '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.', en: 'Camera access was denied. Allow it in the browser settings.' },
+  camNotFound:  { ko: '카메라를 찾을 수 없어요.', en: 'No camera found.' },
+  camBusy:      { ko: '카메라가 다른 앱에서 사용 중이에요.', en: 'The camera is in use by another app.' },
+  camFail:      { ko: '카메라를 시작할 수 없어요: {m}', en: 'Could not start the camera: {m}' },
+  camN:         { ko: '카메라 {n}', en: 'Camera {n}' },
+  camUsing:     { ko: '📷 {c} 사용 중', en: '📷 Using {c}' },
+  camNoSwitch:  { ko: '전환할 카메라가 없어요.', en: 'No other camera to switch to.' },
+  camSwitching: { ko: '🔄 {c}로 전환 중...', en: '🔄 Switching to {c}...' },
+  scanWaiting:  { ko: '스캔 대기 중...', en: 'Waiting for scan...' },
+  noScans:      { ko: '스캔된 바코드가 없어요.', en: 'No barcodes scanned.' },
+  bulkApplied:  { ko: '✓ {n}개 바코드 일괄 적용!', en: '✓ {n} barcodes applied!' },
+  // 입력 행
+  emptyRows:    { ko: '+ 행 추가 버튼을 눌러주세요', en: 'Press "+ Add row" to start' },
+  sabunPh:      { ko: '사번입력', en: 'Product code' },
+  select:       { ko: '선택', en: 'Select' },
+  lotPh:        { ko: '스캔 또는 입력', en: 'Scan or type' },
+  scanBtn:      { ko: '스캔', en: 'Scan' },
+  addLot:       { ko: '+ LOT 추가', en: '+ Add LOT' },
+  userInfo:     { ko: '{name} (입사코드: {code})', en: '{name} (Employee ID: {code})' },
+  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)',
+                  en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)' },
+  leaveSubmit:  { ko: '작성 중인 내용이 있어요.\n\n제출하시겠어요?\n\n[확인] → 제출 후 이동\n[취소] → 제출 없이 이동',
+                  en: 'You have unsaved input.\n\nSubmit it?\n\n[OK] → submit, then leave\n[Cancel] → leave without submitting' },
+  leaveNoSubmit:{ ko: '제출하지 않고 메인으로 이동할까요?\n(작성 내용은 저장되지 않습니다)', en: 'Go to the main page without submitting?\n(Your input will be lost)' },
+  // 제출 검증
+  needDate:     { ko: '작성일을 입력해주세요.', en: 'Enter the date.' },
+  needRows:     { ko: '작업 내역을 1건 이상 입력해주세요.', en: 'Enter at least one work row.' },
+  noSabun:      { ko: '(사번 없음)', en: '(no product code)' },
+  lotEmptyWarn: { ko: 'LOT 이 비어 있는 행: {l}\n', en: 'Rows with an empty LOT: {l}\n' },
+  lotBadWarn:   { ko: '성형 LOT 형식(예 C261102010)이 아닌 값: {l}\n', en: 'Not a molding LOT format (e.g. C261102010): {l}\n' },
+  lotSaveWarn:  { ko: '\n이대로 저장하면 LOT 추적에서 이 건이 연결되지 않아요.\n박스 라벨의 LOT 을 찍거나 입력하는 게 좋아요.\n\n그래도 저장할까요?',
+                  en: '\nIf saved as is, this record will not be linked in LOT tracking.\nBetter to scan or type the LOT from the box label.\n\nSave anyway?' },
+  editing:      { ko: '수정 중...', en: 'Updating...' },
+  editSave:     { ko: '수정 저장', en: 'Save changes' },
+  editFail:     { ko: '수정 실패: {m}', en: 'Update failed: {m}' },
+  editDone:     { ko: '✓ 수정 완료!', en: '✓ Updated!' },
+  saveFail:     { ko: '저장 실패: {m}', en: 'Save failed: {m}' },
+  saveDone:     { ko: '✓ 저장 완료! DB에 정상 저장됐어요', en: '✓ Saved to the database' },
+  // 물류 입고대기 동기화 토스트 (DB note 는 한국어 그대로)
+  invRegFail:   { ko: ' · (물류 입고대기 등록 실패: {m})', en: ' · (inbound-waiting registration failed: {m})' },
+  invRegFail2:  { ko: ' · (물류 입고대기 등록 실패)', en: ' · (inbound-waiting registration failed)' },
+  invRegDone:   { ko: ' · 물류 입고대기 {n}건 자동 등록', en: ' · {n} inbound-waiting lot(s) registered' },
+  invSyncFail:  { ko: ' · (물류 입고대기 갱신 실패: {m})', en: ' · (inbound-waiting update failed: {m})' },
+  invSyncDone:  { ko: ' · 물류 입고대기 내용도 함께 갱신', en: ' · inbound-waiting lot updated too' },
+  invDelFail:   { ko: ' · (물류 입고대기 삭제 실패: {m})', en: ' · (inbound-waiting delete failed: {m})' },
+  invDelDone:   { ko: ' · 물류 입고대기 건도 함께 삭제', en: ' · inbound-waiting lot deleted too' },
+  // 제출 내역
+  checkingLogin:{ ko: '로그인 정보를 확인 중...', en: 'Checking login...' },
+  queryFail:    { ko: '조회 실패', en: 'Could not load' },
+  noHistory:    { ko: '오늘 제출한 내역이 없습니다.', en: 'No submissions today.' },
+  sumTotal:     { ko: '오늘 총', en: 'Today total' },
+  sumQty:       { ko: '포장수량 합계', en: 'Packed total' },
+  thLotNo:      { ko: 'LOT No.', en: 'LOT No.' },
+  thRemarks:    { ko: '특이사항', en: 'Remarks' },
+  edit:         { ko: '수정', en: 'Edit' },
+  loadFail:     { ko: '데이터를 불러올 수 없습니다.', en: 'Could not load the record.' },
+  editMode:     { ko: '수정 모드', en: 'Edit mode' },
+  cancelEdit:   { ko: '수정 취소', en: 'Cancel edit' },
+  editHint:     { ko: '수정할 내용을 변경 후 "수정 저장"을 눌러주세요', en: 'Change the values, then press "Save changes"' },
+  editCancelled:{ ko: '수정이 취소되었습니다.', en: 'Edit cancelled.' },
+  deleteConfirm:{ ko: '이 제출 내역을 삭제할까요?', en: 'Delete this submission?' },
+  deleteFail:   { ko: '삭제 실패: {m}', en: 'Delete failed: {m}' },
+  deleteDone:   { ko: '✓ 삭제 완료', en: '✓ Deleted' },
+};
+function tp(key, vars) { var s = t('pkg', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+function cntTxt(n) { return (n + tp('cnt')).trim(); }
+function dayName(d) { var l = getCurrentLang(); return l === 'ko' ? DAYS[d.getDay()] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
+function fmtTime(iso) { return getCurrentLang() === 'ko' ? new Date(iso).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) : new Date(iso).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', hour12:false}); }
+</script>
 <link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
 <script src="topnav.js?v=20261221a"></script>
@@ -275,7 +406,7 @@
 <!-- 권한 체크 로딩 -->
 <div id="authCheckOverlay" style="position:fixed;inset:0;background:#f5f7fb;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
   <div style="width:36px;height:36px;border:3px solid #e0e4ed;border-top-color:#243bb2;border-radius:50%;animation:authSpin 0.8s linear infinite"></div>
-  <div style="font-size:13px;color:#888;font-family:-apple-system,sans-serif">권한 확인 중...</div>
+  <div style="font-size:13px;color:#888;font-family:-apple-system,sans-serif" data-i18n="pkg.authChecking">권한 확인 중...</div>
   <style>@keyframes authSpin{to{transform:rotate(360deg)}}</style>
 </div>
 
@@ -283,13 +414,13 @@
 
   <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계) + 오른쪽 작은 동작 (2026-12-16 2차) -->
   <div class="page-head">
-    <h1>포장 작업일지</h1>
-    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작성일 바꾸기"><span class="k">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <span class="chip"><span class="k">오늘 제출</span><b id="headCount">0건</b></span>
+    <h1 data-i18n="pkg.title">포장 작업일지</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작성일 바꾸기"><span class="k" data-i18n="pkg.chipDate">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="chip"><span class="k" data-i18n="pkg.todaySubmit">오늘 제출</span><b id="headCount">0건</b></span>
     <span id="editSlot"></span>
     <div class="head-right">
-      <span class="user-info" id="userInfo">로딩 중...</span>
-      <a class="btn-ghost" href="#myHistorySection">내 제출 내역</a>
+      <span class="user-info" id="userInfo" data-i18n="common.loading">로딩 중...</span>
+      <a class="btn-ghost" href="#myHistorySection" data-i18n="pkg.myHistoryBtn">내 제출 내역</a>
     </div>
   </div>
 
@@ -297,55 +428,55 @@
   <div class="card step1" id="step1">
     <div class="card-body" id="workSection">
       <div class="field">
-        <label for="workDate">작성일</label>
+        <label for="workDate" data-i18n="pkg.workDate">작성일</label>
         <input type="date" id="workDate" onchange="onDateChange()" />
       </div>
       <div class="field">
-        <label>요일</label>
+        <label data-i18n="pkg.day">요일</label>
         <div class="day-display" id="dayDisplay">-</div>
       </div>
-      <div><button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button></div>
+      <div><button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button></div>
     </div>
   </div>
 
   <!-- 2단계: 작업 내역 (LOT 라벨 스캔 칸이 맨 위) -->
   <div class="card">
     <div class="card-head">
-      <h2>작업 내역</h2>
-      <span class="hint">수량 · LOT No. · 포장상태 · 라벨 — 확인 또 확인</span>
+      <h2 data-i18n="pkg.sectionTitle">작업 내역</h2>
+      <span class="hint" data-i18n="pkg.hint">수량 · LOT No. · 포장상태 · 라벨 — 확인 또 확인</span>
       <span class="spacer"></span>
-      <button type="button" class="btn sm" onclick="addRow()">+ 행 추가</button>
+      <button type="button" class="btn sm" onclick="addRow()" data-i18n="common.addRow">+ 행 추가</button>
     </div>
     <div class="card-body">
       <div class="scan-top">
-        <label for="quickLot">LOT 라벨 스캔</label>
-        <input id="quickLot" type="text" placeholder="박스 라벨의 LOT 바코드를 찍거나 입력 후 Enter (예 C261102010)" autocomplete="off" onkeydown="quickLotKey(event)" />
-        <button type="button" class="btn" onclick="quickLotCamera()">카메라</button>
-        <span class="hint">넣을 곳: <b id="quickLotTarget">1행</b> (행을 누르면 바뀜)</span>
+        <label for="quickLot" data-i18n="pkg.quickLotLbl">LOT 라벨 스캔</label>
+        <input id="quickLot" type="text" placeholder="박스 라벨의 LOT 바코드를 찍거나 입력 후 Enter (예 C261102010)" autocomplete="off" onkeydown="quickLotKey(event)" data-i18n="pkg.quickLotPh" />
+        <button type="button" class="btn" onclick="quickLotCamera()" data-i18n="pkg.camera">카메라</button>
+        <span class="hint"><span data-i18n="pkg.quickTarget">넣을 곳:</span> <b id="quickLotTarget">1행</b> <span data-i18n="pkg.quickTargetHint">(행을 누르면 바뀜)</span></span>
       </div>
       <div class="table-wrap">
         <table class="input-table">
           <thead>
             <tr>
               <th class="col-no">NO</th>
-              <th class="col-sabun">사번</th>
-              <th class="col-partno">고객 품번</th>
-              <th class="col-partname">품명</th>
-              <th class="col-worker">작업자</th>
-              <th class="col-lot">성형 LOT No.</th>
-              <th class="col-qty">포장수량</th>
-              <th class="col-note">비고</th>
+              <th class="col-sabun" data-i18n="common.sabun">사번</th>
+              <th class="col-partno" data-i18n="pkg.thPartNo">고객 품번</th>
+              <th class="col-partname" data-i18n="pkg.thPartName">품명</th>
+              <th class="col-worker" data-i18n="common.worker">작업자</th>
+              <th class="col-lot" data-i18n="pkg.thLot">성형 LOT No.</th>
+              <th class="col-qty" data-i18n="pkg.thQty">포장수량</th>
+              <th class="col-note" data-i18n="common.note">비고</th>
               <th class="col-del"></th>
             </tr>
           </thead>
           <tbody id="rowBody">
-            <tr><td colspan="9" class="hist-empty">기준정보 불러오는 중...</td></tr>
+            <tr><td colspan="9" class="hist-empty" data-i18n="pkg.loadingMaster">기준정보 불러오는 중...</td></tr>
           </tbody>
         </table>
       </div>
       <div class="field" style="margin-top:12px">
-        <label for="remarks">특이사항 / 비고 (선택)</label>
-        <textarea id="remarks" rows="1" placeholder="특이사항이 있으면 입력하세요"></textarea>
+        <label for="remarks" data-i18n="pkg.remarksLbl">특이사항 / 비고 (선택)</label>
+        <textarea id="remarks" rows="1" placeholder="특이사항이 있으면 입력하세요" data-i18n="pkg.remarksPh"></textarea>
       </div>
     </div>
   </div>
@@ -353,11 +484,11 @@
   <!-- 오늘 내 제출 내역 -->
   <div id="myHistorySection" class="card">
     <div class="card-head">
-      <h2>오늘 내 제출 내역</h2>
+      <h2 data-i18n="pkg.myHistory">오늘 내 제출 내역</h2>
       <span class="chip" id="myHistoryCount">0건</span>
     </div>
     <div id="myHistoryBody" class="card-body">
-      <div class="hist-empty">로딩 중...</div>
+      <div class="hist-empty" data-i18n="common.loading">로딩 중...</div>
     </div>
   </div>
 
@@ -366,36 +497,36 @@
 <!-- 하단 고정 띠: 합계 + 초기화 + 제출 (첫 화면 720 안) -->
 <div class="action-bar">
   <div class="stats">
-    <span>입력<b class="stat-num" id="cntRows">0</b></span>
-    <span>포장수량<b class="stat-num blue" id="cntQty">0</b></span>
-    <span>작업자<b class="stat-num" id="cntWorkers">0</b></span>
+    <span><span data-i18n="pkg.stRows">입력</span><b class="stat-num" id="cntRows">0</b></span>
+    <span><span data-i18n="pkg.stQty">포장수량</span><b class="stat-num blue" id="cntQty">0</b></span>
+    <span><span data-i18n="pkg.stWorkers">작업자</span><b class="stat-num" id="cntWorkers">0</b></span>
   </div>
   <span class="spacer"></span>
-  <button class="btn-secondary" onclick="resetForm()">초기화</button>
-  <button class="btn-primary" id="submitBtn" onclick="submitForm()">제출하기</button>
+  <button class="btn-secondary" onclick="resetForm()" data-i18n="common.reset">초기화</button>
+  <button class="btn-primary" id="submitBtn" onclick="submitForm()" data-i18n="common.submit">제출하기</button>
 </div>
 
 <!-- 스캔 모달 -->
 <div class="scan-overlay" id="scanModal">
   <div class="scan-box">
-    <div class="scan-title" id="scanTitle">바코드 입력</div>
-    <div class="scan-sub" id="scanSub">바코드를 스캔하거나 직접 입력하세요.</div>
+    <div class="scan-title" id="scanTitle" data-i18n="pkg.scanTitle">바코드 입력</div>
+    <div class="scan-sub" id="scanSub" data-i18n="pkg.scanSub">바코드를 스캔하거나 직접 입력하세요.</div>
     <div class="scan-mode-btns">
-      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')">카메라 스캔</button>
-      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')">직접 입력</button>
-      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')">연속 스캔</button>
+      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')" data-i18n="pkg.modeCamera">카메라 스캔</button>
+      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')" data-i18n="pkg.modeManual">직접 입력</button>
+      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')" data-i18n="pkg.modeCont">연속 스캔</button>
     </div>
     <div class="scan-camera-area" id="scanCameraArea">
       <video id="scanVideo" playsinline autoplay muted></video>
       <div class="scan-frame"></div>
-      <div class="scan-status" id="scanStatus">바코드를 사각형 안에 맞춰주세요</div>
+      <div class="scan-status" id="scanStatus" data-i18n="pkg.scanStatus">바코드를 사각형 안에 맞춰주세요</div>
       <button class="camera-flip-btn" onclick="flipCamera()" title="카메라 전환" aria-label="카메라 전환"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg></button>
     </div>
     <!-- 연속 스캔 목록 -->
     <div id="continuousList" class="cont-list" style="display:none">
       <div class="cont-head">
-        <span>스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
-        <button class="cont-clear" onclick="clearContinuousList()">전체 삭제</button>
+        <span id="contScanHead">스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
+        <button class="cont-clear" onclick="clearContinuousList()" data-i18n="pkg.clearAll">전체 삭제</button>
       </div>
       <div id="contScanItems" style="font-size:12px"></div>
     </div>
@@ -403,8 +534,8 @@
     <input class="scan-input" id="scanInput" type="text" placeholder="" style="display:none"
       onkeydown="if(event.key==='Enter') confirmScan()" />
     <div class="scan-btns">
-      <button class="scan-cancel" onclick="closeModal()">취소</button>
-      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none">입력 완료</button>
+      <button class="scan-cancel" onclick="closeModal()" data-i18n="common.cancel">취소</button>
+      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none" data-i18n="pkg.scanOk">입력 완료</button>
     </div>
   </div>
 </div>
@@ -437,9 +568,9 @@ function onDateChange() {
   if (!val) { document.getElementById('dayDisplay').textContent = '-'; return; }
   const parts = val.split('-');
   const d = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]));
-  document.getElementById('dayDisplay').textContent = DAYS[d.getDay()] + '요일';
+  document.getElementById('dayDisplay').textContent = (dayName(d) + tp('daySuffix')).trim();
   var chipVal = document.getElementById('chipDateVal');   // 2026-12-16 2차: 접힌 1단계 칩
-  if (chipVal) chipVal.textContent = val + ' (' + DAYS[d.getDay()] + ')';
+  if (chipVal) chipVal.textContent = val + ' (' + dayName(d) + ')';
   loadMyHistory();
 }
 
@@ -457,7 +588,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
   if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
   if (!hasInput()) return;
-  if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+  if (confirm(tp('leaveConfirm'))) { __leaveOk = true; return; }
   e.preventDefault(); e.stopPropagation();
 }, true);
 window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
@@ -468,7 +599,7 @@ function currentRow() { var r = rows.find(function (x) { return x.id === activeR
 function markCurrentRow() {
   var r = currentRow(); var tgt = document.getElementById('quickLotTarget');
   document.querySelectorAll('#rowBody tr[data-row-id]').forEach(function (tr) { tr.classList.toggle('cur', !!r && String(r.id) === tr.getAttribute('data-row-id')); });
-  if (tgt) tgt.textContent = r ? ((rows.indexOf(r) + 1) + '행') : '-';
+  if (tgt) tgt.textContent = r ? tp('rowN', { n: rows.indexOf(r) + 1 }) : '-';
 }
 document.addEventListener('focusin', function (e) {
   var tr = e.target.closest('#rowBody tr[data-row-id]'); if (!tr) return;
@@ -486,7 +617,7 @@ function putLotIntoCurrentRow(val) {
   var idx = r.lots.findIndex(function (l) { return !String(l || '').trim(); });
   if (idx < 0) r.lots.push(val); else r.lots[idx] = val;
   activeRowId = r.id; renderRows(); markCurrentRow();
-  showToast('LOT ' + val + ' → ' + (rows.indexOf(r) + 1) + '행에 넣었어요');
+  showToast(tp('lotPlaced', { l: val, n: rows.indexOf(r) + 1 }));
   return true;
 }
 function quickLotKey(e) {
@@ -538,7 +669,7 @@ async function loadMasterData() {
     if (u) {
       MY_NAME = u.name;
       MY_EMP_CODE = u.emp_code;
-      document.getElementById('userInfo').textContent = `${u.name} (입사코드: ${u.emp_code})`;
+      document.getElementById('userInfo').textContent = tp('userInfo', { name: u.name, code: u.emp_code });
       if (MY_NAME && !WORKERS.includes(MY_NAME)) {
         WORKERS.unshift(MY_NAME);
       }
@@ -619,7 +750,7 @@ function removeLot(id, idx) {
 function renderRows() {
   const tbody = document.getElementById('rowBody');
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="9" class="hist-empty">+ 행 추가 버튼을 눌러주세요</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="hist-empty">' + tp('emptyRows') + '</td></tr>';
     updateSummary();
     return;
   }
@@ -627,7 +758,7 @@ function renderRows() {
     <tr data-row-id="${r.id}">
       <td><strong>${i+1}</strong></td>
       <td>
-        <input type="text" value="${r.sabun}" placeholder="사번입력"
+        <input type="text" value="${r.sabun}" placeholder="${tp('sabunPh')}"
           oninput="setSabunText(${r.id},this.value)" onblur="applySabun(${r.id},this.value)"
           onkeydown="if(event.key==='Enter'||event.key==='Tab') applySabun(${r.id},this.value)" />
       </td>
@@ -635,7 +766,7 @@ function renderRows() {
       <td class="txt${r.partName?'':' empty'}">${r.partName||'-'}</td>
       <td>
         <select onchange="setField(${r.id},'worker',this.value)">
-          <option value="" ${!r.worker?'selected':''}>선택</option>
+          <option value="" ${!r.worker?'selected':''}>${tp('select')}</option>
           ${WORKERS.map(w => `<option value="${w}" ${r.worker===w?'selected':''}>${w}</option>`).join('')}
         </select>
       </td>
@@ -644,13 +775,13 @@ function renderRows() {
           ${r.lots.map((l, li) => `
             <div class="lot-item">
               <span class="lot-num">${li+1}</span>
-              <input type="text" value="${l}" placeholder="스캔 또는 입력"
+              <input type="text" value="${l}" placeholder="${tp('lotPh')}"
                 oninput="setLot(${r.id},${li},this.value)" />
-              <button class="scan-btn" onclick="openModal(${r.id},${li},'lot')">스캔</button>
+              <button class="scan-btn" onclick="openModal(${r.id},${li},'lot')">${tp('scanBtn')}</button>
               ${li>0 ? `<button class="lot-del" onclick="removeLot(${r.id},${li})">×</button>` : ''}
             </div>
           `).join('')}
-          <button class="lot-add" onclick="addLot(${r.id})">+ LOT 추가</button>
+          <button class="lot-add" onclick="addLot(${r.id})">${tp('addLot')}</button>
         </div>
       </td>
       <td><input type="number" value="${r.qty}" placeholder="0" min="0"
@@ -667,9 +798,9 @@ function renderRows() {
 function updateSummary() {
   const total = rows.reduce((s,r) => s+(parseInt(r.qty)||0), 0);
   const workers = new Set(rows.filter(r=>r.worker).map(r=>r.worker)).size;
-  document.getElementById('cntRows').innerHTML = rows.length+' <span class="stat-unit">행</span>';
+  document.getElementById('cntRows').innerHTML = rows.length+' <span class="stat-unit">' + tp('rowsUnit') + '</span>';
   document.getElementById('cntQty').innerHTML = total.toLocaleString()+' <span class="stat-unit">EA</span>';
-  document.getElementById('cntWorkers').innerHTML = workers+' <span class="stat-unit">명</span>';
+  document.getElementById('cntWorkers').innerHTML = workers+' <span class="stat-unit">' + tp('pplUnit') + '</span>';
 }
 
 let scanType = 'badge';
@@ -687,11 +818,11 @@ function openModal(id, idx, type) {
   scanBadgeIdx = idx || 0;
   scanType = type || 'badge';
   document.getElementById('scanInput').value = '';
-  document.getElementById('scanTitle').textContent = type === 'lot' ? '성형 LOT No. 스캔' : '뱃지 NO. 입력';
+  document.getElementById('scanTitle').textContent = type === 'lot' ? tp('scanLotTitle') : tp('scanBadgeTitle');
   document.getElementById('scanSub').textContent = type === 'lot'
-    ? '이동전표 하단 바코드를 스캔하세요.'
-    : '뱃지 번호를 직접 입력하세요.';
-  document.getElementById('scanInput').placeholder = type === 'lot' ? '예: C260424020' : '예: M260420020';
+    ? tp('scanLotSub')
+    : tp('scanBadgeSub');
+  document.getElementById('scanInput').placeholder = type === 'lot' ? tp('scanLotPh') : tp('scanBadgePh');
   document.getElementById('scanError').style.display = 'none';
   document.getElementById('scanModal').classList.add('open');
 
@@ -720,11 +851,11 @@ function switchScanMode(mode) {
     if (mode === 'continuous') {
       continuousScans = [];
       renderContinuousList();
-      document.getElementById('scanTitle').textContent = '연속 스캔 모드';
-      document.getElementById('scanSub').textContent = '바코드를 계속 스캔하세요. 자동으로 추가됩니다.\n블루투스 리더기는 아래 입력창에 자동 입력됩니다.';
+      document.getElementById('scanTitle').textContent = tp('contTitle');
+      document.getElementById('scanSub').textContent = tp('contSub');
       // 연속 모드: 입력창도 표시 (블루투스 바코드 리더기 지원)
       inputArea.style.display = 'block';
-      inputArea.placeholder = '블루투스 리더기 스캔 또는 직접 입력 (Enter로 추가)';
+      inputArea.placeholder = tp('contPh');
       inputArea.value = '';
       inputArea.onkeydown = function(e) {
         if (e.key === 'Enter') {
@@ -733,7 +864,7 @@ function switchScanMode(mode) {
           if (!val) return;
           // 중복 확인
           if (continuousScans.includes(val)) {
-            document.getElementById('scanError').textContent = '⚠️ 이미 스캔된 바코드: ' + val;
+            document.getElementById('scanError').textContent = tp('dupScanned', { t: val });
             document.getElementById('scanError').style.display = 'block';
             inputArea.value = '';
             setTimeout(function() { document.getElementById('scanError').style.display = 'none'; }, 2000);
@@ -759,7 +890,7 @@ function switchScanMode(mode) {
       setTimeout(function() { inputArea.focus(); }, 200);
       // 완료 버튼 표시
       okBtn.style.display = 'block';
-      okBtn.textContent = '✓ 스캔 완료 (적용)';
+      okBtn.textContent = tp('contOk');
       okBtn.onclick = applyContinuousScans;
     } else {
       inputArea.style.display = 'none';
@@ -771,7 +902,7 @@ function switchScanMode(mode) {
     inputArea.placeholder = '';
     inputArea.onkeydown = function(e) { if(e.key==='Enter') confirmScan(); };
     okBtn.style.display = 'block';
-    okBtn.textContent = '입력 완료';
+    okBtn.textContent = tp('scanOk');
     okBtn.onclick = function() { confirmScan(); };
     contList.style.display = 'none';
     stopCamera();
@@ -780,12 +911,12 @@ function switchScanMode(mode) {
 }
 
 async function startCamera() {
-  if (!window.ZXing) { showCameraError('바코드 라이브러리 로딩 실패'); return; }
+  if (!window.ZXing) { showCameraError(tp('libFail')); return; }
   try {
     stopCamera();
     codeReader = new ZXing.BrowserMultiFormatReader();
     const devices = await codeReader.listVideoInputDevices();
-    if (!devices || devices.length === 0) { showCameraError('카메라를 찾을 수 없어요.'); return; }
+    if (!devices || devices.length === 0) { showCameraError(tp('camNotFound')); return; }
 
     cameraDevices = devices;
     const flipBtn = document.querySelector('.camera-flip-btn');
@@ -793,8 +924,8 @@ async function startCamera() {
     if (currentCameraIdx >= devices.length) currentCameraIdx = 0;
 
     const selectedDevice = devices[currentCameraIdx];
-    const deviceLabel = selectedDevice.label || `카메라 ${currentCameraIdx + 1}`;
-    document.getElementById('scanStatus').textContent = `📷 ${deviceLabel} 사용 중`;
+    const deviceLabel = selectedDevice.label || tp('camN', { n: currentCameraIdx + 1 });
+    document.getElementById('scanStatus').textContent = tp('camUsing', { c: deviceLabel });
 
     const video = document.getElementById('scanVideo');
     codeReader.decodeFromVideoDevice(selectedDevice.deviceId, video, (result, err) => {
@@ -810,13 +941,13 @@ async function startCamera() {
           
           // 이미 있는 코드인지 확인
           if (continuousScans.includes(text)) {
-            document.getElementById('scanStatus').textContent = '⚠️ 이미 스캔됨: ' + text;
+            document.getElementById('scanStatus').textContent = tp('dupScanned', { t: text });
             return;
           }
           
           continuousScans.push(text);
           renderContinuousList();
-          document.getElementById('scanStatus').textContent = `✓ ${continuousScans.length}번째 스캔: ${text}`;
+          document.getElementById('scanStatus').textContent = tp('nthScan', { n: continuousScans.length, t: text });
           
           // 비프음 (진동 + 오디오)
           try { navigator.vibrate && navigator.vibrate(100); } catch(e) {}
@@ -835,13 +966,13 @@ async function startCamera() {
         }
         
         // 단일 스캔 모드 (기존)
-        document.getElementById('scanStatus').textContent = '✓ 인식 완료: ' + text;
+        document.getElementById('scanStatus').textContent = tp('recognized', { t: text });
         setTimeout(() => {
           if (scanType === 'lot') setLot(scanTarget, scanBadgeIdx, text);
           else setBadge(scanTarget, scanBadgeIdx, text);
           closeModal();
           renderRows();
-          showToast('바코드 인식 ✓ ' + text);
+          showToast(tp('recognizedToast', { t: text }));
         }, 300);
       }
     });
@@ -864,17 +995,17 @@ function showCameraError(msg) {
 }
 
 function getCameraErrorMsg(e) {
-  if (e.name === 'NotAllowedError') return '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.';
-  if (e.name === 'NotFoundError') return '카메라를 찾을 수 없어요.';
-  if (e.name === 'NotReadableError') return '카메라가 다른 앱에서 사용 중이에요.';
-  return '카메라를 시작할 수 없어요: ' + (e.message || e.name);
+  if (e.name === 'NotAllowedError') return tp('camDenied');
+  if (e.name === 'NotFoundError') return tp('camNotFound');
+  if (e.name === 'NotReadableError') return tp('camBusy');
+  return tp('camFail', { m: (e.message || e.name) });
 }
 
 function flipCamera() {
-  if (cameraDevices.length <= 1) { showToast('전환할 카메라가 없어요.'); return; }
+  if (cameraDevices.length <= 1) { showToast(tp('camNoSwitch')); return; }
   currentCameraIdx = (currentCameraIdx + 1) % cameraDevices.length;
-  const label = cameraDevices[currentCameraIdx].label || `카메라 ${currentCameraIdx + 1}`;
-  document.getElementById('scanStatus').textContent = `🔄 ${label}로 전환 중...`;
+  const label = cameraDevices[currentCameraIdx].label || tp('camN', { n: currentCameraIdx + 1 });
+  document.getElementById('scanStatus').textContent = tp('camSwitching', { c: label });
   stopCamera();
   setTimeout(() => startCamera(), 500);
 }
@@ -882,11 +1013,11 @@ function flipCamera() {
 // ── 연속 스캔 관련 ──
 function renderContinuousList() {
   const items = document.getElementById('contScanItems');
-  const count = document.getElementById('contScanCount');
-  count.textContent = continuousScans.length;
+  var head = document.getElementById('contScanHead');
+  if (head) head.innerHTML = tp('contHead', { n: '<span id="contScanCount">' + continuousScans.length + '</span>' });
   
   if (continuousScans.length === 0) {
-    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">스캔 대기 중...</div>';
+    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">' + tp('scanWaiting') + '</div>';
     return;
   }
   
@@ -910,7 +1041,7 @@ function clearContinuousList() {
 
 function applyContinuousScans() {
   if (continuousScans.length === 0) {
-    showToast('스캔된 바코드가 없어요.', 'error');
+    showToast(tp('noScans'), 'error');
     return;
   }
   
@@ -924,7 +1055,7 @@ function applyContinuousScans() {
   
   closeModal();
   renderRows();
-  showToast(`✓ ${continuousScans.length}개 바코드 일괄 적용!`);
+  showToast(tp('bulkApplied', { n: continuousScans.length }));
   continuousScans = [];
 }
 
@@ -949,26 +1080,26 @@ function lotGuardMessage(lotLists) {   // lotLists: [{sabun, lots:[]}]
   var empty = [], bad = [];
   lotLists.forEach(function(x) {
     var ls = (x.lots || []).map(function(l) { return String(l || '').trim(); }).filter(Boolean);
-    if (!ls.length) { empty.push(x.sabun || '(사번 없음)'); return; }
+    if (!ls.length) { empty.push(x.sabun || tp('noSabun')); return; }
     ls.forEach(function(l) { if (!/^[A-Za-z]\d{9}$/.test(l)) bad.push((x.sabun ? x.sabun + ' ' : '') + l); });
   });
   if (!empty.length && !bad.length) return '';
   var m = '';
-  if (empty.length) m += 'LOT 이 비어 있는 행: ' + empty.join(', ') + '\n';
-  if (bad.length) m += '성형 LOT 형식(예 C261102010)이 아닌 값: ' + bad.join(', ') + '\n';
-  return m + '\n이대로 저장하면 LOT 추적에서 이 건이 연결되지 않아요.\n박스 라벨의 LOT 을 찍거나 입력하는 게 좋아요.\n\n그래도 저장할까요?';
+  if (empty.length) m += tp('lotEmptyWarn', { l: empty.join(', ') });
+  if (bad.length) m += tp('lotBadWarn', { l: bad.join(', ') });
+  return m + tp('lotSaveWarn');
 }
 async function submitForm() {
   const workDate = document.getElementById('workDate').value;
   const remarks = document.getElementById('remarks').value;
   const valid = rows.filter(r => r.sabun || r.lots.some(l=>l) || r.qty);
-  if (!workDate) { showToast('작성일을 입력해주세요.', 'error'); return; }
-  if (valid.length === 0) { showToast('작업 내역을 1건 이상 입력해주세요.', 'error'); return; }
+  if (!workDate) { showToast(tp('needDate'), 'error'); return; }
+  if (valid.length === 0) { showToast(tp('needRows'), 'error'); return; }
   const lotMsg = lotGuardMessage(valid.map(r => ({ sabun: r.sabun, lots: r.lots })));   // 2026-11-25
   if (lotMsg && !confirm(lotMsg)) return;
 
   const btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = editingRecordId ? '수정 중...' : '제출 중...';
+  btn.disabled = true; btn.textContent = editingRecordId ? tp('editing') : t('common', 'submitting');
 
   // 수정 모드: update
   if (editingRecordId) {
@@ -988,8 +1119,8 @@ async function submitForm() {
       .eq('created_by_name', MY_NAME);
 
     if (error) {
-      showToast('수정 실패: ' + error.message, 'error');
-      btn.disabled = false; btn.textContent = '수정 저장';
+      showToast(tp('editFail', { m: error.message }), 'error');
+      btn.disabled = false; btn.textContent = tp('editSave');
       return;
     }
 
@@ -1004,9 +1135,9 @@ async function submitForm() {
     } catch(e) {}
 
     const syncMsg = await syncWaitingLot(editingRecordId, r, document.getElementById('workDate').value);   // 2026-11-10 ① 입고대기 동기화
-    showToast('✓ 수정 완료!' + syncMsg);
+    showToast(tp('editDone') + syncMsg);
     editingRecordId = null;
-    btn.textContent = '제출하기';
+    btn.textContent = t('common', 'submit');
     btn.style.background = ''; btn.style.borderColor = '';
     btn.disabled = false;
     const editBadge = document.getElementById('editModeBadge');
@@ -1031,11 +1162,11 @@ async function submitForm() {
 
   const { data: savedRows, error } = await db.from('packaging_reports').insert(records).select('id');   // 2026-11-10 id 회수(입고대기 자동 등록용)
   if (error) {
-    showToast('저장 실패: ' + error.message, 'error');
-    btn.disabled = false; btn.textContent = '제출하기';
+    showToast(tp('saveFail', { m: error.message }), 'error');
+    btn.disabled = false; btn.textContent = t('common', 'submit');
   } else {
     const invMsg = await registerWaitingLots(savedRows || [], valid, workDate);   // 2026-11-10 ① 물류 입고대기 자동 등록
-    showToast('✓ 저장 완료! DB에 정상 저장됐어요' + invMsg);
+    showToast(tp('saveDone') + invMsg);
     setTimeout(() => { resetForm(); loadMyHistory(); }, 2200);
   }
 }
@@ -1071,17 +1202,17 @@ async function registerWaitingLots(savedRows, valid, workDate) {
     }
     if (rows.length === 0) return '';
     const { data, error } = await db.from('inventory_lots').insert(rows).select('id');
-    if (error) { console.error('inventory_lots 자동 등록 실패:', error); return ' · (물류 입고대기 등록 실패: ' + error.message + ')'; }
-    return ' · 물류 입고대기 ' + ((data && data.length) || 0) + '건 자동 등록';
-  } catch (e) { console.error(e); return ' · (물류 입고대기 등록 실패)'; }
+    if (error) { console.error('inventory_lots 자동 등록 실패:', error); return tp('invRegFail', { m: error.message }); }
+    return tp('invRegDone', { n: ((data && data.length) || 0) });
+  } catch (e) { console.error(e); return tp('invRegFail2'); }
 }
 // 수정: 아직 입고대기인 연결 LOT만 내용 갱신 (0건이면 이미 입고됐거나 자동 등록 이전 건 → 그대로)
 async function syncWaitingLot(recordId, r, workDate) {
   try {
     const { data, error } = await db.from('inventory_lots').update(lotRowFrom(r, workDate))
       .eq('source_ref', 'packaging:' + recordId).eq('status', 'waiting').select('id');
-    if (error) { console.error('inventory_lots 동기화 실패:', error); return ' · (물류 입고대기 갱신 실패: ' + error.message + ')'; }
-    return (data && data.length) ? ' · 물류 입고대기 내용도 함께 갱신' : '';
+    if (error) { console.error('inventory_lots 동기화 실패:', error); return tp('invSyncFail', { m: error.message }); }
+    return (data && data.length) ? tp('invSyncDone') : '';
   } catch (e) { console.error(e); return ''; }
 }
 // 삭제: 아직 입고대기인 연결 LOT 삭제 (입고 완료된 건은 재고에 남김)
@@ -1089,8 +1220,8 @@ async function removeWaitingLot(recordId) {
   try {
     const { data, error } = await db.from('inventory_lots').delete()
       .eq('source_ref', 'packaging:' + recordId).eq('status', 'waiting').select('id');
-    if (error) { console.error('inventory_lots 삭제 실패:', error); return ' · (물류 입고대기 삭제 실패: ' + error.message + ')'; }
-    return (data && data.length) ? ' · 물류 입고대기 건도 함께 삭제' : '';
+    if (error) { console.error('inventory_lots 삭제 실패:', error); return tp('invDelFail', { m: error.message }); }
+    return (data && data.length) ? tp('invDelDone') : '';
   } catch (e) { console.error(e); return ''; }
 }
 
@@ -1099,7 +1230,7 @@ function resetForm() {
   editingRecordId = null;
   document.getElementById('remarks').value = '';
   const btn = document.getElementById('submitBtn');
-  btn.disabled = false; btn.textContent = '제출하기';
+  btn.disabled = false; btn.textContent = t('common', 'submit');
   btn.style.background = ''; btn.style.borderColor = '';
   const editBadge = document.getElementById('editModeBadge');
   if (editBadge) editBadge.style.display = 'none';
@@ -1118,10 +1249,10 @@ function confirmLeave(e) {
   const hasInput = rows.some(r => r.sabun || r.lots.some(l=>l.trim()) || r.qty);
   if (!hasInput) { location.href = 'index.html'; return; }
   
-  if (confirm('작성 중인 내용이 있어요.\n\n제출하시겠어요?\n\n[확인] → 제출 후 이동\n[취소] → 제출 없이 이동')) {
+  if (confirm(tp('leaveSubmit'))) {
     submitForm().then(() => { setTimeout(() => location.href = 'index.html', 2000); });
   } else {
-    if (confirm('제출하지 않고 메인으로 이동할까요?\n(작성 내용은 저장되지 않습니다)')) {
+    if (confirm(tp('leaveNoSubmit'))) {
       location.href = 'index.html';
     }
   }
@@ -1134,6 +1265,10 @@ function confirmLeave(e) {
     if (!user) return;
   }
   document.getElementById('authCheckOverlay').style.display = 'none';
+  applyI18N();   // 2026-12-21 다국어 2묶음 — 언어 선택은 상단바 🌐
+  ['headCount', 'myHistoryCount'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = cntTxt(0); });
+  var qt = document.getElementById('quickLotTarget'); if (qt) qt.textContent = tp('rowN', { n: 1 });
+  renderContinuousList();
   
   document.getElementById('workDate').value = todayStr();
   onDateChange();
@@ -1148,7 +1283,7 @@ let editingRecordId = null; // 수정 중인 레코드 ID
 async function loadMyHistory() {
   const workDate = document.getElementById('workDate').value;
   if (!workDate || !MY_NAME) {
-    document.getElementById('myHistoryBody').innerHTML = '<div class="hist-empty">로그인 정보를 확인 중...</div>';
+    document.getElementById('myHistoryBody').innerHTML = '<div class="hist-empty">' + tp('checkingLogin') + '</div>';
     return;
   }
 
@@ -1163,17 +1298,17 @@ async function loadMyHistory() {
   const countEl = document.getElementById('myHistoryCount');
 
   if (error) {
-    body.innerHTML = '<div class="hist-empty" style="color:#ef4444">조회 실패</div>';
-    countEl.textContent = '0건';
+    body.innerHTML = '<div class="hist-empty" style="color:#ef4444">' + tp('queryFail') + '</div>';
+    countEl.textContent = cntTxt(0);
     return;
   }
 
   const list = data || [];
-  countEl.textContent = list.length + '건';
-  var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = list.length + '건';   // 2026-12-16 2차 머리 칩
+  countEl.textContent = cntTxt(list.length);
+  var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = cntTxt(list.length);   // 2026-12-16 2차 머리 칩
 
   if (list.length === 0) {
-    body.innerHTML = '<div class="hist-empty">오늘 제출한 내역이 없습니다.</div>';
+    body.innerHTML = '<div class="hist-empty">' + tp('noHistory') + '</div>';
     return;
   }
 
@@ -1181,28 +1316,28 @@ async function loadMyHistory() {
 
   body.innerHTML = `
     <div class="hist-sum">
-      오늘 총 <b class="blue">${list.length}건</b> ·
-      포장수량 합계 <b class="blue">${totalQty.toLocaleString()} EA</b>
+      ${tp('sumTotal')} <b class="blue">${cntTxt(list.length)}</b> ·
+      ${tp('sumQty')} <b class="blue">${totalQty.toLocaleString()} EA</b>
     </div>
     <div class="table-wrap">
       <table class="hist-table">
         <thead>
           <tr>
             <th class="c">NO</th>
-            <th>사번</th>
-            <th>작업자</th>
-            <th>LOT No.</th>
-            <th class="r">포장수량</th>
-            <th>비고</th>
-            <th>특이사항</th>
-            <th>제출시간</th>
-            <th class="c">작업</th>
+            <th>${t('common','sabun')}</th>
+            <th>${t('common','worker')}</th>
+            <th>${tp('thLotNo')}</th>
+            <th class="r">${tp('thQty')}</th>
+            <th>${t('common','note')}</th>
+            <th>${tp('thRemarks')}</th>
+            <th>${t('common','submitTime')}</th>
+            <th class="c">${t('common','action')}</th>
           </tr>
         </thead>
         <tbody>
           ${list.map((r, i) => {
             const lots = (r.lot_nos || []).join(', ');
-            const time = r.created_at ? new Date(r.created_at).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'}) : '';
+            const time = r.created_at ? fmtTime(r.created_at) : '';
             const isEditing = editingRecordId === r.id;
             return `<tr class="${isEditing ? 'editing' : ''}">
               <td class="c">${i+1}</td>
@@ -1215,8 +1350,8 @@ async function loadMyHistory() {
               <td class="muted">${time}</td>
               <td class="c" style="white-space:nowrap">
                 ${isEditing
-                  ? '<span style="color:#b45309;font-size:11px;font-weight:600">수정 중...</span>'
-                  : `<button class="row-btn" onclick="editMyRecord('${r.id}')">수정</button><button class="row-btn danger" onclick="deleteMyRecord('${r.id}')">삭제</button>`
+                  ? '<span style="color:#b45309;font-size:11px;font-weight:600">' + tp('editing') + '</span>'
+                  : `<button class="row-btn" onclick="editMyRecord('${r.id}')">${tp('edit')}</button><button class="row-btn danger" onclick="deleteMyRecord('${r.id}')">${t('common','delete')}</button>`
                 }
               </td>
             </tr>`;
@@ -1235,7 +1370,7 @@ async function editMyRecord(id) {
     .single();
   
   if (error || !data) {
-    showToast('데이터를 불러올 수 없습니다.', 'error');
+    showToast(tp('loadFail'), 'error');
     return;
   }
   
@@ -1264,7 +1399,7 @@ async function editMyRecord(id) {
   
   // 수정 모드 UI 표시
   const submitBtn = document.getElementById('submitBtn');
-  submitBtn.textContent = '수정 저장';
+  submitBtn.textContent = tp('editSave');
   submitBtn.style.background = '#b45309'; submitBtn.style.borderColor = '#b45309';
   
   // 수정 중 배지 표시
@@ -1275,7 +1410,7 @@ async function editMyRecord(id) {
     editBadge.className = 'chip edit';   // 2026-12-16 2차: 페이지 머리의 칩으로
     document.getElementById('editSlot').appendChild(editBadge);
   }
-  editBadge.innerHTML = '수정 모드 <button type="button" onclick="cancelEdit()">수정 취소</button>';
+  editBadge.innerHTML = tp('editMode') + ' <button type="button" onclick="cancelEdit()">' + tp('cancelEdit') + '</button>';
   editBadge.style.display = 'inline-flex';
   
   // 내역 테이블 갱신 (수정 중 행 강조)
@@ -1283,14 +1418,14 @@ async function editMyRecord(id) {
   
   // 상단으로 스크롤
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  showToast('수정할 내용을 변경 후 "수정 저장"을 눌러주세요');
+  showToast(tp('editHint'));
 }
 
 function cancelEdit() {
   editingRecordId = null;
   
   const submitBtn = document.getElementById('submitBtn');
-  submitBtn.textContent = '제출하기';
+  submitBtn.textContent = t('common', 'submit');
   submitBtn.style.background = ''; submitBtn.style.borderColor = '';
   
   const editBadge = document.getElementById('editModeBadge');
@@ -1298,11 +1433,11 @@ function cancelEdit() {
   
   resetForm();
   loadMyHistory();
-  showToast('수정이 취소되었습니다.');
+  showToast(tp('editCancelled'));
 }
 
 async function deleteMyRecord(id) {
-  if (!confirm('이 제출 내역을 삭제할까요?')) return;
+  if (!confirm(tp('deleteConfirm'))) return;
   
   const { error } = await db.from('packaging_reports')
     .update({ deleted_at: new Date().toISOString() })
@@ -1310,7 +1445,7 @@ async function deleteMyRecord(id) {
     .eq('created_by_name', MY_NAME);
   
   if (error) {
-    showToast('삭제 실패: ' + error.message, 'error');
+    showToast(tp('deleteFail', { m: error.message }), 'error');
     return;
   }
   
@@ -1325,7 +1460,7 @@ async function deleteMyRecord(id) {
   } catch(e) {}
   
   const rmMsg = await removeWaitingLot(id);   // 2026-11-10 ① 입고대기 동기화
-  showToast('✓ 삭제 완료' + rmMsg);
+  showToast(tp('deleteDone') + rmMsg);
   loadMyHistory();
 }
 </script>

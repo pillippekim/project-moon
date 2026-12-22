@@ -4,10 +4,99 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>공정 공정검사 CHECK SHEET</title>
+<title data-i18n-title="rnd.title">공정 공정검사 CHECK SHEET</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="auth_guard.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* 2026-12-21 다국어 2묶음(작업일지): 공정검사 CHECK SHEET 페이지 사전 — 공통 i18n.js 는 포털(크로스) 몫이라 페이지 사전으로 보강. 용어는 hkht-ops/I18N_GLOSSARY.md.
+   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 2차에서 채움. 저장값(DB: 면 A/B/C, 불량유형 이름, 변동점 값, 사상 방법, 세척 접수 note)은 한국어 그대로, 화면 글자만 바꿈. 언어 선택은 상단바 🌐. */
+I18N.rnd = {
+  title:        { ko: '공정검사 CHECK SHEET', en: 'Patrol CHECK SHEET' },
+  editTitle:    { ko: '공정검사 수정', en: 'Edit patrol check' },
+  chipDate:     { ko: '검사일', en: 'Date' },
+  chipEquip:    { ko: '설비', en: 'Machine' },
+  needSelect:   { ko: '선택 필요', en: 'Select' },
+  chipTodo:     { ko: '미완료', en: 'To do' },
+  todoNone:     { ko: '없음', en: 'None' },
+  todoN:        { ko: '{n}개', en: '{n}' },
+  viewBtn:      { ko: '조회', en: 'Records' },
+  userInfo:     { ko: '{name} (입사코드: {code})', en: '{name} (Employee ID: {code})' },
+  typePress:    { ko: 'Press (3면 프레스)', en: 'Press (3-face press)' },
+  typeInj:      { ko: 'Injection (사출)', en: 'Injection' },
+  inspDate:     { ko: '검사일', en: 'Inspection date' },
+  inspector:    { ko: '작성자', en: 'Inspector' },
+  equipment:    { ko: '설비', en: 'Machine' },
+  equipSel:     { ko: '-- 설비 선택 --', en: '-- Select machine --' },
+  moldWorker:   { ko: '성형작업자', en: 'Molding worker' },
+  workerSel:    { ko: '-- 작업자 선택 --', en: '-- Select worker --' },
+  unitCnt:      { ko: '{n}대', en: '{n}' },
+  sectionTitle: { ko: '검사 입력', en: 'Inspection entry' },
+  faceA:        { ko: '가 면', en: 'Face A' }, faceB: { ko: '나 면', en: 'Face B' }, faceC: { ko: '다 면', en: 'Face C' },
+  faceHint:     { ko: '면마다 따로 저장돼요 · 빈 면은 저장하지 않음', en: 'Each face is saved separately · empty faces are not saved' },
+  inactive:     { ko: '비가동 (이 면은 가동하지 않음)', en: 'Not running (this face is idle)' },
+  productInfo:  { ko: '제품정보', en: 'Product' },
+  cavity:       { ko: 'Cavity 수량', en: 'Cavities' },
+  material:     { ko: '재질 (사번 연동 자동)', en: 'Material (auto from product code)' },
+  materialPh:   { ko: '사번 입력 시 자동', en: 'Auto-filled from product code' },
+  matConfirm:   { ko: '재질 확인 완료', en: 'Material checked' },
+  trimMethod:   { ko: '사상 방법', en: 'Finishing method' },
+  selectOpt:    { ko: '-- 선택 --', en: '-- Select --' },
+  trimBarrel:   { ko: '바렐', en: 'Barrel' }, trimFreeze: { ko: '냉동', en: 'Cryogenic' }, trimHand: { ko: '수사상', en: 'Hand finishing' },
+  equipInfo:    { ko: '설비정보', en: 'Machine settings' },
+  moldTempU:    { ko: '금형온도 상판 (℃)', en: 'Mold temp upper (℃)' },
+  moldTempL:    { ko: '금형온도 하판 (℃)', en: 'Mold temp lower (℃)' },
+  cureTime:     { ko: '가류시간 (초)', en: 'Cure time (s)' },
+  moldPressure: { ko: '성형압 (㎏f/㎠)', en: 'Molding pressure (kgf/cm²)' },
+  vacuum:       { ko: '진공압 (Mpa)', en: 'Vacuum (MPa)' },
+  visualTitle:  { ko: '외관 검사', en: 'Visual inspection' },
+  visualBadge:  { ko: 'cavity 전체 육안', en: 'all cavities by eye' },
+  visualSpec:   { ko: '제품 전 표면에 유해한 흠 없을 것', en: 'No harmful flaws on any product surface' },
+  visualJudge:  { ko: '판정: 육안검사', en: 'Verdict: visual check' },
+  visualHow:    { ko: '불량이 있으면 유형을 누르세요 (없으면 그대로)', en: 'Tap a defect type if found (leave as is if none)' },
+  hardTitle:    { ko: '경도 검사', en: 'Hardness' },
+  hardSpec:     { ko: 'SPEC: Shore A ±5', en: 'SPEC: Shore A ±5' },
+  dimTitle:     { ko: '중요 치수', en: 'Key dimensions' },
+  dimSpec:      { ko: 'Vernier Calipers 측정', en: 'Measured with vernier calipers' },
+  first:        { ko: '초품', en: 'First' }, mid: { ko: '중품', en: 'Middle' }, last: { ko: '종품', en: 'Last' },
+  actionLbl:    { ko: '원인 및 조치 (이 면에 대한 비고)', en: 'Cause & action (note for this face)' },
+  actionPh:     { ko: '불량 원인, 조치 사항, 특이사항 등 자유롭게 기재해주세요.', en: 'Write the defect cause, action taken, remarks, etc.' },
+  changeTitle:  { ko: '변동점 관리', en: 'Change points' },
+  changeHint:   { ko: '해당되는 것만 체크', en: 'Tick only what applies' },
+  cMold:        { ko: '금형', en: 'Mold' },
+  cMoldChange:  { ko: '금형 교체', en: 'Mold change' }, cMoldFix: { ko: '금형 수정/파손', en: 'Mold repair / damage' }, cMoldClean: { ko: '금형 세척', en: 'Mold cleaning' },
+  cleanPick:    { ko: '세척한 금형(면) 선택 — 세척 이력에 자동 접수됩니다', en: 'Pick the cleaned mold (face) — logged to cleaning history automatically' },
+  cEquip:       { ko: '설비/제품', en: 'Machine / product' },
+  cRestart:     { ko: '설비 재가동', en: 'Machine restart' }, cCond: { ko: '설비 조건변경', en: 'Condition change' }, cStop: { ko: '작업 정지', en: 'Work stopped' }, cDefect: { ko: '불량 발생', en: 'Defect occurred' },
+  todoItems:    { ko: '미완료 항목', en: 'To do' },
+  submit:       { ko: '검사 완료 제출', en: 'Submit inspection' },
+  // 동적
+  faceN:        { ko: '{f}면', en: 'Face {f}' },
+  hintDate:     { ko: '검사일', en: 'date' }, hintEquip: { ko: '설비', en: 'machine' }, hintFace: { ko: '검사 면 입력', en: 'face entry' },
+  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)', en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)' },
+  noFaceSabun:  { ko: '사번이 입력된 면이 없습니다. 각 면의 사번을 먼저 입력하세요.', en: 'No face has a product code yet. Enter the product code on each face first.' },
+  cleanLogged:  { ko: '세척 접수됨', en: 'Cleaning logged' },
+  cleanFail:    { ko: '검사는 저장됐지만 세척 접수 {n}건이 실패했어요. 금형 대시보드에서 직접 등록해주세요.\n{m}', en: 'The inspection was saved, but {n} cleaning request(s) failed. Register them on the mold dashboard.\n{m}' },
+  needDate:     { ko: '검사일을 입력해주세요', en: 'Enter the inspection date' },
+  needEquip:    { ko: '설비를 선택해주세요', en: 'Select a machine' },
+  cleanAlert:   { ko: '[변동점 관리] 금형 세척을 체크했어요.\n세척한 금형(면)을 선택해주세요. 선택한 면의 사번이 세척 이력에 자동 접수됩니다.', en: '[Change points] Mold cleaning is ticked.\nPick the cleaned mold (face). Its product code will be logged to the cleaning history.' },
+  matAlert:     { ko: '[{f} 면] 재질이 맞는지 확인 후 "재질 확인 완료"에 체크해주세요.', en: '[Face {f}] Check the material, then tick "Material checked".' },
+  noFace:       { ko: '입력된 면이 없습니다. 최소 1개 면의 데이터를 입력해주세요.', en: 'No face entered. Enter at least one face.' },
+  editEmpty:    { ko: '수정할 면 데이터가 비어 있습니다.', en: 'The face to edit is empty.' },
+  editDone:     { ko: '수정 완료!', en: 'Updated!' }, editFail: { ko: '수정 실패', en: 'Update failed' },
+  cleanN:       { ko: ' · 세척 {n}건 접수', en: ' · {n} cleaning logged' },
+  submitDone:   { ko: '검사 제출 완료!', en: 'Inspection submitted!' }, saveFail: { ko: '저장 실패', en: 'Save failed' },
+  errMsg:       { ko: '오류: {m}', en: 'Error: {m}' },
+  editMode:     { ko: '수정 모드 · {f}면 1건', en: 'Edit mode · Face {f}' },
+  loadFail:     { ko: '데이터 로드 실패', en: 'Could not load the record' },
+};
+/* 외관 검사 불량유형 — 저장값은 한국어 그대로, 영어 화면 표시만 (inspection.html DEFECT_LABEL 과 같은 말) */
+var DEFECT_LABEL = { '미성형': { en: 'Short shot' }, '이물': { en: 'Foreign matter' }, 'Burr': { en: 'Burr' }, '찍힘': { en: 'Dent' }, '찢어짐': { en: 'Tear' }, '기타': { en: 'Other' } };
+function trd(key, vars) { var s = t('rnd', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+function dtLabel(type) { var l = getCurrentLang(); var m = DEFECT_LABEL[type]; return (l !== 'ko' && m && m[l]) ? m[l] : type; }
+function faceLbl(f) { return getCurrentLang() === 'ko' ? trd('faceN', { f: ({ A: '가', B: '나', C: '다' })[f] || f }) : trd('faceN', { f: f }); }
+</script>
 <link rel="stylesheet" href="topnav.css?v=20261221a"><!-- 2026-12-16 리디자인 1차: 상단 공정 탭 줄 -->
 <script src="menu.js?v=20261216c"></script>
 <script src="topnav.js?v=20261221a"></script>
@@ -143,15 +232,15 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b;
 
 <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계·미완료 수) + 오른쪽 작은 동작 (2026-12-16 2차) -->
 <div class="page-head">
-    <h1 id="pageTitle">공정검사 CHECK SHEET</h1>
-    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="검사일·설비 바꾸기"><span class="k">검사일</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button type="button" class="chip act" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k">설비</span><b id="chipEquipVal">선택 필요</b></button>
+    <h1 id="pageTitle" data-i18n="rnd.title">공정검사 CHECK SHEET</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="검사일·설비 바꾸기"><span class="k" data-i18n="rnd.chipDate">검사일</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="chip act" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k" data-i18n="rnd.chipEquip">설비</span><b id="chipEquipVal" data-i18n="rnd.needSelect">선택 필요</b></button>
     <button type="button" class="chip act" id="chipType" onclick="toggleStep1()" title="설비 타입"><b id="chipTypeVal">Press</b></button>
-    <span class="chip warn" id="chipTodo"><span class="k">미완료</span><b id="chipTodoVal">-</b></span>
+    <span class="chip warn" id="chipTodo"><span class="k" data-i18n="rnd.chipTodo">미완료</span><b id="chipTodoVal">-</b></span>
     <span id="editSlot"></span>
     <div class="head-right">
         <span class="user-info" id="userInfo"></span>
-        <a class="btn-ghost" href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html">조회</a>
+        <a class="btn-ghost" href="https://pillippekim.github.io/work-manager/inspection_round_viewer.html" data-i18n="rnd.viewBtn">조회</a>
     </div>
 </div>
 
@@ -159,19 +248,19 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b;
 <div class="card step1" id="step1">
     <div class="card-body">
         <div class="equip-toggle">
-            <button type="button" class="active" onclick="switchEquipType('press',this)">Press (3면 프레스)</button>
-            <button type="button" onclick="switchEquipType('injection',this)">Injection (사출)</button>
+            <button type="button" class="active" onclick="switchEquipType('press',this)" data-i18n="rnd.typePress">Press (3면 프레스)</button>
+            <button type="button" onclick="switchEquipType('injection',this)" data-i18n="rnd.typeInj">Injection (사출)</button>
         </div>
         <div class="grid">
-            <div class="field"><label for="inspDate">검사일</label><input type="date" id="inspDate"></div>
-            <div class="field"><label for="inspector">작성자</label><input type="text" id="inspector" readonly></div>
-            <div class="field"><label for="equipment">설비</label>
-                <select id="equipment"><option value="">-- 설비 선택 --</option></select>
+            <div class="field"><label for="inspDate" data-i18n="rnd.inspDate">검사일</label><input type="date" id="inspDate"></div>
+            <div class="field"><label for="inspector" data-i18n="rnd.inspector">작성자</label><input type="text" id="inspector" readonly></div>
+            <div class="field"><label for="equipment" data-i18n="rnd.equipment">설비</label>
+                <select id="equipment"><option value="" data-i18n="rnd.equipSel">-- 설비 선택 --</option></select>
             </div>
-            <div class="field"><label for="moldingWorker">성형작업자</label>
-                <select id="moldingWorker"><option value="">-- 작업자 선택 --</option></select>
+            <div class="field"><label for="moldingWorker" data-i18n="rnd.moldWorker">성형작업자</label>
+                <select id="moldingWorker"><option value="" data-i18n="rnd.workerSel">-- 작업자 선택 --</option></select>
             </div>
-            <div><button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button></div>
+            <div><button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button></div>
         </div>
     </div>
 </div>
@@ -179,14 +268,14 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b;
 <!-- 2단계: 검사 입력 (면 탭 + 면별 독립 입력) -->
 <div class="card">
     <div class="card-head">
-        <h2>검사 입력</h2>
+        <h2 data-i18n="rnd.sectionTitle">검사 입력</h2>
         <div class="face-tabs" id="faceTabs">
-            <div class="face-tab active" onclick="switchFace('A',this)">가 면</div>
-            <div class="face-tab" onclick="switchFace('B',this)">나 면</div>
-            <div class="face-tab" onclick="switchFace('C',this)">다 면</div>
+            <div class="face-tab active" onclick="switchFace('A',this)" data-i18n="rnd.faceA">가 면</div>
+            <div class="face-tab" onclick="switchFace('B',this)" data-i18n="rnd.faceB">나 면</div>
+            <div class="face-tab" onclick="switchFace('C',this)" data-i18n="rnd.faceC">다 면</div>
         </div>
         <span class="spacer"></span>
-        <span class="hint">면마다 따로 저장돼요 · 빈 면은 저장하지 않음</span>
+        <span class="hint" data-i18n="rnd.faceHint">면마다 따로 저장돼요 · 빈 면은 저장하지 않음</span>
     </div>
     <div class="card-body">
 
@@ -195,103 +284,103 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b;
         <!-- 비가동 체크박스 -->
         <label class="inactive-check-wrap" id="inactiveWrap">
             <input type="checkbox" id="inactiveCheck" onchange="toggleInactive(this.checked)">
-            <span>비가동 (이 면은 가동하지 않음)</span>
+            <span data-i18n="rnd.inactive">비가동 (이 면은 가동하지 않음)</span>
         </label>
 
         <!-- 면별 입력 영역 (비가동 시 비활성화됨) -->
         <div id="faceInputArea">
             <!-- 제품정보 (면별 독립) -->
-            <div class="row-label">제품정보</div>
+            <div class="row-label" data-i18n="rnd.productInfo">제품정보</div>
             <div class="form-grid-4">
-                <div class="form-group"><label for="faceSabun">사번</label><input type="text" id="faceSabun" placeholder="502264" oninput="autoFillMaterial()"></div>
-                <div class="form-group"><label for="faceCavity">Cavity 수량</label><input type="number" id="faceCavity" placeholder="4"></div>
-                <div class="form-group"><label for="faceMaterial">재질 (사번 연동 자동)</label>
-                    <input type="text" id="faceMaterial" placeholder="사번 입력 시 자동">
-                    <label class="confirm-check" for="faceMatConfirm"><input type="checkbox" id="faceMatConfirm"> 재질 확인 완료</label>
+                <div class="form-group"><label for="faceSabun" data-i18n="common.sabun">사번</label><input type="text" id="faceSabun" placeholder="502264" oninput="autoFillMaterial()"></div>
+                <div class="form-group"><label for="faceCavity" data-i18n="rnd.cavity">Cavity 수량</label><input type="number" id="faceCavity" placeholder="4"></div>
+                <div class="form-group"><label for="faceMaterial" data-i18n="rnd.material">재질 (사번 연동 자동)</label>
+                    <input type="text" id="faceMaterial" placeholder="사번 입력 시 자동" data-i18n="rnd.materialPh">
+                    <label class="confirm-check" for="faceMatConfirm"><input type="checkbox" id="faceMatConfirm"> <span data-i18n="rnd.matConfirm">재질 확인 완료</span></label>
                 </div>
-                <div class="form-group"><label for="faceTrimMethod">사상 방법</label>
-                    <select id="faceTrimMethod"><option value="">-- 선택 --</option><option>바렐</option><option>냉동</option><option>수사상</option></select>
+                <div class="form-group"><label for="faceTrimMethod" data-i18n="rnd.trimMethod">사상 방법</label>
+                    <select id="faceTrimMethod"><option value="" data-i18n="rnd.selectOpt">-- 선택 --</option><option value="바렐" data-i18n="rnd.trimBarrel">바렐</option><option value="냉동" data-i18n="rnd.trimFreeze">냉동</option><option value="수사상" data-i18n="rnd.trimHand">수사상</option></select>
                 </div>
             </div>
 
             <!-- 설비정보 (면별 독립) -->
-            <div class="row-label">설비정보</div>
+            <div class="row-label" data-i18n="rnd.equipInfo">설비정보</div>
             <div class="form-grid-5">
-                <div class="form-group"><label for="faceMoldTemp">금형온도 상판 (℃)</label><input type="text" id="faceMoldTemp" inputmode="decimal"></div>
-                <div class="form-group"><label for="faceMoldTempLower">금형온도 하판 (℃)</label><input type="text" id="faceMoldTempLower" inputmode="decimal"></div>
-                <div class="form-group"><label for="faceCureTime">가류시간 (초)</label><input type="text" id="faceCureTime" inputmode="decimal"></div>
-                <div class="form-group"><label for="faceMoldPressure">성형압 (㎏f/㎠)</label><input type="text" id="faceMoldPressure" inputmode="decimal"></div>
-                <div class="form-group"><label for="faceVacuum">진공압 (Mpa)</label><input type="text" id="faceVacuum" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceMoldTemp" data-i18n="rnd.moldTempU">금형온도 상판 (℃)</label><input type="text" id="faceMoldTemp" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceMoldTempLower" data-i18n="rnd.moldTempL">금형온도 하판 (℃)</label><input type="text" id="faceMoldTempLower" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceCureTime" data-i18n="rnd.cureTime">가류시간 (초)</label><input type="text" id="faceCureTime" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceMoldPressure" data-i18n="rnd.moldPressure">성형압 (㎏f/㎠)</label><input type="text" id="faceMoldPressure" inputmode="decimal"></div>
+                <div class="form-group"><label for="faceVacuum" data-i18n="rnd.vacuum">진공압 (Mpa)</label><input type="text" id="faceVacuum" inputmode="decimal"></div>
             </div>
 
             <!-- 외관 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">외관 검사 <span class="inspect-card-badge badge-visual">cavity 전체 육안</span></div>
+                    <div class="inspect-card-title"><span data-i18n="rnd.visualTitle">외관 검사</span> <span class="inspect-card-badge badge-visual" data-i18n="rnd.visualBadge">cavity 전체 육안</span></div>
                 </div>
-                <div class="spec-info"><span>제품 전 표면에 유해한 흠 없을 것</span><span>판정: 육안검사</span><span>불량이 있으면 유형을 누르세요 (없으면 그대로)</span></div>
+                <div class="spec-info"><span data-i18n="rnd.visualSpec">제품 전 표면에 유해한 흠 없을 것</span><span data-i18n="rnd.visualJudge">판정: 육안검사</span><span data-i18n="rnd.visualHow">불량이 있으면 유형을 누르세요 (없으면 그대로)</span></div>
                 <div id="visualInspArea"></div>
             </div>
 
             <!-- 경도 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">경도 검사 <span class="inspect-card-badge badge-measure">Shore A ±5</span></div>
+                    <div class="inspect-card-title"><span data-i18n="rnd.hardTitle">경도 검사</span> <span class="inspect-card-badge badge-measure">Shore A ±5</span></div>
                 </div>
                 <div class="spec-info"><span>SPEC: Shore A ±5</span></div>
                 <div class="measure-header"><div></div><div>X1</div><div>X2</div><div>X3</div><div>X4</div><div>X5</div></div>
                 <div class="measure-body" id="hardnessGrid">
-                    <div class="measure-row"><div class="mv-label">초품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
-                    <div class="measure-row"><div class="mv-label">중품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
-                    <div class="measure-row"><div class="mv-label">종품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.first">초품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.mid">중품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.last">종품</div><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"><input type="number" placeholder="-"></div>
                 </div>
             </div>
 
             <!-- 치수 검사 -->
             <div class="inspect-card">
                 <div class="inspect-card-header">
-                    <div class="inspect-card-title">중요 치수 <span class="inspect-card-badge badge-dimension">Vernier Calipers</span></div>
+                    <div class="inspect-card-title"><span data-i18n="rnd.dimTitle">중요 치수</span> <span class="inspect-card-badge badge-dimension">Vernier Calipers</span></div>
                 </div>
-                <div class="spec-info"><span>Vernier Calipers 측정</span></div>
+                <div class="spec-info"><span data-i18n="rnd.dimSpec">Vernier Calipers 측정</span></div>
                 <div class="measure-header"><div></div><div>X1</div><div>X2</div><div>X3</div><div>X4</div><div>X5</div></div>
                 <div class="measure-body" id="dimensionGrid">
-                    <div class="measure-row"><div class="mv-label">초품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
-                    <div class="measure-row"><div class="mv-label">중품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
-                    <div class="measure-row"><div class="mv-label">종품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.first">초품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.mid">중품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
+                    <div class="measure-row"><div class="mv-label" data-i18n="rnd.last">종품</div><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"><input type="text" placeholder="-" inputmode="decimal"></div>
                 </div>
             </div>
         </div><!-- faceInputArea -->
 
         <!-- 원인 및 조치 (면별 독립) -->
         <div style="margin-top:12px;">
-            <div class="row-label">원인 및 조치 (이 면에 대한 비고)</div>
-            <textarea class="free-textarea" id="actionDetail" placeholder="불량 원인, 조치 사항, 특이사항 등 자유롭게 기재해주세요."></textarea>
+            <div class="row-label" data-i18n="rnd.actionLbl">원인 및 조치 (이 면에 대한 비고)</div>
+            <textarea class="free-textarea" id="actionDetail" placeholder="불량 원인, 조치 사항, 특이사항 등 자유롭게 기재해주세요." data-i18n="rnd.actionPh"></textarea>
         </div>
     </div><!-- faceContent -->
     </div>
 </div>
 
 <div class="card">
-    <div class="card-head"><h2>변동점 관리</h2><span class="hint">해당되는 것만 체크</span></div>
+    <div class="card-head"><h2 data-i18n="rnd.changeTitle">변동점 관리</h2><span class="hint" data-i18n="rnd.changeHint">해당되는 것만 체크</span></div>
     <div class="card-body">
     <div class="change-section">
         <div class="change-box">
-            <div class="change-box-title">금형</div>
-            <label class="change-item"><input type="checkbox" value="금형 교체"> 금형 교체</label>
-            <label class="change-item"><input type="checkbox" value="금형 수정/파손"> 금형 수정/파손</label>
-            <label class="change-item"><input type="checkbox" value="금형 세척" id="chkMoldClean" onchange="renderCleanFaces()"> 금형 세척</label>
+            <div class="change-box-title" data-i18n="rnd.cMold">금형</div>
+            <label class="change-item"><input type="checkbox" value="금형 교체"> <span data-i18n="rnd.cMoldChange">금형 교체</span></label>
+            <label class="change-item"><input type="checkbox" value="금형 수정/파손"> <span data-i18n="rnd.cMoldFix">금형 수정/파손</span></label>
+            <label class="change-item"><input type="checkbox" value="금형 세척" id="chkMoldClean" onchange="renderCleanFaces()"> <span data-i18n="rnd.cMoldClean">금형 세척</span></label>
             <!-- 2026-11-09 세척 자동 접수: 체크하면 작업 중인 면/사번이 나타나고, 세척한 금형만 고른다 (기본 미선택) -->
             <div id="cleanFaceBox" class="clean-box" style="display:none">
-                <div class="t">세척한 금형(면) 선택 — 세척 이력에 자동 접수됩니다</div>
+                <div class="t" data-i18n="rnd.cleanPick">세척한 금형(면) 선택 — 세척 이력에 자동 접수됩니다</div>
                 <div id="cleanFaceList"></div>
             </div>
         </div>
         <div class="change-box">
-            <div class="change-box-title">설비/제품</div>
-            <label class="change-item"><input type="checkbox" value="설비 재가동"> 설비 재가동</label>
-            <label class="change-item"><input type="checkbox" value="설비 조건변경"> 설비 조건변경</label>
-            <label class="change-item"><input type="checkbox" value="작업 정지"> 작업 정지</label>
-            <label class="change-item"><input type="checkbox" value="불량 발생"> 불량 발생</label>
+            <div class="change-box-title" data-i18n="rnd.cEquip">설비/제품</div>
+            <label class="change-item"><input type="checkbox" value="설비 재가동"> <span data-i18n="rnd.cRestart">설비 재가동</span></label>
+            <label class="change-item"><input type="checkbox" value="설비 조건변경"> <span data-i18n="rnd.cCond">설비 조건변경</span></label>
+            <label class="change-item"><input type="checkbox" value="작업 정지"> <span data-i18n="rnd.cStop">작업 정지</span></label>
+            <label class="change-item"><input type="checkbox" value="불량 발생"> <span data-i18n="rnd.cDefect">불량 발생</span></label>
         </div>
     </div>
     </div>
@@ -302,11 +391,11 @@ body { font-family:'Noto Sans KR',sans-serif; background:#f4f6fb; color:#1e293b;
 <!-- 하단 고정 띠: 미완료 수 + 제출 (첫 화면 720 안) -->
 <div class="bottom-actions">
     <div class="stats">
-        <span>미완료 항목<b class="stat-num red" id="todoCount">-</b></span>
+        <span><span data-i18n="rnd.todoItems">미완료 항목</span><b class="stat-num red" id="todoCount">-</b></span>
         <span id="todoHint" style="font-size:12px;color:#64748b"></span>
     </div>
     <span class="spacer"></span>
-    <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()">검사 완료 제출</button>
+    <button type="button" class="btn-submit" id="submitBtn" onclick="submitForm()" data-i18n="rnd.submit">검사 완료 제출</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -340,7 +429,8 @@ function showToast(msg,type) { var el=document.getElementById('toast'); el.textC
     if (!myInfo) return;
     if (window.agReady) await window.agReady; // 2026-10-27 세션 토큰 확보 후 조회
     document.getElementById('inspector').value = myInfo.name || '';
-    var ui = document.getElementById('userInfo'); if (ui) ui.textContent = (myInfo.name || '') + (myInfo.emp_code ? ' (입사코드: ' + myInfo.emp_code + ')' : '');
+    applyI18N();   // 2026-12-21 다국어 2묶음 — 언어 선택은 상단바 🌐
+    var ui = document.getElementById('userInfo'); if (ui) ui.textContent = myInfo.emp_code ? trd('userInfo', { name: myInfo.name || '', code: myInfo.emp_code }) : (myInfo.name || '');
     document.getElementById('inspDate').value = fmtLocal(new Date());
     loadEquipments();
     loadMoldingWorkers();
@@ -380,8 +470,8 @@ function readFaceDom() {
 // 미완료 항목 수: 기본정보(검사일·설비) + 입력을 시작한 면마다 제품정보 4·재질 확인·설비정보 5·경도 초/중/종·치수 초/중/종 (비가동 면·아직 손대지 않은 면은 세지 않음)
 function countIncomplete() {
     var todo = 0, hints = [];
-    if (!document.getElementById('inspDate').value) { todo++; hints.push('검사일'); }
-    if (!document.getElementById('equipment').value) { todo++; hints.push('설비'); }
+    if (!document.getElementById('inspDate').value) { todo++; hints.push(trd('hintDate')); }
+    if (!document.getElementById('equipment').value) { todo++; hints.push(trd('hintEquip')); }
     var faces = currentEquipType === 'press' ? ['A','B','C'] : ['A'];
     if (editFace) faces = [editFace];
     var started = 0;
@@ -392,24 +482,24 @@ function countIncomplete() {
             || ['hardness','dimension'].some(function (g) { return d[g] && ['first','mid','last'].some(function (t) { return (d[g][t] || []).some(function (v) { return String(v || '').trim(); }); }); });
         if (!any) return;
         started++;
-        var miss = 0, name = FACE_KO[f] + '면';
+        var miss = 0, name = faceLbl(f);
         [['sabun','사번'],['cavity','Cavity'],['material','재질'],['trimMethod','사상 방법'],['moldTemp','상판온도'],['moldTempLower','하판온도'],['cureTime','가류시간'],['moldPressure','성형압'],['vacuum','진공압']].forEach(function (p) { if (!String(d[p[0]] || '').trim()) { miss++; } });
         if (String(d.material || '').trim() && !d.matConfirm) { miss++; }
         ['hardness','dimension'].forEach(function (g) { ['first','mid','last'].forEach(function (t) { var row = (d[g] && d[g][t]) || []; if (!row.some(function (v) { return String(v || '').trim(); })) miss++; }); });
         if (miss) { todo += miss; hints.push(name + ' ' + miss); }
     });
-    if (!started) { todo++; hints.push('검사 면 입력'); }
+    if (!started) { todo++; hints.push(trd('hintFace')); }
     return { todo: todo, hints: hints };
 }
 function updateHeadChips() {
     var wd = document.getElementById('inspDate').value, cv = document.getElementById('chipDateVal');
     if (cv) cv.textContent = wd || '-';
     var eq = document.getElementById('equipment'), ce = document.getElementById('chipEquipVal');
-    if (ce) { var has = !!(eq && eq.value); ce.textContent = has ? eq.value : '선택 필요'; ce.parentElement.classList.toggle('warn', !has); }
+    if (ce) { var has = !!(eq && eq.value); ce.textContent = has ? eq.value : trd('needSelect'); ce.parentElement.classList.toggle('warn', !has); }
     var ct = document.getElementById('chipTypeVal'); if (ct) ct.textContent = currentEquipType === 'injection' ? 'Injection' : 'Press';
     var r = countIncomplete();
     var chip = document.getElementById('chipTodo'), cvl = document.getElementById('chipTodoVal'), tc = document.getElementById('todoCount'), th = document.getElementById('todoHint');
-    if (cvl) cvl.textContent = r.todo ? (r.todo + '개') : '없음';
+    if (cvl) cvl.textContent = r.todo ? trd('todoN', { n: r.todo }) : trd('todoNone');
     if (chip) { chip.classList.toggle('warn', r.todo > 0); chip.classList.toggle('ok', r.todo === 0); }
     if (tc) { tc.textContent = r.todo; tc.className = 'stat-num ' + (r.todo ? 'red' : 'pass'); }
     if (th) th.textContent = r.hints.join(' · ');
@@ -427,7 +517,7 @@ document.addEventListener('click', function (e) {
     var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
     if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
     if (!hasInput()) return;
-    if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+    if (confirm(trd('leaveConfirm'))) { __leaveOk = true; return; }
     e.preventDefault(); e.stopPropagation();
 }, true);
 window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
@@ -511,7 +601,7 @@ async function loadEquipments() {
             for (var g = 0; g < grpNames.length; g++) {
                 var grpName = grpNames[g];
                 var optgroup = document.createElement('optgroup');
-                optgroup.label = grpName + ' (' + groups[grpName].length + '대)';
+                optgroup.label = grpName + ' (' + trd('unitCnt', { n: groups[grpName].length }) + ')';
                 for (var j = 0; j < groups[grpName].length; j++) {
                     var eq2 = groups[grpName][j];
                     if (eq2.is_dormant) continue; // 휴면설비 제외
@@ -656,7 +746,7 @@ function clearGridInputs(gridId) {
 
 // 외관 검사 빌드
 function buildVisualInspection() {
-    var timings = [{key:'first',label:'초품',dot:'dot-first'},{key:'mid',label:'중품',dot:'dot-mid'},{key:'last',label:'종품',dot:'dot-last'}];
+    var timings = [{key:'first',label:trd('first'),dot:'dot-first'},{key:'mid',label:trd('mid'),dot:'dot-mid'},{key:'last',label:trd('last'),dot:'dot-last'}];
     var html = '';
     for (var t=0;t<timings.length;t++) {
         var tm = timings[t];
@@ -664,7 +754,7 @@ function buildVisualInspection() {
         html += '<div class="defect-row">';
         for (var d=0;d<DEFECT_TYPES.length;d++) {
             var cbId = 'vis_'+tm.key+'_'+d;
-            html += '<label class="defect-check" id="lbl_'+cbId+'"><input type="checkbox" id="'+cbId+'" onchange="toggleDefectStyle(this,\''+cbId+'\')">'+DEFECT_TYPES[d]+'</label>';
+            html += '<label class="defect-check" id="lbl_'+cbId+'"><input type="checkbox" id="'+cbId+'" onchange="toggleDefectStyle(this,\''+cbId+'\')">'+dtLabel(DEFECT_TYPES[d])+'</label>';
         }
         html += '</div></div>';
     }
@@ -746,9 +836,9 @@ function renderCleanFaces() {
         var fd = faceData[f] || {}; var sb = (fd.sabun || '').trim();
         if (fd.inactive || !sb) return;
         var done = editCleanDone && editFace === f;   // 2026-11-11 이미 접수된 면은 기본 체크 + 표시
-        h += '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" value="' + f + '"' + (prev[f] || done ? ' checked' : '') + '> <b>' + FACE_KO[f] + '면</b> · ' + sb + (done ? ' <span style="font-size:11px;color:#166534;background:#dcfce7;border-radius:4px;padding:1px 6px">세척 접수됨</span>' : '') + '</label>';
+        h += '<label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" value="' + f + '"' + (prev[f] || done ? ' checked' : '') + '> <b>' + faceLbl(f) + '</b> · ' + sb + (done ? ' <span style="font-size:11px;color:#166534;background:#dcfce7;border-radius:4px;padding:1px 6px">' + trd('cleanLogged') + '</span>' : '') + '</label>';
     });
-    list.innerHTML = h || '<span style="color:#b45309">사번이 입력된 면이 없습니다. 각 면의 사번을 먼저 입력하세요.</span>';
+    list.innerHTML = h || '<span style="color:#b45309">' + trd('noFaceSabun') + '</span>';
     box.style.display = 'block';
 }
 function selectedCleanFaces() {
@@ -779,7 +869,7 @@ async function registerCleaningRequests(savedRows, faceSel, equipment) {
             if (res.ok) ok++; else { fail++; msgs.push(sb + ': ' + (await res.text()).slice(0, 80)); }
         } catch (e) { fail++; msgs.push(sb + ': ' + e.message); }
     }
-    if (fail) alert('검사는 저장됐지만 세척 접수 ' + fail + '건이 실패했어요. 금형 대시보드에서 직접 등록해주세요.\n' + msgs.join('\n'));
+    if (fail) alert(trd('cleanFail', { n: fail, m: msgs.join('\n') }));
     return { ok: ok, fail: fail };
 }
 
@@ -799,8 +889,8 @@ function collectChangeEquip() {
 async function submitForm() {
     var inspDate = document.getElementById('inspDate').value;
     var equipment = document.getElementById('equipment').value;
-    if (!inspDate) { showToast('검사일을 입력해주세요','error'); return; }
-    if (!equipment) { showToast('설비를 선택해주세요','error'); return; }
+    if (!inspDate) { showToast(trd('needDate'),'error'); return; }
+    if (!equipment) { showToast(trd('needEquip'),'error'); return; }
 
     // 현재 면 데이터 저장
     saveFaceData(currentFace);
@@ -810,7 +900,7 @@ async function submitForm() {
     var cleanSel = cleanOn ? selectedCleanFaces() : {};
     if (cleanOn && !Object.keys(cleanSel).length) {
         renderCleanFaces();
-        alert('[변동점 관리] 금형 세척을 체크했어요.\n세척한 금형(면)을 선택해주세요. 선택한 면의 사번이 세척 이력에 자동 접수됩니다.');
+        alert(trd('cleanAlert'));
         return;
     }
 
@@ -843,7 +933,7 @@ async function submitForm() {
             // 재질 확인 장치: 재질이 있는데 확인 체크가 없으면 제출 차단
             if (hasMaterial && !fd.matConfirm) {
                 var _fm = {A:'가', B:'나', C:'다'};
-                alert('[' + _fm[faces[f]] + ' 면] 재질이 맞는지 확인 후 "재질 확인 완료"에 체크해주세요.');
+                alert(trd('matAlert', { f: getCurrentLang() === 'ko' ? _fm[faces[f]] : faces[f] }));
                 return;
             }
         }
@@ -896,7 +986,7 @@ async function submitForm() {
     }
 
     if (records.length === 0) {
-        showToast('입력된 면이 없습니다. 최소 1개 면의 데이터를 입력해주세요.','error');
+        showToast(trd('noFace'),'error');
         return;
     }
 
@@ -909,25 +999,25 @@ async function submitForm() {
             // 수정: 클릭한 한 건(id)만 갱신 — 같은 설비/면의 다른 기록(금형교체분 등)은 절대 건드리지 않음
             var targetFace = editFace || (records[0] && records[0].face);
             var target = records.find(function(x){ return x.face === targetFace; }) || records[0];
-            if (!target) { showToast('수정할 면 데이터가 비어 있습니다.','error'); return; }
+            if (!target) { showToast(trd('editEmpty'),'error'); return; }
             delete target.created_by; // 원래 작성자 유지
             var r = await fetch(SU+'/rest/v1/inspection_rounds?id=eq.'+editId, {method:'PATCH',headers:H(),body:JSON.stringify(target)});
             if (r.ok) {
                 if (cleanOn) { try { var savedU = await r.json(); await registerCleaningRequests(savedU, cleanSel, equipment); } catch (e2) {} }   // 2026-11-09
-                showToast('수정 완료!','success'); __leaveOk = true;
+                showToast(trd('editDone'),'success'); __leaveOk = true;
                 setTimeout(function(){ location.href='https://pillippekim.github.io/work-manager/inspection_round_viewer.html'; }, 1500);
-            } else { showToast('수정 실패','error'); }
+            } else { showToast(trd('editFail'),'error'); }
             return;
         }
         // 신규: 면별 개별 레코드로 저장
         var r = await fetch(SU+'/rest/v1/inspection_rounds', {method:'POST',headers:H(),body:JSON.stringify(records)});
         if (r.ok) {
             var cleanMsg = '';
-            if (cleanOn) { try { var saved = await r.json(); var cr = await registerCleaningRequests(saved, cleanSel, equipment); if (cr.ok) cleanMsg = ' · 세척 ' + cr.ok + '건 접수'; } catch (e2) {} }   // 2026-11-09
-            showToast('검사 제출 완료!' + cleanMsg,'success'); __leaveOk = true;
+            if (cleanOn) { try { var saved = await r.json(); var cr = await registerCleaningRequests(saved, cleanSel, equipment); if (cr.ok) cleanMsg = trd('cleanN', { n: cr.ok }); } catch (e2) {} }   // 2026-11-09
+            showToast(trd('submitDone') + cleanMsg,'success'); __leaveOk = true;
             setTimeout(function(){ location.href='https://pillippekim.github.io/work-manager/inspection_round_viewer.html'; }, 1500);
-        } else { showToast('저장 실패','error'); }
-    } catch(e) { showToast('오류: '+e.message,'error'); }
+        } else { showToast(trd('saveFail'),'error'); }
+    } catch(e) { showToast(trd('errMsg', { m: e.message }),'error'); }
 }
 
 // 수정 모드 데이터 로드
@@ -1006,10 +1096,10 @@ async function loadForEdit(id) {
         currentFace = rec.face;
         restoreFaceData(rec.face);
 
-        document.getElementById('pageTitle').textContent = '공정검사 수정';
-        var es = document.getElementById('editSlot'); if (es) es.innerHTML = '<span class="chip edit">수정 모드 · ' + (FACE_KO[rec.face] || rec.face) + '면 1건</span>';
+        document.getElementById('pageTitle').textContent = trd('editTitle');
+        var es = document.getElementById('editSlot'); if (es) es.innerHTML = '<span class="chip edit">' + trd('editMode', { f: getCurrentLang() === 'ko' ? (FACE_KO[rec.face] || rec.face) : rec.face }) + '</span>';
         updateHeadChips();
-    } catch(e) { showToast('데이터 로드 실패','error'); }
+    } catch(e) { showToast(trd('loadFail'),'error'); }
 }
 </script>
 </body>

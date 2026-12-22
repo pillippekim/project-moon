@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://vpaixxlhzkwtgcllimvn.supabase.co; connect-src 'self' https://vpaixxlhzkwtgcllimvn.supabase.co wss://vpaixxlhzkwtgcllimvn.supabase.co; worker-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'"><!-- 2026-11-05 CSP -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🔩 조립 작업일지 - HKHT</title>
+<title data-i18n-title="asm.title">🔩 조립 작업일지 - HKHT</title>
 <script src="vendor/supabase-2.119.0.js"></script>
 <script src="vendor/zxing-0.21.0.min.js"></script>
 <script src="auth_guard.js"></script>
@@ -14,6 +14,188 @@
 <script src="safety_items.js"></script><!-- 2026-11-26 점검 항목 공용 -->
 <script src="safety_collapse.js"></script><!-- 2026-11-26 점검 완료 시 접기 -->
 <script src="i18n.js"></script>
+<script>
+/* 2026-12-21 다국어 2묶음(작업일지): 조립 일지 페이지 사전 — 공통 i18n.js(common.*·shift.*·safety.*)를 쓰고 모자란 글자는 페이지 사전 I18N.asm 로 보강. 용어는 hkht-ops/I18N_GLOSSARY.md.
+   영어 먼저(사장님 12/18 지시), 인니·베트남 열은 2차에서 채움. 저장값(DB: work_method '수작업'/'사상'/'자동'/'수동', assembly_type, 설비 이름, 점검 check_data 키, 포장 자동 생성 note)은 한국어 그대로, 화면 글자만 바꿈.
+   safety_collapse.js 는 #safetyStatus 글자가 '점검 완료|Completed|Selesai' 일 때 접으므로 영어 상태 글자는 safety.completed('Completed') 를 그대로 쓴다.
+   점검 항목 14개(safety_items.js SAFETY_ALL_ITEMS, 조립·사상·통합 공용)의 영어는 si1~si14 — 저장은 번호 키라 화면만. */
+I18N.asm = {
+  title:        { ko: '조립 작업일지', en: 'Assembly report' },
+  chipDate:     { ko: '일자', en: 'Date' },
+  chipShift:    { ko: '교대', en: 'Shift' },
+  chipEquip:    { ko: '설비', en: 'Machine' },
+  chipSafety:   { ko: '점검', en: 'Check' },
+  needSelect:   { ko: '선택 필요', en: 'Select' },
+  beforeEquip:  { ko: '설비 선택 전', en: 'Pick a machine' },
+  manualSkip:   { ko: '수작업 — 생략', en: 'Hand — skipped' },
+  checkDone:    { ko: '완료', en: 'Done' },
+  beforeCheck:  { ko: '점검 전', en: 'Not checked' },
+  todaySubmit:  { ko: '오늘 제출', en: 'Submitted today' },
+  myHistoryBtn: { ko: '내 제출 내역', en: 'My submissions' },
+  cnt:          { ko: '건', en: ' ' },   // 영어는 건수 단위 생략(용어집 3절)
+  shiftDay:     { ko: '주간', en: 'Day' },
+  shiftOt:      { ko: '잔업', en: 'Overtime' },
+  // 1단계
+  equipSelect:  { ko: '설비 선택', en: 'Select machine' },
+  eqHint:       { ko: '수작업은 점검 없이 바로 작성 · 자동/수동은 사번별 BOM 기준', en: 'Hand work needs no machine check · Auto/Manual follows the BOM per product code' },
+  dormant:      { ko: '유휴', en: 'Idle' },
+  dormantTitle: { ko: '유휴 설비 — 현재 사용하지 않습니다', en: 'Idle machine — not in use' },
+  step1Hint:    { ko: '설비를 고르면 이 칸이 접히고 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐', en: 'Picking a machine folds this card into the chips above · tap a chip to reopen' },
+  selected:     { ko: '선택: {no} ({id})', en: 'Selected: {no} ({id})' },
+  typeSander:   { ko: '사상기', en: 'Sander' },
+  typeManual:   { ko: '수작업', en: 'Hand' },
+  typeGuide:    { ko: 'GUIDE 조립', en: 'GUIDE assembly' },
+  typeWasher:   { ko: '와샤/부쉬', en: 'Washer/bush' },
+  typeRod:      { ko: 'ROD 조립', en: 'ROD assembly' },
+  typeCutter:   { ko: '절단기', en: 'Cutter' },
+  manualToast:  { ko: '수작업 선택 — 설비 점검 없이 바로 작성 가능', en: 'Hand work selected — no machine check needed' },
+  mHand:        { ko: '수작업', en: 'Hand' },
+  mFinish:      { ko: '사상', en: 'Finishing' },
+  mAuto:        { ko: '자동', en: 'Auto' },
+  mManual:      { ko: '수동', en: 'Manual' },
+  mAutoManual:  { ko: '자동/수동', en: 'Auto/Manual' },
+  // 설비 점검
+  pickEquipFirst:{ ko: '설비를 고르면 점검표가 나타나요', en: 'Pick a machine to show the checklist' },
+  applyAll:     { ko: '전체 적용:', en: 'Apply to all:' },
+  okLbl:        { ko: '정상', en: 'OK' },
+  repairLbl:    { ko: '수리요망', en: 'Needs repair' },
+  unusableLbl:  { ko: '사용불가', en: 'Unusable' },
+  notuseLbl:    { ko: '미가동', en: 'Not running' },
+  safetyRemarksPh:{ ko: '설비점검 시 발견한 특이사항을 입력하세요', en: 'Enter anything found during the machine check' },
+  checkProgress:{ ko: "모든 항목이 정상(○)으로 미리 설정돼 있어요 — 다른 상태만 바꾸고 '점검 완료'를 누르세요", en: "All items are preset to OK (○) — change only what differs, then press 'Complete'" },
+  itemN:        { ko: '항목 {n}', en: 'Item {n}' },
+  si1:  { ko: '스위치 작동 원활', en: 'Switch operates smoothly' },
+  si2:  { ko: '실린더/압입실린더 작동', en: 'Cylinder / press cylinder works' },
+  si3:  { ko: '에어공급/에어압력 정상', en: 'Air supply / pressure OK' },
+  si4:  { ko: '조명상태 정상', en: 'Lighting OK' },
+  si5:  { ko: '청결상태 (3정5S)', en: 'Cleanliness (3-Jeong 5S)' },
+  si6:  { ko: '비상정지 버튼 작동', en: 'Emergency stop works' },
+  si7:  { ko: 'Air Drain기 작동', en: 'Air drain works' },
+  si8:  { ko: '부트안착핀 높이확인', en: 'Boot seating pin height' },
+  si9:  { ko: '컨트롤 박스 이상유무', en: 'Control box OK' },
+  si10: { ko: '압력게이지 정상 (0.4~0.8MPa)', en: 'Pressure gauge OK (0.4~0.8MPa)' },
+  si11: { ko: '양수버튼 작동', en: 'Two-hand button works' },
+  si12: { ko: '칼날/샤링칼날 상태', en: 'Blade / shear blade condition' },
+  si13: { ko: '호스 거치 상태', en: 'Hose holder condition' },
+  si14: { ko: '클램프 작동', en: 'Clamp works' },
+  setAllToast:  { ko: '✓ 전체 항목 "{v}"로 설정됨', en: '✓ All items set to "{v}"' },
+  selectEquipFirst:{ ko: '설비를 먼저 선택하세요.', en: 'Select a machine first.' },
+  needDate:     { ko: '작업 일자를 선택하세요.', en: 'Select the work date.' },
+  safeZero:     { ko: '반영 0건(권한 확인)', en: 'No rows saved (check permissions)' },
+  safeFail:     { ko: '설비 점검 저장 실패 — 관리자에게 알려주세요.\n{m}', en: 'Could not save the machine check — tell your supervisor.\n{m}' },
+  checkDoneToast:{ ko: '✓ 설비 점검 완료! 작업 내역을 입력하세요.', en: '✓ Machine check done! Enter the work details.' },
+  // 작업 내역
+  sectionTitle: { ko: '작업 내역', en: 'Work details' },
+  sectionHint:  { ko: '사번을 넣으면 제품명 · 구분 · 작업방식 · 부자재(BOM)이 자동으로 채워져요', en: 'Enter the product code to auto-fill product name · type · method · parts (BOM)' },
+  thType:       { ko: '구분', en: 'Type' },
+  thPack:       { ko: '포장', en: 'Pack' },
+  thPackSub:    { ko: '준비중', en: ' (soon)' },   // .work-table 엔 .sub 줄바꿈 스타일이 없어 한 줄로 붙음(기존과 같음)
+  thPackTitle:  { ko: '준비 중 — 유관부서 협의 후 활성화', en: 'Coming soon — enabled after review with related teams' },
+  thBom:        { ko: '부자재 소모 (BOM 자동)', en: 'Parts used (BOM auto)' },
+  bomAuto:      { ko: '사번 입력 시 자동 표시', en: 'Shown when a product code is entered' },
+  noBom:        { ko: '부자재 없음 — {m} 공정 (수량만 입력)', en: 'No parts — {m} process (qty only)' },
+  bomMissing:   { ko: 'BOM 미등록 — 기준정보에서 등록 후 사용하세요', en: 'No BOM — register it in master data first' },
+  packTag:      { ko: '포장✓', en: 'Packed✓' },
+  packExists:   { ko: ' · {s} 포장 일지 이미 있음(#{id}) → 생성 안 함', en: ' · packaging report for {s} already exists (#{id}) → not created' },
+  packCreateFail:{ ko: ' · (포장 일지 생성 실패: {m})', en: ' · (packaging report not created: {m})' },
+  packLotFail:  { ko: ' · 포장 일지 #{id} 생성 (입고대기 등록 실패: {m})', en: ' · packaging report #{id} created (inbound-waiting failed: {m})' },
+  packCreated:  { ko: ' · 포장 일지 + 입고대기 등록', en: ' · packaging report + inbound-waiting lot created' },
+  packErr:      { ko: ' · (포장 자동 처리 오류)', en: ' · (packaging auto-processing error)' },
+  packUpdFail:  { ko: ' · (포장 일지 갱신 실패)', en: ' · (packaging report not updated)' },
+  packUpdated:  { ko: ' · 포장 일지 갱신', en: ' · packaging report updated' },
+  lotUpdated:   { ko: ' · 입고대기 갱신', en: ' · inbound-waiting updated' },
+  packDeleted:  { ko: ' · 연결된 포장 일지 삭제', en: ' · linked packaging report deleted' },
+  lotDeleted:   { ko: ' · 입고대기 삭제', en: ' · inbound-waiting deleted' },
+  zeroRows:     { ko: '0건', en: '0 rows' },
+  thMethod:     { ko: '작업방식', en: 'Method' },
+  thLot:        { ko: '성형 LOT', en: 'Molding LOT' },
+  thQty:        { ko: '조립수량', en: 'Assembled qty' },
+  autoPh:       { ko: '자동', en: 'Auto' },
+  scanBtn:      { ko: '스캔', en: 'Scan' },
+  scanBtnTitle: { ko: '바코드 스캔', en: 'Scan barcode' },
+  addLot:       { ko: '+ LOT 추가', en: '+ Add LOT' },
+  minRow:       { ko: '최소 1개 행은 있어야 해요.', en: 'Keep at least one row.' },
+  stRows:       { ko: '입력', en: 'Rows' },
+  stProd:       { ko: '조립', en: 'Assembled' },
+  stDefect:     { ko: '불량', en: 'Defects' },
+  pickMachine:  { ko: '설비를 고르세요', en: 'Pick a machine' },
+  submitAfterCheck:{ ko: '설비 점검 완료 후 제출 가능', en: 'Submit after the machine check' },
+  // 제출
+  needWorker:   { ko: '작업자를 선택하세요.', en: 'Select the worker.' },
+  needEquip:    { ko: '설비를 선택하세요.', en: 'Select the machine.' },
+  needSabun:    { ko: '사번(제품코드) 필수', en: 'Product code required' },
+  noRows:       { ko: '입력된 작업 내역이 없어요.', en: 'No work rows entered.' },
+  editing:      { ko: '수정 중...', en: 'Updating...' },
+  editSave:     { ko: '수정 저장', en: 'Save changes' },
+  editFail:     { ko: '수정 실패: {m}', en: 'Update failed: {m}' },
+  editDone:     { ko: '✓ 수정 완료!', en: '✓ Updated!' },
+  submitFail:   { ko: '제출 실패: {m}', en: 'Submit failed: {m}' },
+  submitted:    { ko: '✓ {n}건 제출 완료!', en: '✓ {n} rows submitted!' },
+  // 제출 내역
+  checkingLogin:{ ko: '로그인 정보를 확인 중...', en: 'Checking login...' },
+  todayHistory: { ko: '오늘 내 제출 내역', en: 'My submissions today' },
+  dateHistory:  { ko: '{d} 제출 내역', en: 'Submissions on {d}' },
+  queryFail:    { ko: '조회 실패: {m}', en: 'Could not load: {m}' },
+  queryErr:     { ko: '조회 중 오류 발생', en: 'Error while loading' },
+  noHistory:    { ko: '{d} 제출 내역이 없습니다.', en: 'No submissions on {d}.' },
+  sumTotal:     { ko: '오늘 총', en: 'Total' },
+  sumProd:      { ko: '생산', en: 'Production' },
+  sumDefect:    { ko: '불량', en: 'Defects' },
+  thMethodS:    { ko: '방식', en: 'Method' },
+  thTypeS:      { ko: '구분', en: 'Type' },
+  thEquip:      { ko: '설비', en: 'Machine' },
+  thLotS:       { ko: '성형LOT', en: 'Molding LOT' },
+  edit:         { ko: '수정', en: 'Edit' },
+  loadFail:     { ko: '데이터를 불러올 수 없습니다.', en: 'Could not load the record.' },
+  editMode:     { ko: '수정 모드', en: 'Edit mode' },
+  cancelEdit:   { ko: '수정 취소', en: 'Cancel edit' },
+  editHint:     { ko: '수정할 내용을 변경 후 "수정 저장"을 눌러주세요', en: 'Change the values, then press "Save changes"' },
+  editCancelled:{ ko: '수정이 취소되었습니다.', en: 'Edit cancelled.' },
+  deleteConfirm:{ ko: '이 제출 내역을 삭제할까요?', en: 'Delete this submission?' },
+  deleteFail:   { ko: '삭제 실패: {m}', en: 'Delete failed: {m}' },
+  deleteDone:   { ko: '✓ 삭제 완료', en: '✓ Deleted' },
+  // 스캔 팝업
+  scanTitle:    { ko: '성형 LOT No. 스캔', en: 'Scan molding LOT No.' },
+  scanSub:      { ko: '이동전표 하단 바코드를 스캔하세요.', en: 'Scan the barcode at the bottom of the transfer slip.' },
+  modeCamera:   { ko: '카메라 스캔', en: 'Camera' },
+  modeManual:   { ko: '직접 입력', en: 'Type in' },
+  modeCont:     { ko: '연속 스캔', en: 'Continuous' },
+  scanStatus:   { ko: '바코드를 사각형 안에 맞춰주세요', en: 'Fit the barcode inside the frame' },
+  contHead:     { ko: '스캔된 바코드 ({n}개)', en: 'Scanned barcodes ({n})' },
+  clearAll:     { ko: '전체 삭제', en: 'Clear all' },
+  scanPh:       { ko: '예: C260424020', en: 'e.g. C260424020' },
+  scanOk:       { ko: '입력 완료', en: 'Done' },
+  contTitle:    { ko: '🔄 연속 스캔 모드', en: '🔄 Continuous scan' },
+  contSub:      { ko: '바코드를 계속 스캔하세요. 각 행의 LOT에 순서대로 적용됩니다.', en: "Keep scanning — applied to each row's LOT in order." },
+  contOk:       { ko: '✓ 스캔 완료 (적용)', en: '✓ Done (apply)' },
+  libFail:      { ko: '바코드 라이브러리 로딩 실패', en: 'Barcode library failed to load' },
+  camNotFound:  { ko: '카메라를 찾을 수 없어요.', en: 'No camera found.' },
+  camUsing:     { ko: '📷 {c} 사용 중', en: '📷 Using {c}' },
+  camDefault:   { ko: '카메라 {n}', en: 'Camera {n}' },
+  dupScanned:   { ko: '⚠️ 이미 스캔됨: {t}', en: '⚠️ Already scanned: {t}' },
+  nthScan:      { ko: '✓ {n}번째 스캔: {t}', en: '✓ Scan #{n}: {t}' },
+  recognized:   { ko: '✓ 인식 완료: {t}', en: '✓ Recognized: {t}' },
+  recognizedToast:{ ko: '바코드 인식 ✓ {t}', en: 'Barcode read ✓ {t}' },
+  camDenied:    { ko: '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.', en: 'Camera access was denied. Allow it in the browser settings.' },
+  camBusy:      { ko: '카메라가 다른 앱에서 사용 중이에요.', en: 'The camera is in use by another app.' },
+  camFail:      { ko: '카메라를 시작할 수 없어요: {m}', en: 'Could not start the camera: {m}' },
+  noFlip:       { ko: '전환할 카메라가 없어요.', en: 'No other camera to switch to.' },
+  camFlipping:  { ko: '🔄 전환 중...', en: '🔄 Switching...' },
+  scanWaiting:  { ko: '스캔 대기 중...', en: 'Waiting for scan...' },
+  noScans:      { ko: '스캔된 바코드가 없어요.', en: 'No barcodes scanned.' },
+  bulkApplied:  { ko: '✓ {n}개 행에 LOT 일괄 적용!', en: '✓ LOT applied to {n} rows!' },
+  // 나가기
+  leaveConfirm: { ko: '작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)', en: 'You have unsaved input.\nLeave without saving?\n(Your input will be lost)' },
+  leaveMain:    { ko: '작성 중인 내용이 있어요.\n제출하지 않고 메인으로 이동할까요?', en: 'You have unsaved input.\nGo to the main page without submitting?' },
+};
+function ta(key, vars) { var s = t('asm', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+function cntTxt(n) { return (n + ta('cnt')).trim(); }
+function dayName(d) { var l = getCurrentLang(); return l === 'ko' ? ['일','월','화','수','목','금','토'][d.getDay()] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]; }
+function fmtTime(iso) { try { var d = new Date(iso); return getCurrentLang() === 'ko' ? d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return ''; } }
+function mLabel(v) { if (getCurrentLang() === 'ko') return v || '-'; var m = { '수작업': 'mHand', '사상': 'mFinish', '자동': 'mAuto', '수동': 'mManual', '자동/수동': 'mAutoManual' }; return m[v] ? ta(m[v]) : (v || '-'); }   // work_method 저장값은 한국어 그대로
+function shiftLbl(v) { if (getCurrentLang() === 'ko') return v; return v === '주간' ? ta('shiftDay') : v === '잔업' ? ta('shiftOt') : v; }
+function siLabel(num) { var ko = (typeof SAFETY_ALL_ITEMS !== 'undefined' && SAFETY_ALL_ITEMS[num]) || ''; if (getCurrentLang() === 'ko') return ko || ta('itemN', { n: num }); var k = 'si' + num; return (I18N.asm[k] && I18N.asm[k][getCurrentLang()]) || ko || ta('itemN', { n: num }); }
+</script>
 <style>
   /* 2026-12-16 리디자인 2차(현장): 포털 common.css 토큰과 같은 체계 — REDESIGN_PHASE2_FIELD.md 1절 */
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -249,6 +431,7 @@
   #safetyStatus { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
   #safetySection.sc-done #safetyStatus { background: rgba(255,255,255,0.25) !important; color: #fff; border-color: rgba(255,255,255,0.5); }
   .work-area-locked, .work-section-locked { position: relative; }
+  html[lang="en"] .work-area-locked::before, html[lang="en"] .work-section-locked::before { content: 'Complete the machine check first'; }   /* 2026-12-21 다국어: init 에서 html lang 을 현재 언어로 */
   .work-area-locked::before, .work-section-locked::before {
     content: '설비 점검 완료 후 입력할 수 있어요'; position: absolute; inset: 0; background: rgba(244,246,251,0.85);
     display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #b91c1c; z-index: 10; border-radius: 14px;
@@ -374,16 +557,16 @@
 <div class="container">
   <!-- 페이지 머리 한 줄: 제목 + 칩(접힌 1단계·점검 상태) + 오른쪽 작은 동작 (2026-12-16 2차) -->
   <div class="page-head">
-    <h1>조립 작업일지</h1>
-    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작업 일자·근무 바꾸기"><span class="k">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
-    <button type="button" class="chip act" id="chipShift" onclick="toggleStep1()" title="근무·작업자 바꾸기"><span class="k">교대</span><b id="chipShiftVal">주간</b></button>
-    <button type="button" class="chip act warn" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k">설비</span><b id="chipEquipVal">선택 필요</b></button>
-    <button type="button" class="chip act warn" id="chipSafety" onclick="goSafety()" title="설비 점검"><span class="k">점검</span><b id="chipSafetyVal">설비 선택 전</b></button>
-    <span class="chip"><span class="k">오늘 제출</span><b id="headCount">0건</b></span>
+    <h1 data-i18n="asm.title">조립 작업일지</h1>
+    <button type="button" class="chip act" id="chipDate" onclick="toggleStep1()" title="작업 일자·근무 바꾸기"><span class="k" data-i18n="asm.chipDate">일자</span><b id="chipDateVal">-</b><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+    <button type="button" class="chip act" id="chipShift" onclick="toggleStep1()" title="근무·작업자 바꾸기"><span class="k" data-i18n="asm.chipShift">교대</span><b id="chipShiftVal" data-i18n="asm.shiftDay">주간</b></button>
+    <button type="button" class="chip act warn" id="chipEquip" onclick="toggleStep1()" title="설비 바꾸기"><span class="k" data-i18n="asm.chipEquip">설비</span><b id="chipEquipVal" data-i18n="asm.needSelect">선택 필요</b></button>
+    <button type="button" class="chip act warn" id="chipSafety" onclick="goSafety()" title="설비 점검"><span class="k" data-i18n="asm.chipSafety">점검</span><b id="chipSafetyVal" data-i18n="asm.beforeEquip">설비 선택 전</b></button>
+    <span class="chip"><span class="k" data-i18n="asm.todaySubmit">오늘 제출</span><b id="headCount">0건</b></span>
     <span id="editSlot"></span>
     <div class="head-right">
       <span class="user-info" id="userInfo"></span>
-      <a class="btn-ghost" href="#myHistorySection">내 제출 내역</a>
+      <a class="btn-ghost" href="#myHistorySection" data-i18n="asm.myHistoryBtn">내 제출 내역</a>
     </div>
   </div>
 
@@ -391,31 +574,31 @@
   <div class="card step1 open" id="step1">
     <div class="card-body">
       <div class="grid">
-        <div class="field"><label for="workDate">작업 일자</label><input type="date" id="workDate" /></div>
+        <div class="field"><label for="workDate" data-i18n="common.workDate">작업 일자</label><input type="date" id="workDate" /></div>
         <div class="field">
-          <label for="shiftType">근무구분</label>
+          <label for="shiftType" data-i18n="shift.title">근무구분</label>
           <select id="shiftType">
-            <option value="주간">주간 (08:00~17:00)</option>
-            <option value="잔업">잔업 (17:30~20:30)</option>
+            <option value="주간" data-i18n="shift.day">주간 (08:00~17:00)</option>
+            <option value="잔업" data-i18n="shift.overtime">잔업 (17:30~20:30)</option>
           </select>
         </div>
-        <div class="field"><label for="workerSelect">작업자</label><select id="workerSelect"><option value="">선택하세요...</option></select></div>
-        <div class="field"><label for="startTime">시작시간</label><input type="time" id="startTime" value="08:00" /></div>
-        <div class="field"><label for="endTime">종료시간</label><input type="time" id="endTime" value="17:00" /></div>
+        <div class="field"><label for="workerSelect" data-i18n="common.worker">작업자</label><select id="workerSelect"><option value="" data-i18n="common.selectWorker">선택하세요...</option></select></div>
+        <div class="field"><label for="startTime" data-i18n="common.startTime">시작시간</label><input type="time" id="startTime" value="08:00" /></div>
+        <div class="field"><label for="endTime" data-i18n="common.endTime">종료시간</label><input type="time" id="endTime" value="17:00" /></div>
       </div>
       <div class="equipment-selector">
         <div class="eq-head">
-          <h2>설비 선택</h2>
-          <span class="hint">수작업은 점검 없이 바로 작성 · 자동/수동은 사번별 BOM 기준</span>
+          <h2 data-i18n="asm.equipSelect">설비 선택</h2>
+          <span class="hint" data-i18n="asm.eqHint">수작업은 점검 없이 바로 작성 · 자동/수동은 사번별 BOM 기준</span>
           <span class="spacer"></span>
           <span class="selected-equipment-display" id="selectedDisplay"></span>
         </div>
         <div class="equipment-grid" id="equipmentGrid" style="margin-top:8px"></div>
       </div>
       <div class="confirm-row">
-        <span class="hint">설비를 고르면 이 칸이 접히고 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐</span>
+        <span class="hint" data-i18n="asm.step1Hint">설비를 고르면 이 칸이 접히고 위쪽 칩으로 보여요 · 칩을 누르면 다시 펼쳐짐</span>
         <span class="spacer"></span>
-        <button type="button" class="btn primary" onclick="toggleStep1(false)">확인</button>
+        <button type="button" class="btn primary" onclick="toggleStep1(false)" data-i18n="common.confirm">확인</button>
       </div>
     </div>
   </div>
@@ -423,52 +606,52 @@
   <!-- 일일 설비 점검 (첫 자식 머리 + #safetyStatus: safety_collapse.js 가 접음 · 수작업이면 숨김) -->
   <div class="card" id="safetySection">
     <div class="card-head">
-      <h2>일일 설비 점검 (작업 전 필수)</h2>
-      <span id="safetyStatus">점검 진행 중</span>
+      <h2 data-i18n="safety.title">일일 설비 점검 (작업 전 필수)</h2>
+      <span id="safetyStatus" data-i18n="safety.inProgress">점검 진행 중</span>
     </div>
     <div class="card-body" id="safetyBody">
-      <div class="table-wrap"><table class="safety-table" id="safetyTable"><thead><tr><th style="width:220px">점검항목</th><th>판정</th></tr></thead><tbody id="safetyRows"><tr><td colspan="2" class="hist-empty">설비를 고르면 점검표가 나타나요</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="safety-table" id="safetyTable"><thead><tr><th style="width:220px" data-i18n="safety.checkItem">점검항목</th><th data-i18n="safety.verdict">판정</th></tr></thead><tbody id="safetyRows"><tr><td colspan="2" class="hist-empty" data-i18n="asm.pickEquipFirst">설비를 고르면 점검표가 나타나요</td></tr></tbody></table></div>
       <div class="all-row">
-        <span>전체 적용:</span>
-        <button type="button" class="btn-all" onclick="setAllSafety('○')"><span class="legend-mark normal">○</span> 정상</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('△')"><span class="legend-mark repair">△</span> 수리요망</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('×')"><span class="legend-mark unusable">×</span> 사용불가</button>
-        <button type="button" class="btn-all" onclick="setAllSafety('│')"><span class="legend-mark notuse">│</span> 미가동</button>
+        <span data-i18n="asm.applyAll">전체 적용:</span>
+        <button type="button" class="btn-all" onclick="setAllSafety('○')"><span class="legend-mark normal">○</span> <span data-i18n="asm.okLbl">정상</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('△')"><span class="legend-mark repair">△</span> <span data-i18n="asm.repairLbl">수리요망</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('×')"><span class="legend-mark unusable">×</span> <span data-i18n="asm.unusableLbl">사용불가</span></button>
+        <button type="button" class="btn-all" onclick="setAllSafety('│')"><span class="legend-mark notuse">│</span> <span data-i18n="asm.notuseLbl">미가동</span></button>
       </div>
-      <div class="overall-remarks-box"><textarea id="safetyOverallRemarks" placeholder="설비점검 시 발견한 특이사항을 입력하세요"></textarea></div>
+      <div class="overall-remarks-box"><textarea id="safetyOverallRemarks" placeholder="설비점검 시 발견한 특이사항을 입력하세요" data-i18n="asm.safetyRemarksPh"></textarea></div>
       <div class="complete-check-bar">
-        <div class="check-progress" id="safetyProgress">모든 항목이 정상(○)으로 미리 설정돼 있어요 — 다른 상태만 바꾸고 '점검 완료'를 누르세요</div>
-        <button type="button" class="btn-complete-check" onclick="completeSafetyCheck()">점검 완료</button>
+        <div class="check-progress" id="safetyProgress" data-i18n="asm.checkProgress">모든 항목이 정상(○)으로 미리 설정돼 있어요 — 다른 상태만 바꾸고 '점검 완료'를 누르세요</div>
+        <button type="button" class="btn-complete-check" onclick="completeSafetyCheck()" data-i18n="safety.completeBtn">점검 완료</button>
       </div>
     </div>
   </div>
 
   <!-- 2단계: 작업 내역 (점검 완료 전 잠금) -->
   <div id="workArea" class="work-area-locked">
-    <div id="lockMessage">설비 점검 완료 후 입력 가능</div>
+    <div id="lockMessage" data-i18n="safety.lockedMsg">설비 점검 완료 후 입력 가능</div>
 
     <div class="card">
       <div class="card-head">
-        <h2>작업 내역</h2>
-        <span class="hint">사번을 넣으면 제품명 · 구분 · 작업방식 · 부자재(BOM)이 자동으로 채워져요</span>
+        <h2 data-i18n="asm.sectionTitle">작업 내역</h2>
+        <span class="hint" data-i18n="asm.sectionHint">사번을 넣으면 제품명 · 구분 · 작업방식 · 부자재(BOM)이 자동으로 채워져요</span>
         <span class="spacer"></span>
-        <button type="button" class="btn sm" onclick="addRow()">+ 행 추가</button>
+        <button type="button" class="btn sm" onclick="addRow()" data-i18n="common.addRow">+ 행 추가</button>
       </div>
       <div class="card-body" style="padding:6px 10px 10px">
         <div class="work-table-wrap">
           <table class="work-table">
             <thead><tr>
               <th style="width:40px">NO</th>
-              <th style="width:100px">사번</th>
-              <th style="width:140px">제품명</th>
-              <th style="width:80px">구분</th>
-              <th style="width:80px">작업방식</th>
-              <th style="width:130px">성형 LOT</th>
-              <th style="width:80px">조립수량</th>
-              <th style="width:70px">불량수량</th>
-              <th style="width:54px;color:#94a3b8" title="준비 중 — 유관부서 협의 후 활성화">포장<span class="sub">준비중</span></th><!-- 2026-11-25 -->
-              <th style="width:200px">부자재 소모 (BOM 자동)</th>
-              <th style="width:120px">비고</th>
+              <th style="width:100px" data-i18n="common.sabun">사번</th>
+              <th style="width:140px" data-i18n="common.productName">제품명</th>
+              <th style="width:80px" data-i18n="asm.thType">구분</th>
+              <th style="width:80px" data-i18n="asm.thMethod">작업방식</th>
+              <th style="width:130px" data-i18n="asm.thLot">성형 LOT</th>
+              <th style="width:80px" data-i18n="asm.thQty">조립수량</th>
+              <th style="width:70px" data-i18n="common.defectQty">불량수량</th>
+              <th style="width:54px;color:#94a3b8" title="준비 중 — 유관부서 협의 후 활성화"><span data-i18n="asm.thPack">포장</span><span class="sub" data-i18n="asm.thPackSub">준비중</span></th><!-- 2026-11-25 -->
+              <th style="width:200px" data-i18n="asm.thBom">부자재 소모 (BOM 자동)</th>
+              <th style="width:120px" data-i18n="common.note">비고</th>
               <th style="width:40px"></th>
             </tr></thead>
             <tbody id="mainRows"></tbody>
@@ -480,7 +663,7 @@
     <!-- 비고 -->
     <div class="card">
       <div class="card-body">
-        <div class="field"><label for="remarks">특이사항</label><textarea id="remarks" rows="1" placeholder="오늘 작업 중 특이사항을 입력하세요"></textarea></div>
+        <div class="field"><label for="remarks" data-i18n="common.remarks">특이사항</label><textarea id="remarks" rows="1" placeholder="오늘 작업 중 특이사항을 입력하세요" data-i18n="common.remarksPlaceholder"></textarea></div>
       </div>
     </div>
   </div>
@@ -488,11 +671,11 @@
   <!-- 오늘 내 제출 내역 -->
   <div id="myHistorySection" class="card">
     <div class="card-head">
-      <h2 id="myHistoryTitle">내 제출 내역</h2>
+      <h2 id="myHistoryTitle" data-i18n="asm.myHistoryBtn">내 제출 내역</h2>
       <span class="chip" id="myHistoryCount">0건</span>
     </div>
     <div id="myHistoryBody" class="card-body">
-      <div class="hist-empty">로딩 중...</div>
+      <div class="hist-empty" data-i18n="common.loading">로딩 중...</div>
     </div>
   </div>
 </div>
@@ -500,46 +683,46 @@
 <!-- 하단 고정 띠: 합계 + 초기화 + 제출 (첫 화면 720 안) -->
 <div class="action-bar">
   <div class="stats">
-    <span>입력<b class="stat-num" id="rowCount">0건</b></span>
-    <span>조립<b class="stat-num blue" id="sumProd">0</b></span>
-    <span>불량<b class="stat-num red" id="sumDefect">0</b></span>
+    <span><span data-i18n="asm.stRows">입력</span><b class="stat-num" id="rowCount">0건</b></span>
+    <span><span data-i18n="asm.stProd">사상</span><b class="stat-num blue" id="sumProd">0</b></span>
+    <span><span data-i18n="asm.stDefect">불량</span><b class="stat-num red" id="sumDefect">0</b></span>
     <span id="lockHint" style="font-size:12px;color:#b91c1c"></span>
   </div>
   <span class="spacer"></span>
-  <button class="btn-secondary" onclick="resetForm()">초기화</button>
-  <button class="btn-primary" id="submitBtn" onclick="submitReport()">제출하기</button>
+  <button class="btn-secondary" onclick="resetForm()" data-i18n="common.reset">초기화</button>
+  <button class="btn-primary" id="submitBtn" onclick="submitReport()" data-i18n="common.submit">제출하기</button>
 </div>
 
 <!-- 바코드 스캔 모달 -->
 <div class="scan-overlay" id="scanModal">
   <div class="scan-box">
-    <div class="scan-title" id="scanTitle">성형 LOT No. 스캔</div>
-    <div class="scan-sub" id="scanSub">이동전표 하단 바코드를 스캔하세요.</div>
+    <div class="scan-title" id="scanTitle" data-i18n="asm.scanTitle">성형 LOT No. 스캔</div>
+    <div class="scan-sub" id="scanSub" data-i18n="asm.scanSub">이동전표 하단 바코드를 스캔하세요.</div>
     <div class="scan-mode-btns">
-      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')">카메라 스캔</button>
-      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')">직접 입력</button>
-      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')">연속 스캔</button>
+      <button class="scan-mode-btn active" id="modeCamera" onclick="switchScanMode('camera')" data-i18n="asm.modeCamera">카메라 스캔</button>
+      <button class="scan-mode-btn" id="modeManual" onclick="switchScanMode('manual')" data-i18n="asm.modeManual">직접 입력</button>
+      <button class="scan-mode-btn" id="modeContinuous" onclick="switchScanMode('continuous')" data-i18n="asm.modeCont">연속 스캔</button>
     </div>
     <div class="scan-camera-area" id="scanCameraArea">
       <video id="scanVideo" playsinline autoplay muted></video>
       <div class="scan-frame"></div>
-      <div class="scan-status" id="scanStatus">바코드를 사각형 안에 맞춰주세요</div>
+      <div class="scan-status" id="scanStatus" data-i18n="asm.scanStatus">바코드를 사각형 안에 맞춰주세요</div>
       <button class="camera-flip-btn" onclick="flipCamera()" title="카메라 전환" aria-label="카메라 전환"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg></button>
     </div>
     <!-- 연속 스캔 목록 -->
     <div id="continuousList" class="cont-list" style="display:none">
       <div class="cont-head">
-        <span>스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
-        <button class="cont-clear" onclick="clearContinuousList()">전체 삭제</button>
+        <span id="contScanHead">스캔된 바코드 (<span id="contScanCount">0</span>개)</span>
+        <button class="cont-clear" onclick="clearContinuousList()" data-i18n="asm.clearAll">전체 삭제</button>
       </div>
       <div id="contScanItems" style="font-size:12px"></div>
     </div>
     <div class="scan-error" id="scanError"></div>
-    <input class="scan-input" id="scanInput" type="text" placeholder="예: C260424020" style="display:none"
+    <input class="scan-input" id="scanInput" type="text" placeholder="예: C260424020" style="display:none" data-i18n="asm.scanPh"
       onkeydown="if(event.key==='Enter') confirmScan()" />
     <div class="scan-btns">
-      <button class="scan-cancel" onclick="closeScanModal()">취소</button>
-      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none">입력 완료</button>
+      <button class="scan-cancel" onclick="closeScanModal()" data-i18n="common.cancel">취소</button>
+      <button class="scan-ok" id="scanOkBtn" onclick="confirmScan()" style="display:none" data-i18n="asm.scanOk">입력 완료</button>
     </div>
   </div>
 </div>
@@ -593,7 +776,9 @@ async function init() {
     myInfo = await checkPageAccess('assembly.html');
     if (!myInfo) return;
   }
+  try { document.documentElement.lang = getCurrentLang(); } catch (e) {}   // 2026-12-21 다국어: 잠금 안내(CSS) 언어
   if (typeof applyI18N === 'function') applyI18N();
+  ['headCount', 'myHistoryCount', 'rowCount'].forEach(function (id) { var el = document.getElementById(id); if (el) el.textContent = cntTxt(0); });
 
   document.getElementById('userInfo').textContent = myInfo ? `${myInfo.name} (${myInfo.emp_code})` : '';
   document.getElementById('workDate').value = new Date().toISOString().split('T')[0];
@@ -618,7 +803,7 @@ async function loadWorkers() {
   workersCache = (data || []).map(w => ({ name: w.name, nameLocal: w.name_local }));
   if (myInfo && myInfo.name && !workersCache.find(w => w.name === myInfo.name)) workersCache.unshift({ name: myInfo.name, nameLocal: null });
   const sel = document.getElementById('workerSelect');
-  sel.innerHTML = '<option value="">선택하세요...</option>';
+  sel.innerHTML = '<option value="">' + t('common', 'selectWorker') + '</option>';
   workersCache.forEach(w => {
     const display = w.nameLocal ? `${w.name} (${w.nameLocal})` : w.name;
     sel.innerHTML += `<option value="${w.name}" ${myInfo && myInfo.name === w.name ? 'selected' : ''}>${display}</option>`;
@@ -653,14 +838,14 @@ async function loadBomData() {
 // ═══════════════════════════════════════════════
 function renderEquipmentGrid() {
   const grid = document.getElementById('equipmentGrid');
-  const typeLabels = { guide:'GUIDE 조립', washer:'와샤/부쉬', rod:'ROD 조립', sander:'사상기', cutter:'절단기', manual:'수작업' };
+  const typeLabels = { guide: ta('typeGuide'), washer: ta('typeWasher'), rod: ta('typeRod'), sander: ta('typeSander'), cutter: ta('typeCutter'), manual: ta('typeManual') };
   grid.innerHTML = EQUIPMENTS.map(eq => {
     if (eq.dormant) {
       return `
-    <div class="eq-card eq-dormant" data-no="${eq.no}" title="유휴 설비 — 현재 사용하지 않습니다">
+    <div class="eq-card eq-dormant" data-no="${eq.no}" title="${ta('dormantTitle')}">
       <div class="eq-name" style="color:#94a3b8">${eq.no}</div>
       <div class="eq-detail">${eq.id}</div>
-      <span class="eq-badge">유휴</span>
+      <span class="eq-badge">${ta('dormant')}</span>
     </div>`;
     }
     return `
@@ -678,7 +863,7 @@ function selectEquipment(eqNo) {
   document.querySelectorAll('.eq-card').forEach(c => c.classList.remove('selected'));
   document.querySelector(`.eq-card[data-no="${eqNo}"]`).classList.add('selected');
   const display = document.getElementById('selectedDisplay');
-  display.textContent = `선택: ${selectedEquipment.no} (${selectedEquipment.id})`;
+  display.textContent = ta('selected', { no: selectedEquipment.no, id: selectedEquipment.id });
   display.style.display = 'inline';
   toggleStep1(false);   // 2026-12-16 2차: 설비를 고르면 1단계는 칩으로 접힘
   
@@ -688,7 +873,7 @@ function selectEquipment(eqNo) {
     window.SAFETY_AT = null; safetyCheckCompleted = true;
     document.getElementById('workArea').classList.remove('work-area-locked');
     document.getElementById('lockMessage').style.display = 'none';
-    showToast('수작업 선택 — 설비 점검 없이 바로 작성 가능');
+    showToast(ta('manualToast'));
     if (document.querySelectorAll('#mainRows tr').length === 0) { for (let i = 0; i < 3; i++) addRow(); }
   } else {
     document.getElementById('safetySection').style.display = 'block';
@@ -713,7 +898,7 @@ function initSafetyTable() {
   const itemNums = EQUIPMENT_SAFETY_MAP[selectedEquipment.no] || [];
   
   itemNums.forEach((num, idx) => {
-    const label = SAFETY_ALL_ITEMS[num] || `항목 ${num}`;
+    const label = siLabel(num);   // 2026-12-21 다국어: 화면만(저장은 번호 키)
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td class="item-cell"><span class="item-num">${idx+1}</span>${label}</td>
@@ -728,7 +913,7 @@ function initSafetyTable() {
   safetyCheckCompleted = false; window.SAFETY_AT = null;
   document.getElementById('workArea').classList.add('work-area-locked');
   document.getElementById('lockMessage').style.display = 'block';
-  document.getElementById('safetyStatus').textContent = '점검 진행 중';
+  document.getElementById('safetyStatus').textContent = t('safety', 'inProgress');
 }
 
 function setSafetyCheck(itemNum, value, btn) {
@@ -742,7 +927,7 @@ function setAllSafety(value) {
     const target = div.querySelector(`button[data-value="${value}"]`);
     if (target) target.classList.add('active');
   });
-  showToast(`✓ 전체 항목 "${value}"로 설정됨`);
+  showToast(ta('setAllToast', { v: value }));
 }
 
 function collectSafetyData() {
@@ -756,10 +941,10 @@ function collectSafetyData() {
 }
 
 async function completeSafetyCheck() {
-  if (!selectedEquipment) { showToast('설비를 먼저 선택하세요.', 'error'); return; }
+  if (!selectedEquipment) { showToast(ta('selectEquipFirst'), 'error'); return; }
   const checkData = collectSafetyData();
   const workDate = document.getElementById('workDate').value;
-  if (!workDate) { showToast('작업 일자를 선택하세요.', 'error'); return; }
+  if (!workDate) { showToast(ta('needDate'), 'error'); return; }
 
   if (safetySaving) return;   // 저장 진행 중 재클릭 무시
   safetySaving = true;
@@ -769,18 +954,18 @@ async function completeSafetyCheck() {
     var SAFE_RES = existingSafetyId
       ? await db.from('assembly_safety_check').update(payload).eq('id', existingSafetyId).select('id')
       : await db.from('assembly_safety_check').insert(payload).select('id');
-    var SAFE_ERR = SAFE_RES.error || (!SAFE_RES.data || !SAFE_RES.data.length ? { message: '반영 0건(권한 확인)' } : null);
-    if (SAFE_ERR) { safetySaving = false; alert('설비 점검 저장 실패 — 관리자에게 알려주세요.\n' + (SAFE_ERR.message || SAFE_ERR)); return; }
+    var SAFE_ERR = SAFE_RES.error || (!SAFE_RES.data || !SAFE_RES.data.length ? { message: ta('safeZero') } : null);
+    if (SAFE_ERR) { safetySaving = false; alert(ta('safeFail', { m: (SAFE_ERR.message || SAFE_ERR) })); return; }
     if (!existingSafetyId && SAFE_RES.data[0] && SAFE_RES.data[0].id) existingSafetyId = SAFE_RES.data[0].id;   // 재제출 시 update 전환
-  } catch(e) { safetySaving = false; alert('설비 점검 저장 실패 — 관리자에게 알려주세요.\n' + (e.message || e)); return; }
+  } catch(e) { safetySaving = false; alert(ta('safeFail', { m: (e.message || e) })); return; }
   safetySaving = false;
 
   window.SAFETY_AT = new Date().toISOString();   // 2026-12-16 2차 머리 칩
   safetyCheckCompleted = true;
   document.getElementById('workArea').classList.remove('work-area-locked');
   document.getElementById('lockMessage').style.display = 'none';
-  document.getElementById('safetyStatus').textContent = '✓ 점검 완료';
-  showToast('✓ 설비 점검 완료! 작업 내역을 입력하세요.');
+  document.getElementById('safetyStatus').textContent = '✓ ' + t('safety', 'completed');   // safety_collapse.js 가 'Completed' 도 접음
+  showToast(ta('checkDoneToast'));
   if (document.querySelectorAll('#mainRows tr').length === 0) { for (let i = 0; i < 3; i++) addRow(); }
 }
 
@@ -798,7 +983,7 @@ async function checkTodaySafety() {
       safetyCheckCompleted = true;
       document.getElementById('workArea').classList.remove('work-area-locked');
       document.getElementById('lockMessage').style.display = 'none';
-      document.getElementById('safetyStatus').textContent = '✓ 점검 완료';
+      document.getElementById('safetyStatus').textContent = '✓ ' + t('safety', 'completed');
       if (document.querySelectorAll('#mainRows tr').length === 0) { for (let i = 0; i < 3; i++) addRow(); }
     } else { existingSafetyId = null; }
   } catch(e) {
@@ -819,22 +1004,22 @@ function addRow() {
   tr.id = rowId;
   tr.innerHTML = `
     <td><strong>${document.querySelectorAll('#mainRows tr').length + 1}</b></td>
-    <td><input type="text" class="sabun" placeholder="사번" oninput="onSabunChange('${rowId}')" /></td>
-    <td><input type="text" class="product-name" placeholder="자동" readonly /></td>
+    <td><input type="text" class="sabun" placeholder="${t('common','sabun')}" oninput="onSabunChange('${rowId}')" /></td>
+    <td><input type="text" class="product-name" placeholder="${ta('autoPh')}" readonly /></td>
     <td><span class="assembly-type">-</span></td>
     <td><span class="work-method">-</span></td>
     <td>
       <div class="lot-item">
         <input type="text" class="lot-no" placeholder="LOT" />
-        <button type="button" class="scan-btn" onclick="openScanModal('${rowId}', this)" title="바코드 스캔">스캔</button>
+        <button type="button" class="scan-btn" onclick="openScanModal('${rowId}', this)" title="${ta('scanBtnTitle')}">${ta('scanBtn')}</button>
       </div>
       <div class="lot-extra-box"></div>
-      <button type="button" class="lot-add" onclick="addLotLine('${rowId}','')">+ LOT 추가</button><!-- 2026-11-26 -->
+      <button type="button" class="lot-add" onclick="addLotLine('${rowId}','')">${ta('addLot')}</button><!-- 2026-11-26 -->
     </td>
     <td><input type="number" class="prod-qty" placeholder="0" min="0" oninput="calcBom('${rowId}')" /></td>
     <td><input type="number" class="defect-qty" placeholder="0" min="0" value="0" /></td>
-    <td style="text-align:center"><input type="checkbox" class="pack-chk" disabled style="width:20px;height:20px;opacity:.4" title="준비 중 — 유관부서 협의 후 활성화 (2026-11-25 보류)" /></td><!-- 2026-11-25 기본 OFF·비활성 -->
-    <td><div class="bom-display" id="bom_${rowId}">사번 입력 시 자동 표시</div></td>
+    <td style="text-align:center"><input type="checkbox" class="pack-chk" disabled style="width:20px;height:20px;opacity:.4" title="${ta('thPackTitle')}" /></td><!-- 2026-11-25 기본 OFF·비활성 -->
+    <td><div class="bom-display" id="bom_${rowId}">${ta('bomAuto')}</div></td>
     <td><input type="text" class="note" placeholder="" /></td>
     <td><button type="button" class="btn-del-row" onclick="deleteRow('${rowId}')">×</button></td>
   `;
@@ -843,14 +1028,14 @@ function addRow() {
 }
 
 function deleteRow(rowId) {
-  if (document.querySelectorAll('#mainRows tr').length <= 1) { showToast('최소 1개 행은 있어야 해요.', 'error'); return; }
+  if (document.querySelectorAll('#mainRows tr').length <= 1) { showToast(ta('minRow'), 'error'); return; }
   document.getElementById(rowId).remove();
   renumberRows();
 }
 
 function renumberRows() {
   document.querySelectorAll('#mainRows tr').forEach((tr, i) => { tr.querySelector('td:first-child strong').textContent = i + 1; });
-  document.getElementById('rowCount').textContent = document.querySelectorAll('#mainRows tr').length + '건';
+  document.getElementById('rowCount').textContent = cntTxt(document.querySelectorAll('#mainRows tr').length);
 }
 
 function onSabunChange(rowId) {
@@ -860,7 +1045,7 @@ function onSabunChange(rowId) {
   const typeSpan = tr.querySelector('.assembly-type');
   const methodSpan = tr.querySelector('.work-method');
 
-  if (!sabun) { prodInput.value = ''; typeSpan.textContent = '-'; methodSpan.innerHTML = '-'; document.getElementById('bom_' + rowId).innerHTML = '사번 입력 시 자동 표시'; return; }
+  if (!sabun) { prodInput.value = ''; typeSpan.textContent = '-'; methodSpan.innerHTML = '-'; document.getElementById('bom_' + rowId).innerHTML = ta('bomAuto'); return; }
 
   // 제품명 자동
   const product = productsCache.find(p => String(p.sabun).trim() === sabun);
@@ -877,21 +1062,21 @@ function onSabunChange(rowId) {
     typeSpan.textContent = bom.type;
     typeSpan.style.color = bom.type === 'ROD' ? '#9a3412' : bom.type === 'STRIKER' ? '#243bb2' : '#666';
     const actualMethod = isNoBomEquip ? noBomLabel : bom.method;
-    methodSpan.innerHTML = '<span class="method-badge ' + (isNoBomEquip ? 'method-manual' : 'method-auto') + '">' + actualMethod + '</span>';
+    methodSpan.innerHTML = '<span class="method-badge ' + (isNoBomEquip ? 'method-manual' : 'method-auto') + '">' + mLabel(actualMethod) + '</span>';
     tr.querySelector('.prod-qty').disabled = false;
     tr.querySelector('.prod-qty').style.background = '';
     calcBom(rowId);
   } else if (isNoBomEquip) {
     // 사상기·수작업: 부자재(BOM) 없이도 수량 입력 허용
     typeSpan.textContent = '-';
-    methodSpan.innerHTML = '<span class="method-badge method-manual">' + noBomLabel + '</span>';
-    document.getElementById('bom_' + rowId).innerHTML = '<span style="color:#64748b;font-size:11px">부자재 없음 — ' + noBomLabel + ' 공정 (수량만 입력)</span>';
+    methodSpan.innerHTML = '<span class="method-badge method-manual">' + mLabel(noBomLabel) + '</span>';
+    document.getElementById('bom_' + rowId).innerHTML = '<span style="color:#64748b;font-size:11px">' + ta('noBom', { m: mLabel(noBomLabel) }) + '</span>';
     tr.querySelector('.prod-qty').disabled = false;
     tr.querySelector('.prod-qty').style.background = '';
   } else {
     typeSpan.textContent = '-';
     methodSpan.innerHTML = '-';
-    document.getElementById('bom_' + rowId).innerHTML = '<span style="color:#ef4444;font-size:11px">BOM 미등록 — 기준정보에서 등록 후 사용하세요</span>';
+    document.getElementById('bom_' + rowId).innerHTML = '<span style="color:#ef4444;font-size:11px">' + ta('bomMissing') + '</span>';
     // 수량 입력 차단
     tr.querySelector('.prod-qty').disabled = true;
     tr.querySelector('.prod-qty').value = '';
@@ -933,9 +1118,9 @@ async function submitReport() {
   const startTime = document.getElementById('startTime').value;
   const endTime = document.getElementById('endTime').value;
 
-  if (!workDate) { showToast('작업 일자를 선택하세요.', 'error'); return; }
-  if (!workerName) { showToast('작업자를 선택하세요.', 'error'); return; }
-  if (!selectedEquipment) { showToast('설비를 선택하세요.', 'error'); return; }
+  if (!workDate) { showToast(ta('needDate'), 'error'); return; }
+  if (!workerName) { showToast(ta('needWorker'), 'error'); return; }
+  if (!selectedEquipment) { showToast(ta('needEquip'), 'error'); return; }
 
   const remarks = document.getElementById('remarks').value.trim() || null;
   const rows = document.querySelectorAll('#mainRows tr');
@@ -949,7 +1134,7 @@ async function submitReport() {
     const defectQty = parseInt(tr.querySelector('.defect-qty').value) || 0;
     const note = tr.querySelector('.note').value.trim();
     if (!sabun && !prodQty) continue;
-    if (!sabun) { showToast('사번(제품코드) 필수', 'error'); return; }
+    if (!sabun) { showToast(ta('needSabun'), 'error'); return; }
 
     const bom = ASSEMBLY_BOM[sabun];
     let materialUsage = {};
@@ -973,10 +1158,10 @@ async function submitReport() {
     });
   }
 
-  if (reportRows.length === 0) { showToast('입력된 작업 내역이 없어요.', 'error'); return; }
+  if (reportRows.length === 0) { showToast(ta('noRows'), 'error'); return; }
 
   const btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = editingRecordId ? '수정 중...' : '제출 중...';
+  btn.disabled = true; btn.textContent = editingRecordId ? ta('editing') : t('common', 'submitting');
 
   // 수정 모드
   if (editingRecordId) {
@@ -990,12 +1175,12 @@ async function submitReport() {
       material_usage: r.material_usage, note: r.note
     };
     const { error } = await db.from('assembly_reports').update(updateData).eq('id', editingRecordId).eq('created_by_name', myInfo?.name || '');
-    btn.disabled = false; btn.textContent = '수정 저장';
-    if (error) { showToast('수정 실패: ' + error.message, 'error'); return; }
+    btn.disabled = false; btn.textContent = ta('editSave');
+    if (error) { showToast(ta('editFail', { m: error.message }), 'error'); return; }
     var packSync = await syncPackForAssembly(editingRecordId, r, reportRows[0]._pack);   // 2026-11-25 연결된 포장 일지 갱신/생성/삭제
     try { await db.from('audit_logs').insert({ table_name:'assembly_reports', record_id:String(editingRecordId), action:'update', changed_by_name:myInfo?.name||'-', changed_at:new Date().toISOString() }); } catch(e) {}
-    showToast('✓ 수정 완료!' + (packSync || ''));
-    editingRecordId = null; btn.textContent = '제출하기'; btn.style.background = '';
+    showToast(ta('editDone') + (packSync || ''));
+    editingRecordId = null; btn.textContent = t('common', 'submit'); btn.style.background = '';
     const eb = document.getElementById('editModeBadge'); if (eb) eb.style.display = 'none';
     loadMyHistory(); setTimeout(() => resetForm(false), 1200);
     return;
@@ -1003,16 +1188,16 @@ async function submitReport() {
 
   const packFlags = reportRows.map(r => r._pack); reportRows.forEach(r => { delete r._pack; });
   const { data: inserted, error } = await db.from('assembly_reports').insert(reportRows).select('id');
-  btn.disabled = false; btn.textContent = '제출하기';
+  btn.disabled = false; btn.textContent = t('common', 'submit');
 
-  if (error) { showToast('제출 실패: ' + error.message, 'error'); return; }
+  if (error) { showToast(ta('submitFail', { m: error.message }), 'error'); return; }
   // 2026-11-25 포장 완료 체크 행 → 포장 일지 + 입고대기 자동 생성
   var packMsg = '';
   for (let i = 0; i < reportRows.length; i++) {
     if (!packFlags[i] || !inserted || !inserted[i]) continue;
     packMsg += await createPackForAssembly(inserted[i].id, reportRows[i]);
   }
-  showToast(`✓ ${reportRows.length}건 제출 완료!` + packMsg);
+  showToast(ta('submitted', { n: reportRows.length }) + packMsg);
   loadMyHistory();
   setTimeout(() => resetForm(false), 1500);
 }
@@ -1024,79 +1209,79 @@ async function loadMyHistory() {
   var body = document.getElementById('myHistoryBody');
   var countEl = document.getElementById('myHistoryCount');
   if (!body || !countEl) return;
-  if (!workDate || !myName) { body.innerHTML = '<div class="hist-empty">로그인 정보를 확인 중...</div>'; return; }
+  if (!workDate || !myName) { body.innerHTML = '<div class="hist-empty">' + ta('checkingLogin') + '</div>'; return; }
 
   // 타이틀 업데이트
   var titleEl = document.getElementById('myHistoryTitle');
   if (titleEl) {
     var todayVal = new Date().toISOString().split('T')[0];
-    titleEl.textContent = workDate === todayVal ? '오늘 내 제출 내역' : workDate + ' 제출 내역';
+    titleEl.textContent = workDate === todayVal ? ta('todayHistory') : ta('dateHistory', { d: workDate });
   }
 
   try {
     var { data, error } = await db.from('assembly_reports').select('*').eq('work_date', workDate).eq('created_by_name', myName).is('deleted_at', null).order('created_at', { ascending: false });
-    if (error) { body.innerHTML = '<div class="hist-empty" style="color:#ef4444">조회 실패: ' + error.message + '</div>'; countEl.textContent = '0건'; return; }
+    if (error) { body.innerHTML = '<div class="hist-empty" style="color:#ef4444">' + ta('queryFail', { m: error.message }) + '</div>'; countEl.textContent = cntTxt(0); return; }
 
     var list = data || [];
-    countEl.textContent = list.length + '건';
-    var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = list.length + '건';   // 2026-12-16 2차 머리 칩
-    if (list.length === 0) { body.innerHTML = '<div class="hist-empty">' + workDate + ' 제출 내역이 없습니다.</div>'; return; }
+    countEl.textContent = cntTxt(list.length);
+    var headCnt = document.getElementById('headCount'); if (headCnt) headCnt.textContent = cntTxt(list.length);   // 2026-12-16 2차 머리 칩
+    if (list.length === 0) { body.innerHTML = '<div class="hist-empty">' + ta('noHistory', { d: workDate }) + '</div>'; return; }
 
     var totalProd = list.reduce(function(s,r){return s+(parseInt(r.production_qty)||0);},0);
     var totalDefect = list.reduce(function(s,r){return s+(parseInt(r.defect_qty)||0);},0);
 
     body.innerHTML = '<div class="hist-sum">' +
-      '오늘 총 <b class="blue">' + list.length + '건</b>, ' +
-      '생산 <b class="blue">' + totalProd.toLocaleString() + ' EA</b>' +
-      (totalDefect > 0 ? ' · 불량 <b class="red">' + totalDefect.toLocaleString() + ' EA</b>' : '') +
+      ta('sumTotal') + ' <b class="blue">' + cntTxt(list.length) + '</b>, ' +
+      ta('sumProd') + ' <b class="blue">' + totalProd.toLocaleString() + ' EA</b>' +
+      (totalDefect > 0 ? ' · ' + ta('sumDefect') + ' <b class="red">' + totalDefect.toLocaleString() + ' EA</b>' : '') +
       '</div>' +
       '<div class="table-wrap"><table class="hist-table">' +
       '<thead><tr>' +
       '<th>NO</th>' +
-      '<th>사번</th>' +
-      '<th>제품명</th>' +
-      '<th>구분</th>' +
-      '<th>방식</th>' +
-      '<th>설비</th>' +
-      '<th>성형LOT</th>' +
-      '<th class="r">생산</th>' +
-      '<th class="r">불량</th>' +
-      '<th>비고</th>' +
-      '<th>제출시간</th>' +
-      '<th>작업</th>' +
+      '<th>' + t('common','sabun') + '</th>' +
+      '<th>' + t('common','productName') + '</th>' +
+      '<th>' + ta('thTypeS') + '</th>' +
+      '<th>' + ta('thMethodS') + '</th>' +
+      '<th>' + ta('thEquip') + '</th>' +
+      '<th>' + ta('thLotS') + '</th>' +
+      '<th class="r">' + ta('sumProd') + '</th>' +
+      '<th class="r">' + ta('sumDefect') + '</th>' +
+      '<th>' + t('common','note') + '</th>' +
+      '<th>' + t('common','submitTime') + '</th>' +
+      '<th>' + t('common','action') + '</th>' +
       '</tr></thead><tbody>' +
       list.map(function(r, i) {
-        var time = r.created_at ? new Date(r.created_at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}) : '';
+        var time = r.created_at ? fmtTime(r.created_at) : '';
         var isEditing = editingRecordId === r.id;
         var prod = parseInt(r.production_qty) || 0;
         var defect = parseInt(r.defect_qty) || 0;
         var methodColor = r.work_method === '수작업' ? 'background:#fef3c7;color:#92400e' : 'background:#dbeafe;color:#1e40af';
         var actionBtns = isEditing
-          ? '<span style="color:#b45309;font-size:11px;font-weight:600">수정 중...</span>'
-          : '<button class="row-btn" onclick="editMyRecord(\'' + r.id + '\')">수정</button><button class="row-btn danger" onclick="deleteMyRecord(\'' + r.id + '\')">삭제</button>';
+          ? '<span style="color:#b45309;font-size:11px;font-weight:600">' + ta('editing') + '</span>'
+          : '<button class="row-btn" onclick="editMyRecord(\'' + r.id + '\')">' + ta('edit') + '</button><button class="row-btn danger" onclick="deleteMyRecord(\'' + r.id + '\')">' + t('common','delete') + '</button>';
         return '<tr class="' + (isEditing ? 'editing' : '') + '">' +
           '<td class="c">' + (i+1) + '</td>' +
           '<td>' + (r.sabun||'') + '</td>' +
           '<td class="muted">' + (r.product_name||'') + '</td>' +
           '<td class="muted">' + (r.assembly_type||'-') + '</td>' +
-          '<td class="c"><span style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;' + methodColor + '">' + (r.work_method||'-') + '</span></td>' +
+          '<td class="c"><span style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600;' + methodColor + '">' + mLabel(r.work_method) + '</span></td>' +
           '<td class="muted">' + (r.equipment_no||'') + '</td>' +
           '<td class="muted">' + (r.lot_no||'-') + '</td>' +
           '<td class="r" style="font-weight:600">' + prod.toLocaleString() + '</td>' +
           '<td class="r" style="color:' + (defect>0?'#ef4444':'#94a3b8') + '">' + (defect>0?defect.toLocaleString():'-') + '</td>' +
-          '<td class="muted">' + (r.note||'') + (r.unified_group && String(r.unified_group).charAt(0) === 'A' ? ' <span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:#dcfce7;color:#166534">포장✓</span>' : '') + '</td>' +
+          '<td class="muted">' + (r.note||'') + (r.unified_group && String(r.unified_group).charAt(0) === 'A' ? ' <span style="display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;background:#dcfce7;color:#166534">' + ta('packTag') + '</span>' : '') + '</td>' +
           '<td class="muted">' + time + '</td>' +
           '<td class="c" style="white-space:nowrap">' + actionBtns + '</td>' +
           '</tr>';
       }).join('') +
       '</tbody></table></div>';
-  } catch(e) { console.error('loadMyHistory error:', e); body.innerHTML = '<div class="hist-empty" style="color:#ef4444">조회 중 오류 발생</div>'; }
+  } catch(e) { console.error('loadMyHistory error:', e); body.innerHTML = '<div class="hist-empty" style="color:#ef4444">' + ta('queryErr') + '</div>'; }
 }
 
 // 수정 모드
 async function editMyRecord(id) {
   var { data, error } = await db.from('assembly_reports').select('*').eq('id', id).single();
-  if (error || !data) { showToast('데이터를 불러올 수 없습니다.', 'error'); return; }
+  if (error || !data) { showToast(ta('loadFail'), 'error'); return; }
 
   editingRecordId = id;
   // 2026-11-25 연결된 포장 일지가 있으면 '포장 완료' 체크 유지, 없으면 해제 (수정 저장 시 체크 상태대로 생성/삭제)
@@ -1127,36 +1312,36 @@ async function editMyRecord(id) {
 
   // 수정 모드 UI
   var btn = document.getElementById('submitBtn');
-  btn.textContent = '수정 저장'; btn.style.background = '#b45309'; btn.style.borderColor = '#b45309';
+  btn.textContent = ta('editSave'); btn.style.background = '#b45309'; btn.style.borderColor = '#b45309';
   var eb = document.getElementById('editModeBadge');
   if (!eb) {
     eb = document.createElement('div'); eb.id = 'editModeBadge'; eb.className = 'chip edit';   // 2026-12-16 2차: 머리 칩
     document.getElementById('editSlot').appendChild(eb);
   }
-  eb.innerHTML = '수정 모드 <button type="button" onclick="cancelEdit()">수정 취소</button>';
+  eb.innerHTML = ta('editMode') + ' <button type="button" onclick="cancelEdit()">' + ta('cancelEdit') + '</button>';
   eb.style.display = 'inline-flex';
   loadMyHistory();
 
   // 작업 영역으로 스크롤
   var mainRows = document.getElementById('mainRows');
   if (mainRows) mainRows.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  showToast('수정할 내용을 변경 후 "수정 저장"을 눌러주세요');
+  showToast(ta('editHint'));
 }
 
 function cancelEdit() {
   editingRecordId = null;
-  var btn = document.getElementById('submitBtn'); btn.textContent = '제출하기'; btn.style.background = ''; btn.style.borderColor = '';
+  var btn = document.getElementById('submitBtn'); btn.textContent = t('common', 'submit'); btn.style.background = ''; btn.style.borderColor = '';
   var eb = document.getElementById('editModeBadge'); if (eb) eb.style.display = 'none';
-  resetForm(false); loadMyHistory(); showToast('수정이 취소되었습니다.');
+  resetForm(false); loadMyHistory(); showToast(ta('editCancelled'));
 }
 
 async function deleteMyRecord(id) {
-  if (!confirm('이 제출 내역을 삭제할까요?')) return;
+  if (!confirm(ta('deleteConfirm'))) return;
   var { error } = await db.from('assembly_reports').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('created_by_name', myInfo?.name || '');
-  if (error) { showToast('삭제 실패: ' + error.message, 'error'); return; }
+  if (error) { showToast(ta('deleteFail', { m: error.message }), 'error'); return; }
   var packDel = await deletePackForAssembly(id);   // 2026-11-25 연결된 포장 일지·입고대기도 삭제
   try { await db.from('audit_logs').insert({ table_name:'assembly_reports', record_id:String(id), action:'delete', changed_by_name:myInfo?.name||'-', changed_at:new Date().toISOString() }); } catch(e) {}
-  loadMyHistory(); showToast('✓ 삭제 완료' + (packDel || ''));
+  loadMyHistory(); showToast(ta('deleteDone') + (packDel || ''));
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1182,16 +1367,16 @@ async function createPackForAssembly(aid, r) {
     // 같은 날·사번·LOT 포장 일지가 이미 있으면 중복 생성 안 함
     if (lots.length) {
       var dup = await db.from('packaging_reports').select('id').eq('work_date', r.work_date).eq('worker_id', r.sabun).is('deleted_at', null).contains('lot_nos', [lots[0]]).limit(1);
-      if (!dup.error && dup.data && dup.data.length) return ' · ' + r.sabun + ' 포장 일지 이미 있음(#' + dup.data[0].id + ') → 생성 안 함';
+      if (!dup.error && dup.data && dup.data.length) return ta('packExists', { s: r.sabun, id: dup.data[0].id });
     }
     var ins = await db.from('packaging_reports').insert([packRowFrom(aid, r)]).select('id');
-    if (ins.error || !ins.data || !ins.data.length) { console.error(ins.error); return ' · (포장 일지 생성 실패: ' + (ins.error ? ins.error.message : '0건') + ')'; }
+    if (ins.error || !ins.data || !ins.data.length) { console.error(ins.error); return ta('packCreateFail', { m: (ins.error ? ins.error.message : ta('zeroRows')) }); }
     var pid = ins.data[0].id;
     await db.from('assembly_reports').update({ unified_group: 'A' + aid }).eq('id', aid);   // 조립 쪽에도 묶음 번호
     var lot = await db.from('inventory_lots').insert([Object.assign(waitingRowFrom(r), { status: 'waiting', source_type: 'packaging', source_ref: 'packaging:' + pid, created_by: myInfo?.name || 'assembly' })]).select('id');
-    if (lot.error) { console.error(lot.error); return ' · 포장 일지 #' + pid + ' 생성 (입고대기 등록 실패: ' + lot.error.message + ')'; }
-    return ' · 포장 일지 + 입고대기 등록';
-  } catch (e) { console.error(e); return ' · (포장 자동 처리 오류)'; }
+    if (lot.error) { console.error(lot.error); return ta('packLotFail', { id: pid, m: lot.error.message }); }
+    return ta('packCreated');
+  } catch (e) { console.error(e); return ta('packErr'); }
 }
 async function syncPackForAssembly(aid, r, wantPack) {
   try {
@@ -1201,9 +1386,9 @@ async function syncPackForAssembly(aid, r, wantPack) {
     var pid = ex.data && ex.data[0] ? ex.data[0].id : null;
     if (pid && wantPack) {
       var up = await db.from('packaging_reports').update({ worker_id: r.sabun, worker_name: r.worker_name, lot_nos: lotListOf(r.lot_no), quantity: r.production_qty || 0 }).eq('id', pid).select('id');
-      if (up.error) return ' · (포장 일지 갱신 실패)';
+      if (up.error) return ta('packUpdFail');
       var w = await db.from('inventory_lots').update(waitingRowFrom(r)).eq('source_ref', 'packaging:' + pid).eq('status', 'waiting').select('id');
-      return ' · 포장 일지 갱신' + (w.data && w.data.length ? ' · 입고대기 갱신' : '');
+      return ta('packUpdated') + (w.data && w.data.length ? ta('lotUpdated') : '');
     }
     if (pid && !wantPack) return await deletePackForAssembly(aid);
     if (!pid && wantPack) return await createPackForAssembly(aid, Object.assign({}, r, { work_date: r.work_date || document.getElementById('workDate').value }));
@@ -1215,25 +1400,25 @@ async function deletePackForAssembly(aid) {
     var g = 'A' + aid;
     var del = await db.from('packaging_reports').update({ deleted_at: new Date().toISOString() }).eq('unified_group', g).is('deleted_at', null).select('id');
     if (del.error || !del.data || !del.data.length) return '';
-    var msg = ' · 연결된 포장 일지 삭제';
+    var msg = ta('packDeleted');
     for (var i = 0; i < del.data.length; i++) {
       var w = await db.from('inventory_lots').delete().eq('source_ref', 'packaging:' + del.data[i].id).eq('status', 'waiting').select('id');
-      if (w.data && w.data.length) msg += ' · 입고대기 삭제';
+      if (w.data && w.data.length) msg += ta('lotDeleted');
     }
     return msg;
   } catch (e) { console.error(e); return ''; }
 }
 
 function resetForm(askConfirm = true) {
-  if (askConfirm && !confirm('입력한 내용을 모두 초기화할까요?')) return;
+  if (askConfirm && !confirm(t('common', 'resetConfirm'))) return;
   editingRecordId = null;
   const btn = document.getElementById('submitBtn');
-  if (btn) { btn.textContent = '제출하기'; btn.style.background = ''; btn.style.borderColor = ''; }
+  if (btn) { btn.textContent = t('common', 'submit'); btn.style.background = ''; btn.style.borderColor = ''; }
   const eb = document.getElementById('editModeBadge'); if (eb) eb.style.display = 'none';
   document.getElementById('mainRows').innerHTML = '';
   rowCounter = 0;
   document.getElementById('remarks').value = '';
-  document.getElementById('rowCount').textContent = '0건';
+  document.getElementById('rowCount').textContent = cntTxt(0);
   if (safetyCheckCompleted) { for (let i = 0; i < 3; i++) addRow(); }
 }
 
@@ -1253,8 +1438,8 @@ function addLotLine(rowId, val) {
   var line = document.createElement('div');
   line.className = 'lot-item'; line.style.marginTop = '4px';
   line.innerHTML = '<input type="text" class="lot-extra" placeholder="LOT" />'
-    + '<button type="button" class="scan-btn" onclick="openScanModal(\'' + rowId + '\', this)" title="바코드 스캔">스캔</button>'
-    + '<button type="button" class="scan-btn" style="color:#ef4444" onclick="this.parentNode.remove()" title="삭제">×</button>';
+    + '<button type="button" class="scan-btn" onclick="openScanModal(\'' + rowId + '\', this)" title="' + ta('scanBtnTitle') + '">' + ta('scanBtn') + '</button>'
+    + '<button type="button" class="scan-btn" style="color:#ef4444" onclick="this.parentNode.remove()" title="' + t('common','delete') + '">×</button>';
   box.appendChild(line);
   var inp = line.querySelector('input'); if (val) inp.value = val;
   return inp;
@@ -1283,9 +1468,9 @@ let lastScannedTime = 0;
 function openScanModal(rowId, btn) {
   scanTargetRowId = rowId;
   scanTargetInput = (btn && btn.parentNode) ? btn.parentNode.querySelector('input') : null;   // 2026-11-26 어느 칸의 📷 인지
-  document.getElementById('scanTitle').textContent = '성형 LOT No. 스캔';
-  document.getElementById('scanSub').textContent = '이동전표 하단 바코드를 스캔하세요.';
-  document.getElementById('scanInput').placeholder = '예: C260424020';
+  document.getElementById('scanTitle').textContent = ta('scanTitle');
+  document.getElementById('scanSub').textContent = ta('scanSub');
+  document.getElementById('scanInput').placeholder = ta('scanPh');
   document.getElementById('scanInput').value = '';
   document.getElementById('scanError').style.display = 'none';
   document.getElementById('scanModal').classList.add('open');
@@ -1310,10 +1495,10 @@ function switchScanMode(mode) {
     if (mode === 'continuous') {
       continuousScans = [];
       renderContinuousList();
-      document.getElementById('scanTitle').textContent = '🔄 연속 스캔 모드';
-      document.getElementById('scanSub').textContent = '바코드를 계속 스캔하세요. 각 행의 LOT에 순서대로 적용됩니다.';
+      document.getElementById('scanTitle').textContent = ta('contTitle');
+      document.getElementById('scanSub').textContent = ta('contSub');
       okBtn.style.display = 'block';
-      okBtn.textContent = '✓ 스캔 완료 (적용)';
+      okBtn.textContent = ta('contOk');
       okBtn.onclick = applyContinuousScans;
     }
     startCamera();
@@ -1321,7 +1506,7 @@ function switchScanMode(mode) {
     cameraArea.classList.remove('open');
     inputEl.style.display = 'block';
     okBtn.style.display = 'block';
-    okBtn.textContent = '입력 완료';
+    okBtn.textContent = ta('scanOk');
     okBtn.onclick = function() { confirmScan(); };
     contList.style.display = 'none';
     stopCamera();
@@ -1330,18 +1515,18 @@ function switchScanMode(mode) {
 }
 
 async function startCamera() {
-  if (!window.ZXing) { showCameraError('바코드 라이브러리 로딩 실패'); return; }
+  if (!window.ZXing) { showCameraError(ta('libFail')); return; }
   try {
     stopCamera();
     codeReader = new ZXing.BrowserMultiFormatReader();
     var devices = await codeReader.listVideoInputDevices();
-    if (!devices || devices.length === 0) { showCameraError('카메라를 찾을 수 없어요.'); return; }
+    if (!devices || devices.length === 0) { showCameraError(ta('camNotFound')); return; }
     cameraDevices = devices;
     var flipBtn = document.querySelector('.camera-flip-btn');
     if (flipBtn) flipBtn.style.display = devices.length > 1 ? 'flex' : 'none';
     if (currentCameraIdx >= devices.length) currentCameraIdx = 0;
     var sel = devices[currentCameraIdx];
-    document.getElementById('scanStatus').textContent = '📷 ' + (sel.label || '카메라 ' + (currentCameraIdx + 1)) + ' 사용 중';
+    document.getElementById('scanStatus').textContent = ta('camUsing', { c: (sel.label || ta('camDefault', { n: currentCameraIdx + 1 })) });
     var video = document.getElementById('scanVideo');
     codeReader.decodeFromVideoDevice(sel.deviceId, video, function(result, err) {
       if (result) {
@@ -1351,21 +1536,21 @@ async function startCamera() {
           if (text === lastScannedCode && now - lastScannedTime < 2000) return;
           lastScannedCode = text; lastScannedTime = now;
           if (continuousScans.includes(text)) {
-            document.getElementById('scanStatus').textContent = '⚠️ 이미 스캔됨: ' + text;
+            document.getElementById('scanStatus').textContent = ta('dupScanned', { t: text });
             return;
           }
           continuousScans.push(text);
           renderContinuousList();
-          document.getElementById('scanStatus').textContent = '✓ ' + continuousScans.length + '번째 스캔: ' + text;
+          document.getElementById('scanStatus').textContent = ta('nthScan', { n: continuousScans.length, t: text });
           try { navigator.vibrate && navigator.vibrate(100); } catch(e) {}
           try { var ctx = new (window.AudioContext || window.webkitAudioContext)(); var osc = ctx.createOscillator(); osc.type='sine'; osc.frequency.value=1200; osc.connect(ctx.destination); osc.start(); setTimeout(function(){osc.stop();ctx.close();},100); } catch(e) {}
           return;
         }
-        document.getElementById('scanStatus').textContent = '✓ 인식 완료: ' + text;
+        document.getElementById('scanStatus').textContent = ta('recognized', { t: text });
         setTimeout(function() {
           applyScannedLot(text);
           closeScanModal();
-          showToast('바코드 인식 ✓ ' + text);
+          showToast(ta('recognizedToast', { t: text }));
         }, 300);
       }
     });
@@ -1387,16 +1572,16 @@ function showCameraError(msg) {
 }
 
 function getCameraErrorMsg(e) {
-  if (e.name === 'NotAllowedError') return '카메라 권한이 거부되었어요. 브라우저 설정에서 허용해주세요.';
-  if (e.name === 'NotFoundError') return '카메라를 찾을 수 없어요.';
-  if (e.name === 'NotReadableError') return '카메라가 다른 앱에서 사용 중이에요.';
-  return '카메라를 시작할 수 없어요: ' + (e.message || e.name);
+  if (e.name === 'NotAllowedError') return ta('camDenied');
+  if (e.name === 'NotFoundError') return ta('camNotFound');
+  if (e.name === 'NotReadableError') return ta('camBusy');
+  return ta('camFail', { m: (e.message || e.name) });
 }
 
 function flipCamera() {
-  if (cameraDevices.length <= 1) { showToast('전환할 카메라가 없어요.'); return; }
+  if (cameraDevices.length <= 1) { showToast(ta('noFlip')); return; }
   currentCameraIdx = (currentCameraIdx + 1) % cameraDevices.length;
-  document.getElementById('scanStatus').textContent = '🔄 전환 중...';
+  document.getElementById('scanStatus').textContent = ta('camFlipping');
   stopCamera();
   setTimeout(function() { startCamera(); }, 500);
 }
@@ -1419,10 +1604,10 @@ function applyScannedLot(lotValue) {
 // ── 연속 스캔 ──
 function renderContinuousList() {
   var items = document.getElementById('contScanItems');
-  var count = document.getElementById('contScanCount');
-  count.textContent = continuousScans.length;
+  var head = document.getElementById('contScanHead');
+  if (head) head.innerHTML = ta('contHead', { n: '<span id="contScanCount">' + continuousScans.length + '</span>' });
   if (continuousScans.length === 0) {
-    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">스캔 대기 중...</div>';
+    items.innerHTML = '<div style="color:#aaa;text-align:center;padding:8px">' + ta('scanWaiting') + '</div>';
     return;
   }
   items.innerHTML = continuousScans.map(function(code, i) {
@@ -1436,14 +1621,14 @@ function removeContinuousScan(idx) { continuousScans.splice(idx, 1); renderConti
 function clearContinuousList() { continuousScans = []; renderContinuousList(); }
 
 function applyContinuousScans() {
-  if (continuousScans.length === 0) { showToast('스캔된 바코드가 없어요.', 'error'); return; }
+  if (continuousScans.length === 0) { showToast(ta('noScans'), 'error'); return; }
   var allRows = document.querySelectorAll('#mainRows tr');
   var applied = 0;
   for (var i = 0; i < continuousScans.length && i < allRows.length; i++) {
     if (allRows[i] && allRows[i].querySelector('.lot-no')) { var ti = lotTargetInput(allRows[i]); if (ti) { ti.value = continuousScans[i]; applied++; } }   // 2026-11-26
   }
   closeScanModal();
-  showToast('✓ ' + applied + '개 행에 LOT 일괄 적용!');
+  showToast(ta('bulkApplied', { n: applied }));
   continuousScans = [];
 }
 
@@ -1469,25 +1654,24 @@ function toggleStep1(force) {
 }
 function equipMethodLabel(eq) {   // 설비에 따른 자동/수동/수작업 (지시서 ③)
   if (!eq) return '';
-  return eq.type === 'manual' ? '수작업' : eq.type === 'sander' ? '사상' : '자동/수동';
+  return mLabel(eq.type === 'manual' ? '수작업' : eq.type === 'sander' ? '사상' : '자동/수동');
 }
 function updateHeadChips() {
-  var DAYS = ['일','월','화','수','목','금','토'];
   var wd = (document.getElementById('workDate') || {}).value || '', cv = document.getElementById('chipDateVal');
-  if (cv) { if (wd) { var p = wd.split('-'); cv.textContent = wd + ' (' + DAYS[new Date(+p[0], +p[1] - 1, +p[2]).getDay()] + ')'; } else cv.textContent = '-'; }
+  if (cv) { if (wd) { var p = wd.split('-'); cv.textContent = wd + ' (' + dayName(new Date(+p[0], +p[1] - 1, +p[2])) + ')'; } else cv.textContent = '-'; }
   var cs = document.getElementById('chipShiftVal');
-  if (cs) { var sh = document.getElementById('shiftType').value, wn = document.getElementById('workerSelect').value, st = document.getElementById('startTime').value, et = document.getElementById('endTime').value; cs.textContent = sh + (wn ? ' · ' + wn : '') + (st && et ? ' ' + st + '~' + et : ''); cs.parentElement.classList.toggle('warn', !wn); }
+  if (cs) { var sh = document.getElementById('shiftType').value, wn = document.getElementById('workerSelect').value, st = document.getElementById('startTime').value, et = document.getElementById('endTime').value; cs.textContent = shiftLbl(sh) + (wn ? ' · ' + wn : '') + (st && et ? ' ' + st + '~' + et : ''); cs.parentElement.classList.toggle('warn', !wn); }
   var ce = document.getElementById('chipEquipVal');
-  if (ce) { ce.textContent = selectedEquipment ? (selectedEquipment.type === 'manual' ? selectedEquipment.no : selectedEquipment.no + ' · ' + equipMethodLabel(selectedEquipment)) : '선택 필요'; ce.parentElement.classList.toggle('warn', !selectedEquipment); }
+  if (ce) { ce.textContent = selectedEquipment ? (selectedEquipment.type === 'manual' ? selectedEquipment.no : selectedEquipment.no + ' · ' + equipMethodLabel(selectedEquipment)) : ta('needSelect'); ce.parentElement.classList.toggle('warn', !selectedEquipment); }
   var stEl = document.getElementById('safetyStatus'), chip = document.getElementById('chipSafety'), cb = document.getElementById('chipSafetyVal');
   if (chip && cb && stEl) {
     var manual = selectedEquipment && selectedEquipment.type === 'manual';
-    var done = /점검 완료/.test(stEl.textContent || ''), t = '';
-    if (done && window.SAFETY_AT) { try { t = ' ' + new Date(window.SAFETY_AT).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
-    cb.textContent = !selectedEquipment ? '설비 선택 전' : manual ? '수작업 — 생략' : (done ? ('완료' + t) : '점검 전');
+    var done = /점검 완료|Completed|Selesai/.test(stEl.textContent || ''), t = '';   // safety_collapse.js 와 같은 판정
+    if (done && window.SAFETY_AT) { t = ' ' + fmtTime(window.SAFETY_AT); }
+    cb.textContent = !selectedEquipment ? ta('beforeEquip') : manual ? ta('manualSkip') : (done ? (ta('checkDone') + t) : ta('beforeCheck'));
     chip.classList.toggle('ok', !!selectedEquipment && (done || manual)); chip.classList.toggle('warn', !selectedEquipment || (!done && !manual));
   }
-  var lh = document.getElementById('lockHint'); if (lh) lh.textContent = !selectedEquipment ? '설비를 고르세요' : (document.getElementById('workArea').classList.contains('work-area-locked') ? '설비 점검 완료 후 제출 가능' : '');
+  var lh = document.getElementById('lockHint'); if (lh) lh.textContent = !selectedEquipment ? ta('pickMachine') : (document.getElementById('workArea').classList.contains('work-area-locked') ? ta('submitAfterCheck') : '');
   if (typeof updateRowSums === 'function') updateRowSums();
 }
 function updateRowSums() {
@@ -1517,7 +1701,7 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest('#topnav a[href], .tn-drawer a[href]');
   if (!a || a.target === '_blank' || /^#/.test(a.getAttribute('href') || '')) return;
   if (!hasInput()) return;
-  if (confirm('작성 중인 내용이 있어요.\n저장하지 않고 이동할까요?\n(작성 내용은 저장되지 않습니다)')) { __leaveOk = true; return; }
+  if (confirm(ta('leaveConfirm'))) { __leaveOk = true; return; }
   e.preventDefault(); e.stopPropagation();
 }, true);
 window.addEventListener('beforeunload', function (e) { if (__leaveOk || !hasInput()) return; e.preventDefault(); e.returnValue = ''; });
@@ -1526,7 +1710,7 @@ function confirmLeave(e) {
   e.preventDefault();
   const hasInput = document.querySelectorAll('#mainRows tr').length > 0 && Array.from(document.querySelectorAll('#mainRows .sabun')).some(i => i.value.trim());
   if (!hasInput) { location.href = 'index.html'; return; }
-  if (confirm('작성 중인 내용이 있어요.\n제출하지 않고 메인으로 이동할까요?')) { location.href = 'index.html'; }
+  if (confirm(ta('leaveMain'))) { location.href = 'index.html'; }
 }
 
 init().then(function () { updateHeadChips(); });
