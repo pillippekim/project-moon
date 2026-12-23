@@ -179,7 +179,9 @@ I18N.rq = {
   sInstead:   { ko: '대신 처리', id: 'diproses pengganti', en: 'handled by deputy', vi: 'người ủy quyền xử lý' },
   stConfirm:  { ko: '확인', id: 'Disetujui', en: 'Approved', vi: 'Đã duyệt' },
   days2:      { ko: '{d}일', id: '{d} hari', en: '{d}d', vi: '{d} ngày' },
-  home:       { ko: '← 홈', id: '← Beranda', en: '← Home', vi: '← Trang chủ' }
+  home:       { ko: '← 홈', id: '← Beranda', en: '← Home', vi: '← Trang chủ' },
+  inbox:      { ko: '결재·보고함 (포털)', id: 'Kotak persetujuan (portal)', en: 'Approval inbox (portal)', vi: 'Hộp phê duyệt (cổng)' },   // 12/23 사장님 시안 ②: 결재할 것 → 포털 결재·보고함
+  inboxN:     { ko: '결재할 것 {n}건', id: '{n} perlu disetujui', en: '{n} to approve', vi: '{n} cần duyệt' }
 };
 function tq(key, vars) { var s = t('rq', key); if (vars) Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
 </script>
@@ -305,7 +307,7 @@ function tq(key, vars) { var s = t('rq', key); if (vars) Object.keys(vars).forEa
   <div class="page-head">
     <h1 data-i18n="rq.title">전자결재</h1>
     <span class="sub" data-i18n="rq.sub">연차·휴가 · 지출결의 · 구매신청 — 올리고 결재 진행을 봅니다</span>
-    <div class="head-right"><span class="faint" id="userInfo"></span><a class="btn-ghost" href="index.html" data-i18n="rq.home">← 홈</a></div>
+    <div class="head-right"><span class="faint" id="userInfo"></span><a class="btn-ghost" id="inboxBtn" href="https://pillippekim.github.io/work-manager/approvals.html" style="display:none;gap:6px"><span data-i18n="rq.inbox">결재·보고함 (포털)</span><span id="inboxN" style="display:none;font-size:11px;font-weight:800;color:#fff;background:#ea580c;border-radius:999px;padding:1px 7px;line-height:1.5"></span></a><a class="btn-ghost" href="index.html" data-i18n="rq.home">← 홈</a></div>
   </div>
 
   <div id="app" class="hidden">
@@ -429,9 +431,21 @@ function dayU(n) { return getCurrentLang() === 'ko' ? n + '일' : n + ' ' + tq('
   document.getElementById('app').classList.remove('hidden');
   await Promise.all([loadHolidays(), loadBalance(), loadList()]);
   renderNums();
+  loadInboxBtn();   // 12/23 사장님 시안 ②: 결재 역할이 있으면 '결재·보고함 (포털)' 버튼 + 결재할 것 N 배지 (현장 결재는 1단계 포털 한정)
   var want = new URLSearchParams(location.search).get('new');   // 홈 '내 업무' 버튼: ?new=leave|expense|purchase
   if (want && ['leave','expense','purchase'].indexOf(want) !== -1) openForm(want);
 })();
+// 결재 역할이 있는 사람(approvals 에 내 행이 하나라도 있음)에게만 포털 결재·보고함 버튼 — 대기 건수는 배지. RLS 로 남의 행은 안 보임
+async function loadInboxBtn() {
+  try {
+    var any = await db.from('approvals').select('id').eq('approver_emp_code', me.emp_code).limit(1);
+    if (any.error || !(any.data || []).length) return;
+    var btn = document.getElementById('inboxBtn'); btn.style.display = 'inline-flex';
+    var w = await db.from('approvals').select('id').eq('approver_emp_code', me.emp_code).eq('status', '대기').limit(100);
+    var n = (!w.error && Array.isArray(w.data)) ? w.data.length : 0;
+    var b = document.getElementById('inboxN'); if (n > 0) { b.textContent = tq('inboxN', { n: n }); b.style.display = ''; }
+  } catch (e) { console.warn('inboxBtn', e); }
+}
 async function reload() { await Promise.all([loadBalance(), loadList()]); renderNums(); }
 
 async function loadHolidays() {
