@@ -1194,7 +1194,7 @@ function updateHeadChips() {
   if (ce) { if (selectedEquipment) { ce.textContent = selectedEquipment.no + (tyLbl(selectedEquipment.type) ? ' (' + tyLbl(selectedEquipment.type) + ')' : ''); } else ce.textContent = tf('needSelect'); ce.parentElement.classList.toggle('warn', !selectedEquipment); }
   var stEl = document.getElementById('safetyStatus'), chip = document.getElementById('chipSafety'), cb = document.getElementById('chipSafetyVal');
   if (chip && cb && stEl) {
-    var done = /점검 완료|Completed|Selesai/.test(stEl.textContent || ''), t = '';
+    var done = /점검 완료|Completed|Selesai|Đã kiểm tra/.test(stEl.textContent || ''), t = '';
     if (done && window.SAFETY_AT) { try { t = ' ' + new Date(window.SAFETY_AT).toLocaleTimeString(getCurrentLang() === 'ko' ? 'ko-KR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }
     cb.textContent = !selectedEquipment ? tf('beforeEquip') : (done ? (tf('checkDone') + t) : tf('beforeCheck'));
     chip.classList.toggle('ok', done && !!selectedEquipment); chip.classList.toggle('warn', !done || !selectedEquipment);

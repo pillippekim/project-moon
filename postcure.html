@@ -1435,7 +1435,7 @@ function updateHeadChips() {
   if (cw) { var has = !!(ws && ws.value); cw.textContent = has ? ws.value : tc('needSelect'); cw.parentElement.classList.toggle('warn', !has); }
   var st = document.getElementById('safetyStatus'), cs = document.getElementById('chipSafety');
   if (cs && st) {
-    var done = /점검 완료|Completed|Selesai/.test(st.textContent || ''), t = '';   // safety_collapse.js 와 같은 판정
+    var done = /점검 완료|Completed|Selesai|Đã kiểm tra/.test(st.textContent || ''), t = '';   // safety_collapse.js 와 같은 판정
     if (done && window.SAFETY_AT) { try { t = ' ' + fmtTime(window.SAFETY_AT); } catch (e) {} }
     cs.classList.toggle('ok', done); cs.classList.toggle('warn', !done);
     cs.querySelector('b').textContent = done ? (tc('checkDone') + t) : tc('beforeCheck');

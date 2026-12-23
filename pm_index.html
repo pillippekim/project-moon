@@ -377,7 +377,7 @@ function renderHeader() {
 
   let roleText = '';
   if (userInfo.user_type === 'super') {
-    roleText = userInfo.position || '슈퍼관리자';
+    roleText = userInfo.position || '마스터';
   } else if (userInfo.user_type === 'admin') {
     roleText = userInfo.department + (userInfo.position ? ' · ' + userInfo.position : '');
   } else {

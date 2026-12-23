@@ -1671,7 +1671,7 @@ function updateHeadChips() {
   var stEl = document.getElementById('safetyStatus'), chip = document.getElementById('chipSafety'), cb = document.getElementById('chipSafetyVal');
   if (chip && cb && stEl) {
     var manual = selectedEquipment && selectedEquipment.type === 'manual';
-    var done = /점검 완료|Completed|Selesai/.test(stEl.textContent || ''), t = '';   // safety_collapse.js 와 같은 판정
+    var done = /점검 완료|Completed|Selesai|Đã kiểm tra/.test(stEl.textContent || ''), t = '';   // safety_collapse.js 와 같은 판정
     if (done && window.SAFETY_AT) { t = ' ' + fmtTime(window.SAFETY_AT); }
     cb.textContent = !selectedEquipment ? ta('beforeEquip') : manual ? ta('manualSkip') : (done ? (ta('checkDone') + t) : ta('beforeCheck'));
     chip.classList.toggle('ok', !!selectedEquipment && (done || manual)); chip.classList.toggle('warn', !selectedEquipment || (!done && !manual));
