@@ -113,7 +113,7 @@ const I18N = {
     workType:     { ko: '작업유형', id: 'Jenis kerja', en: 'Work type', vi: 'Loại công việc' },
     typeStandard: { ko: '표준', id: 'Standar', en: 'Standard', vi: 'Tiêu chuẩn' },
     typeFirst:    { ko: '초품', id: 'Shot pertama', en: 'First shot', vi: 'Shot đầu' },
-    typeMiddle:   { ko: '중품', id: 'Shot siang', en: 'After lunch', vi: 'Shot giữa' },
+    typeMiddle:   { ko: '중품', id: 'Tengah', en: 'After lunch', vi: 'Shot giữa' },   // 2026-12-23 크로스: 'Shot siang'(뜻 어긋남) → 'Tengah'
     typeLast:     { ko: '종품', id: 'Shot terakhir', en: 'Last shot', vi: 'Shot cuối' },
 
     // 비가동

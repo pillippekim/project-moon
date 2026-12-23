@@ -18,7 +18,7 @@
                  collapse: { ko: '▾ 접기', id: '▾ Tutup', en: '▾ Collapse' } };
     function lang() { try { return localStorage.getItem('hkht_lang') || 'ko'; } catch (e) { return 'ko'; } }
     function hintText(k) { var m = HINT[k], l = lang(); return m[l] || m.ko; }
-    function isDone() { return /점검 완료|Completed|Selesai/.test(st.textContent || ''); }
+    function isDone() { return /점검 완료|Completed|Selesai|Đã kiểm tra/.test(st.textContent || ''); }   // 2026-12-23 크로스: 베트남어(vi) 추가
     function apply() {
       var d = isDone(), c = d && (manual === null ? true : manual);
       sec.classList.toggle('sc-done', d); sec.classList.toggle('sc-collapsed', c);
