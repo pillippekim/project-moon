@@ -147,6 +147,16 @@ tr:hover td { background: #fafafa; }
     <span class="hint">마스터 전용 · 계정 생성 · 권한 · 비밀번호 초기화</span>
   </div>
 
+  <!-- 2026-12-23 사장님 결정(플랜 B 묶음 ②와 같이): 현장 사용자 관리도 포털 인사관리 › 인원 탭으로 합침. 옛 화면은 ~1/4 ?legacy=1 로만, 1/5 홈 관리 카드 링크 정리 -->
+  <div class="card" id="movedNotice">
+    <div class="no-permission">
+      <div class="no-permission-icon">📦</div>
+      <div class="no-permission-title">사용자 관리는 포털 인사관리 › 인원 탭으로 합쳐졌어요</div>
+      <div class="no-permission-msg">계정 만들기 · 비밀번호 초기화 · 유형/부서/공정 · 재직/비활성을 모두 포털 한 곳에서 합니다. 저장하면 작업일지 작업자 목록도 함께 맞춰집니다.<br>옛 화면은 1/4까지만 남겨 둡니다.</div>
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn-primary" href="https://pillippekim.github.io/work-manager/hr_admin.html" style="text-decoration:none;display:inline-block">포털 인사관리 › 인원 열기 →</a><a class="btn-secondary" href="users.html?legacy=1" style="text-decoration:none;display:inline-block;font-size:13px;padding:10px 20px;border-radius:8px;border:1px solid #cbd5e1;color:#334155;background:#fff">옛 화면 열기(~1/4)</a></div>
+    </div>
+  </div>
+
   <!-- 권한 없음 화면 -->
   <div class="card hidden" id="noPermission">
     <div class="no-permission">
@@ -486,11 +496,10 @@ async function init() {
   if (!session) { location.href = 'login.html'; return; }
 
   const { data } = await db.from('users').select('*').eq('auth_user_id', session.user.id).single();
-  if (!data || data.user_type !== 'super') {
-    document.getElementById('noPermission').classList.remove('hidden');
-    return;
-  }
+  if (!data || data.user_type !== 'super') return;   // 12/23: 안내 카드만(권한 없음 카드는 옛 화면용)
   myInfo = data;
+  if (!/[?&]legacy=1/.test(location.search)) return;   // 12/23: 안내만 보이고 옛 화면은 ?legacy=1 로만
+  document.getElementById('movedNotice').style.display = 'none';
   document.getElementById('mainContent').classList.remove('hidden');
   loadUsers();
 }
